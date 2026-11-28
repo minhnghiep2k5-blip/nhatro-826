@@ -1,0 +1,170 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ERROR_CODES } from '../../../shared/constants/error-codes';
+import { AppException } from '../../../shared/exceptions/app.exception';
+import { ContractService } from '../../contract/services/contract.service';
+import { BulkMeterReadingsDto } from '../dto/billing.dto';
+import { MeterReadingEntity } from '../entities/meter-reading.entity';
+
+@Injectable()
+export class MeterReadingService {
+  constructor(
+    @InjectRepository(MeterReadingEntity)
+    private readonly meterRepo: Repository<MeterReadingEntity>,
+    private readonly contractService: ContractService,
+  ) {}
+
+  async getPeriodGrid(period: string) {
+    const activeContracts = await this.contractService.findActiveContracts();
+    const currentReadings = await this.meterRepo.find({ where: { period } });
+    const currentByRoom = new Map(
+      currentReadings.map((r) => [Number(r.roomId), r]),
+    );
+
+    const rows: Array<{
+      id: number | null;
+      roomId: number;
+      roomCode: string;
+      roomName: string;
+      contractId: number;
+      period: string;
+      electricOld: number;
+      electricNew: number;
+      waterOld: number;
+      waterNew: number;
+      readingDate: string | null;
+      recorded: boolean;
+    }> = [];
+    for (const c of activeContracts) {
+      const roomId = Number(c.roomId);
+      const existing = currentByRoom.get(roomId);
+      let electricOld = c.electricStartReading;
+      let waterOld = c.waterStartReading;
+
+      if (existing) {
+        electricOld = existing.electricOld;
+        waterOld = existing.waterOld;
+      } else {
+        const prev = await this.meterRepo
+          .createQueryBuilder('m')
+          .where('m.roomId = :roomId', { roomId })
+          .andWhere('m.period < :period', { period })
+          .orderBy('m.period', 'DESC')
+          .getOne();
+        if (prev) {
+          electricOld = prev.electricNew;
+          waterOld = prev.waterNew;
+        }
+      }
+
+      rows.push({
+        id: existing ? Number(existing.id) : null,
+        roomId,
+        roomCode: c.room?.code ?? '',
+        roomName: c.room?.name ?? '',
+        contractId: Number(c.id),
+        period,
+        electricOld,
+        electricNew: existing ? existing.electricNew : electricOld,
+        waterOld,
+        waterNew: existing ? existing.waterNew : waterOld,
+        readingDate: existing?.readingDate ?? null,
+        recorded: Boolean(existing),
+      });
+    }
+
+    return rows;
+  }
+
+  async bulkUpsert(adminId: number, dto: BulkMeterReadingsDto) {
+    const activeContracts = await this.contractService.findActiveContracts();
+    const contractByRoom = new Map(
+      activeContracts.map((c) => [Number(c.roomId), c]),
+    );
+
+    const saved: MeterReadingEntity[] = [];
+    for (const row of dto.readings) {
+      if (row.electricNew < row.electricOld || row.waterNew < row.waterOld) {
+        throw new AppException(
+          ERROR_CODES.MTR_001,
+          HttpStatus.BAD_REQUEST,
+          `Chỉ số mới không được nhỏ hơn chỉ số cũ (Phòng #${row.roomId})`,
+        );
+      }
+
+      const contract = contractByRoom.get(row.roomId);
+      if (!contract) {
+        throw new AppException(
+          ERROR_CODES.MTR_003,
+          HttpStatus.BAD_REQUEST,
+          `Phòng #${row.roomId} không có hợp đồng hiệu lực trong kỳ ${dto.period}`,
+        );
+      }
+
+      const existing = await this.meterRepo.findOne({
+        where: { roomId: row.roomId, period: dto.period },
+      });
+
+      if (existing) {
+        existing.electricOld = row.electricOld;
+        existing.electricNew = row.electricNew;
+        existing.waterOld = row.waterOld;
+        existing.waterNew = row.waterNew;
+        existing.readingDate = dto.readingDate;
+        existing.recordedBy = adminId;
+        saved.push(await this.meterRepo.save(existing));
+      } else {
+        const created = this.meterRepo.create({
+          roomId: row.roomId,
+          contractId: contract.id,
+          period: dto.period,
+          electricOld: row.electricOld,
+          electricNew: row.electricNew,
+          waterOld: row.waterOld,
+          waterNew: row.waterNew,
+          readingDate: dto.readingDate,
+          recordedBy: adminId,
+        });
+        saved.push(await this.meterRepo.save(created));
+      }
+    }
+
+    return saved.map((m) => ({
+      id: Number(m.id),
+      roomId: Number(m.roomId),
+      period: m.period,
+      electricOld: m.electricOld,
+      electricNew: m.electricNew,
+      waterOld: m.waterOld,
+      waterNew: m.waterNew,
+      readingDate: m.readingDate,
+    }));
+  }
+
+  async findForTenant(tenantId: number) {
+    const contracts = await this.contractService.findMyContracts(tenantId);
+    const contractIds = contracts.map((c) => c.id);
+    if (!contractIds.length) return [];
+
+    const rows = await this.meterRepo
+      .createQueryBuilder('m')
+      .leftJoinAndSelect('m.room', 'room')
+      .where('m.contractId IN (:...ids)', { ids: contractIds })
+      .orderBy('m.period', 'DESC')
+      .getMany();
+
+    return rows.map((m) => ({
+      id: Number(m.id),
+      roomCode: m.room?.code ?? '',
+      period: m.period,
+      electricOld: m.electricOld,
+      electricNew: m.electricNew,
+      electricUsed: m.electricNew - m.electricOld,
+      waterOld: m.waterOld,
+      waterNew: m.waterNew,
+      waterUsed: m.waterNew - m.waterOld,
+      readingDate: m.readingDate,
+    }));
+  }
+}

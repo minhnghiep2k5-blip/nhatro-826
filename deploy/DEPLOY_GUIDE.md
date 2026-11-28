@@ -1,0 +1,78 @@
+# Hướng dẫn Triển khai Online (PI 4.1) — Nhà trọ 826
+
+Tài liệu này cung cấp **2 phương án** triển khai hệ thống lên mạng có HTTPS để demo bảo vệ Đồ án Tốt nghiệp.
+
+---
+
+## Phương án 1 (Khuyên dùng — MIỄN PHÍ 100%, không cần mua VPS/tên miền)
+**Kiến trúc:** Frontend (Vercel) + Backend NestJS (Render) + MySQL 8.0 (Aiven Free Tier).
+
+### Bước 1: Tạo MySQL 8.0 miễn phí trên Aiven
+1. Đăng ký tài khoản miễn phí tại https://aiven.io → tạo **MySQL 8** service (chọn gói Free, region Singapore).
+2. Lấy các thông số kết nối: `Host`, `Port`, `User`, `Password`, `Database` (mặc định `defaultdb` hoặc tạo DB `nhatro_826`).
+
+### Bước 2: Đẩy mã nguồn lên GitHub
+```bash
+cd "d:\ĐATN Phòng trọ\fullstack-docs"
+git init
+git add .
+git commit -m "Complete Nha tro 826 fullstack app with AI Chatbot"
+# Tạo repo trên GitHub rồi push lên
+```
+> Lưu ý: Kiểm tra `.gitignore` để chắc chắn không đẩy `backend/.env` chứa mật khẩu/API key lên GitHub.
+
+### Bước 3: Deploy Backend lên Render (Docker)
+1. Vào https://render.com → **New Web Service** → kết nối repo GitHub.
+2. **Root Directory:** `backend` | **Runtime:** `Docker`.
+3. Thêm **Environment Variables** trong Render:
+   - `NODE_ENV=production`
+   - `PORT=3000`
+   - `API_PREFIX=api/v1`
+   - `CORS_ORIGIN=https://<ten-app-cua-ban>.vercel.app`
+   - `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` (lấy từ Aiven)
+   - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự)
+   - `COOKIE_SECURE=true`
+   - `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `LLM_API_KEY=<key-cua-ban>`
+4. Sau khi deploy xong, mở Shell trên Render (hoặc trỏ `DB_*` từ máy local sang Aiven) chạy 1 lần:
+   ```bash
+   npm run migration:run
+   npm run seed:base
+   npm run seed:demo
+   ```
+
+### Bước 4: Deploy Frontend lên Vercel
+1. Vào https://vercel.com → **Add New Project** → chọn repo GitHub.
+2. **Root Directory:** `frontend` | **Framework Preset:** `Vite`.
+3. Thêm biến môi trường:
+   - `VITE_API_BASE_URL=https://<ten-backend-cua-ban>.onrender.com/api/v1`
+4. Bấm **Deploy** → nhận link HTTPS `https://<ten-app-cua-ban>.vercel.app` để đưa vào báo cáo & demo hội đồng!
+
+---
+
+## Phương án 2 (VPS Ubuntu + Docker Compose + Nginx + HTTPS — chuẩn PI 4.1)
+
+Nếu bạn đã có VPS Ubuntu (Vietnix, AZDIGI, DigitalOcean, Vultr...) và tên miền:
+
+```bash
+# 1. Cài Docker & Docker Compose trên VPS Ubuntu
+curl -fsSL https://get.docker.com | sh
+
+# 2. Clone mã nguồn lên VPS
+git clone <url-repo-cua-ban> nhatro826 && cd nhatro826
+
+# 3. Tạo file .env cho docker-compose (đặt mật khẩu DB, JWT secret mạnh, CORS_ORIGIN=https://tenmien.vn)
+cp backend/.env.example .env
+
+# 4. Build & khởi chạy toàn bộ stack (MySQL + Backend + Frontend + Nginx)
+docker compose up -d --build
+
+# 5. Chạy migration & seed dữ liệu mẫu PI 4.2
+docker compose exec backend npm run migration:run
+docker compose exec backend npm run seed:base
+docker compose exec backend npm run seed:demo
+
+# 6. Bật HTTPS miễn phí bằng Certbot (Let's Encrypt) hoặc Cloudflare Proxy
+# 7. Bật backup MySQL tự động 02:00 hằng ngày:
+chmod +x deploy/backup-db.sh
+(crontab -l 2>/dev/null; echo "0 2 * * * /root/nhatro826/deploy/backup-db.sh") | crontab -
+```
