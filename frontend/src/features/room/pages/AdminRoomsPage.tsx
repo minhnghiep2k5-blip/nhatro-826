@@ -93,7 +93,7 @@ export const AdminRoomsPage = () => {
         >
           <option value="all">Tất cả trạng thái</option>
           <option value="available">Còn trống</option>
-          <option value="reserved">Đã cọc</option>
+          <option value="reserved">Đã giữ chỗ</option>
           <option value="occupied">Đang thuê</option>
           <option value="maintenance">Bảo trì</option>
         </select>
@@ -152,7 +152,7 @@ export const AdminRoomsPage = () => {
                           }
                         >
                           <option value="available">Còn trống</option>
-                          <option value="reserved">Đã cọc</option>
+                          <option value="reserved">Đã giữ chỗ</option>
                           <option value="maintenance">Bảo trì</option>
                         </select>
                       )}

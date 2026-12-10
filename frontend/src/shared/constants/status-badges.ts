@@ -20,7 +20,7 @@ export interface StatusBadgeConfig {
 
 export const ROOM_STATUS_BADGES: Record<RoomStatus, StatusBadgeConfig> = {
   available: { label: 'Còn trống', variant: 'success' },
-  reserved: { label: 'Đã cọc', variant: 'warning' },
+  reserved: { label: 'Đã giữ chỗ', variant: 'warning' },
   occupied: { label: 'Đang thuê', variant: 'info' },
   maintenance: { label: 'Bảo trì', variant: 'neutral' },
 };
