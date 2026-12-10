@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-10",
+  "scope": "Public home and catalog only; not full acceptance",
+  "results": [
+    {
+      "width": 360,
+      "path": "/",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    },
+    {
+      "width": 360,
+      "path": "/rooms",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "path": "/rooms",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "path": "/rooms",
+      "status": 200,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "overflow": false,
+      "main": true,
+      "errors": []
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> Khi làm từng tuần H01: đọc tasks/theo-doi-cap-nhat-theo-tuan.md và report/weekly/PHONG_VAN_MO_PHONG_VA_GIA_DINH.md trước. Xử lý các TD đến hạn từ tuần trước, ghi bằng chứng hoặc mốc kiểm tra lại vào báo cáo tuần và HANDOFF. Không coi giả định mô phỏng là xác nhận thực địa, không coi yêu cầu đã viết là chức năng đã nghiệm thu.
+
 # Project: Hệ thống quản lý & tư vấn thuê phòng trọ tích hợp Chatbot AI — Nhà trọ 826
 
 > **Mục đích file này:** Điểm khởi đầu cho mọi phiên làm việc mới. Đọc file này trước tiên để nắm ngữ cảnh dự án, biết cần đọc tài liệu nào và kích hoạt đúng skill trong `.local/agent-skills-main/` trước khi phân tích, thiết kế hay viết code.
@@ -13,7 +15,7 @@
   3. **UC3:** Quản lý khách thuê & hợp đồng (Hồ sơ CCCD, người ở cùng, lập/gia hạn/thanh lý, in PDF).
   4. **UC4:** Quản lý hóa đơn & thanh toán (Đơn giá, nhập điện nước hàng loạt, sinh hóa đơn tháng/quyết toán, VietQR, thanh toán nhiều lần, báo cáo).
   5. **UC5:** AI Chatbot tư vấn thuê phòng (Widget nổi toàn site, Function Calling realtime từ DB + RAG `knowledge_base`, SSE streaming, guardrails chống bịa & chống lộ PII).
-- **Phân quyền:** 2 role trong DB (`admin`, `customer`). "Khách thuê" (`tenant`) là `customer` có hồ sơ `tenants` liên kết và hợp đồng `active`.
+- **Phân quyền:** 2 role trong DB (`admin`, `customer`). "Khách thuê" (`tenant`) là khả năng theo hồ sơ liên kết; TenantGuard hiện kiểm hồ sơ is_active, từng tài nguyên kiểm quyền tham gia hợp đồng để giữ lịch sử. Không phải role DB riêng.
 
 ---
 

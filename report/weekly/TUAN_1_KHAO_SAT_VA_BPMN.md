@@ -1,3 +1,5 @@
+> Cập nhật nối tiếp tuần 2: [PV-MP-01](PHONG_VAN_MO_PHONG_VA_GIA_DINH.md) đã chốt GT-01..14 cho mô phỏng. Các mục cần xác nhận thực địa trong hồ sơ này vẫn chưa được xác nhận ngoài đời. Công việc phụ thuộc được theo dõi trong [TD-01..10](../../tasks/theo-doi-cap-nhat-theo-tuan.md).
+
 # TUẦN 1: HỒ SƠ KHẢO SÁT NHÀ TRỌ 826 — BỘ MÔ PHỎNG
 
 ## Cập nhật từ tài liệu bổ sung ngày 10/12/2026
@@ -22,7 +24,7 @@ Mục 9 H01 xếp khảo sát thực tế vào Tuần 1. Hồ sơ sau mô phỏn
 ### 1.1. Thông tin chung khu nhà trọ
 - **Tên cơ sở:** Nhà trọ 826
 - **Địa bàn theo H01:** Nhà trọ 826, phường Phan Đình Phùng, Thành phố Thái Nguyên.
-- **Quy mô mô phỏng:** Khu nhà trọ 3 tầng gồm **10 phòng cho thuê khép kín** (`P101`–`P302`), diện tích từ `16,5 m²` đến `28,0 m²`, đáp ứng 1–3 người/phòng; sân để xe máy có mái che, khóa cổng vân tay, camera an ninh 24/7, giờ đóng cổng `23:00` hằng ngày.
+- **Quy mô mô phỏng:** Khu nhà trọ 3 tầng gồm **10 phòng cho thuê khép kín** (`P101`–`P302`), diện tích từ `16,5 m²` đến `28,0 m²`, đáp ứng 1–3 người/phòng. Tiện ích chung và giờ đóng cổng chưa có minh chứng xác nhận của chủ trọ, không suy ra từ tên phòng hoặc dữ liệu demo.
 - **Nhóm khách trong kịch bản:** Sinh viên các trường đại học khu vực TP. Thái Nguyên và người đi làm trẻ.
 
 ### 1.2. Thông tin 10 phòng trong kịch bản mô phỏng
@@ -38,7 +40,7 @@ Mục 9 H01 xếp khảo sát thực tế vào Tuần 1. Hồ sơ sau mô phỏn
 | `P203` | Phòng 203 - Đầy đủ nội thất | 2 | 25,0 | 2.500.000 | 2.500.000 | 3 | Đang thuê |
 | `P204` | Phòng 204 - Có gác xép | 2 | 20,0 | 1.800.000 | 1.800.000 | 2 | Trống |
 | `P301` | Phòng 301 - Tầng 3 yên tĩnh | 3 | 22,0 | 2.100.000 | 2.100.000 | 2 | Đang thuê |
-| `P302` | Phòng 302 - Studio cao cấp | 3 | 28,0 | 2.900.000 | 2.900.000 | 3 | Đã cọc |
+| `P302` | Phòng 302 - Studio cao cấp | 3 | 28,0 | 2.900.000 | 2.900.000 | 3 | Đã giữ chỗ |
 
 ### 1.3. Bảng đơn giá sử dụng trong hồ sơ mô phỏng
 
@@ -48,10 +50,51 @@ Mục 9 H01 xếp khảo sát thực tế vào Tuần 1. Hồ sơ sau mô phỏn
 | Tiền nước | Cố định theo phòng | `15.000 đ/phòng/tháng` | Mỗi phòng thu một lần trong kỳ tháng |
 | Wifi tốc độ cao | Theo phòng | `100.000 đ/phòng/tháng` | — |
 | Vệ sinh / Rác thải | Theo đầu người | `20.000 đ/người/tháng` | — |
-| Gửi xe máy | Theo số lượng xe | `50.000 đ/xe/tháng` | Sân có mái che + camera 24/7 |
+| Gửi xe máy | Theo số lượng xe | `50.000 đ/xe/tháng` | Theo số xe đăng ký; điều kiện bãi xe cần xác minh |
 | Máy giặt chung | Theo đầu người | `50.000 đ/người/tháng` | — |
 
 ---
+
+
+### 1.4. Phạm vi hoàn thành theo H01
+
+| Căn cứ | Sản phẩm tuần 1 | Điều kiện đánh giá |
+|---|---|---|
+| Mục 9, dòng 1 | Form mẫu dữ liệu và BPMN | Có biểu mẫu, mô tả tác nhân, đầu vào/đầu ra và nhánh ngoại lệ |
+| Mục 7, PI 1.1 | Khảo sát quy trình, thu thập hợp đồng, hóa đơn, thông tin phòng | Phân biệt chứng từ gốc đã ẩn danh với mẫu tự xây dựng |
+| Kế hoạch bổ sung tuần 1 | Biên bản và quy trình để chủ trọ đối chiếu | Chỉ đánh dấu đã xác nhận khi có phản hồi hoặc bằng chứng |
+| Mục 7, PI 1.2 và 1.3 | Đầu vào cho tuần 2–3 | Chưa dùng hồ sơ tuần 1 để tuyên bố đã nghiệm thu toàn bộ yêu cầu/UC |
+
+### 1.5. Nhật ký nguồn và mức xác minh
+
+| Mã | Nguồn | Điều đã biết | Điều chưa thể kết luận |
+|---|---|---|---|
+| KS-01 | H01, trang 2–4 | 5 UC, PI 1.1, sản phẩm và lịch tuần | Không quy định số phòng thực tế hoặc đơn giá |
+| KS-02 | Ke-hoach-H01.md | Cách khảo sát, biểu mẫu và tiêu chí hoàn thành | Ví dụ đơn giá không thay thế xác nhận người dùng |
+| KS-03 | Excel phản hồi bổ sung ngày 10/12/2026 | 18 dòng, 15 dòng giả lập, 3 dòng chưa xác minh | Chưa xác nhận danh tính người trả lời hoặc tính đại diện |
+| KS-04 | Người dùng xác nhận trong trao đổi | Nước 15.000 đồng/phòng/tháng | Chưa có bảng giá hoặc biên bản chủ trọ ký |
+| KS-05 | Bộ seed và hồ sơ MP-HĐ-01/MP-T10-01 | Có dữ liệu để diễn tập nghiệp vụ | Không phải hợp đồng, hóa đơn đã phát sinh ngoài thực tế |
+
+Ngày bổ sung hồ sơ là 10/12/2026; khoảng 12–18/11/2026 là lịch dự kiến của tuần 1. Không ghi lùi ngày như đã đi khảo sát trong tuần đó. Các trạng thái phòng trong bảng là ảnh chụp kịch bản, không bắt buộc trùng dữ liệu đang thay đổi trên website.
+
+### 1.6. Phiếu làm việc cần hoàn thiện khi khảo sát
+
+- Mã phiếu KS-BB-01; ngày, địa điểm, hình thức trao đổi: [chưa xác nhận].
+- Vai trò người cung cấp thông tin: [chủ trọ/người quản lý/khách thuê]; không công khai định danh trong báo cáo.
+- Phạm vi đồng ý sử dụng biểu mẫu và ảnh: [chưa xác nhận].
+- Tài liệu đã tiếp nhận: [mã tài liệu, ngày nhận, phiên bản, đã che thông tin cá nhân hay chưa].
+- Nội dung được người cung cấp đồng ý: [ghi nguyên ý, ngày xác nhận, bằng chứng tham chiếu].
+- Người lập ghi chép và người đối chiếu: [để trống đến khi thực hiện].
+
+| Câu hỏi cần hỏi | Minh chứng cần lấy | Tác động đến hệ thống |
+|---|---|---|
+| Có bao nhiêu phòng, sức chứa và tiện ích từng phòng? | Phiếu phòng, ảnh có quyền sử dụng | UC1; không suy tiện ích từ tên |
+| Ai cập nhật phòng trống, lúc nào giữ chỗ? | Mô tả xử lý một yêu cầu | UC1/UC2; duyệt yêu cầu và giữ chỗ là hai thao tác khác nhau |
+| Giá thuê, cọc, thời hạn và điều kiện trả phòng? | Hợp đồng đã ẩn danh | UC3; điều khoản cấu hình theo thỏa thuận |
+| Điện chốt ngày nào, dịch vụ tính theo đơn vị nào? | Bảng giá và phiếu báo tiền | UC4; phân biệt kWh, phòng, người, xe |
+| Thu nước trong tháng đầu/cuối và khi đổi khách ra sao? | Quy tắc được chủ trọ xác nhận | Giữ 15.000 đồng/phòng/tháng; chưa tự suy quy tắc chia tháng |
+| Ai xác nhận chuyển khoản, trả thiếu xử lý thế nào? | Phiếu thu/ghi nhận thanh toán đã ẩn danh | UC4; quét QR chưa đồng nghĩa đã thu tiền |
+| Nội quy nào AI được công khai? | Nội quy đã duyệt và ngày hiệu lực | UC5; thiếu thông tin thì hỏi thêm/liên hệ chủ trọ |
 
 ## 2. Biểu mẫu nghiệp vụ dùng trong khảo sát mô phỏng
 
@@ -73,8 +116,8 @@ Chúng tôi gồm:
 BÊN CHO THUÊ (BÊN A):
 - Đại diện: Chủ Nhà trọ 826
 - Địa chỉ: Số 826, phường Phan Đình Phùng, TP. Thái Nguyên
-- Điện thoại / Zalo: 0912345678
-- Tài khoản nhận thanh toán: 0912345678 — Ngân hàng MB Bank (VietQR)
+- Điện thoại / Zalo: [Chủ trọ cung cấp khi xác minh]
+- Tài khoản nhận thanh toán: [Ngân hàng, số tài khoản và tên người nhận đã xác nhận]
 
 BÊN THUÊ PHÒNG (BÊN B — Người đại diện hợp đồng):
 - Họ và tên: ........................................   Ngày sinh: ..../..../......
@@ -90,21 +133,21 @@ Hai bên thống nhất ký kết hợp đồng thuê phòng trọ với các đ
 - Tình trạng trang thiết bị bàn giao: Đầy đủ, hoạt động bình thường theo danh mục tiện ích phòng.
 
 Điều 2. Thời hạn hợp đồng
-- Thời hạn thuê: ...... tháng, từ ngày ..../..../202... đến hết ngày ..../..../202... (tối thiểu 06 tháng).
+- Thời hạn thuê: ...... tháng, từ ngày ..../..../202... đến hết ngày ..../..../202... (thời hạn do hai bên thỏa thuận, chưa xác nhận mức tối thiểu).
 
 Điều 3. Giá thuê, tiền đặt cọc & phương thức thanh toán
 - Giá thuê phòng: ................ VNĐ/tháng (cố định trong thời hạn hợp đồng).
-- Tiền đặt cọc: .................. VNĐ (tương đương 01 tháng tiền phòng).
+- Tiền đặt cọc: .................. VNĐ (giá trị theo thỏa thuận; mẫu minh họa dùng 01 tháng tiền phòng).
 - Dịch vụ đăng ký: Wifi / Rác thải / Gửi xe / Máy giặt theo bảng giá công khai của Nhà trọ 826.
 - Ngày chốt chỉ số điện: Ngày 05 hằng tháng; Hạn thanh toán: Trong vòng 05 ngày kể từ ngày phát hành.
 - Nếu tháng đầu/cuối ở không trọn tháng: Tiền phòng tính theo tỷ lệ số ngày ở thực tế trong tháng.
 
 Điều 4. Quyền và nghĩa vụ của Bên B
 - Thanh toán đúng hạn bằng tiền mặt hoặc chuyển khoản VietQR; cung cấp CCCD để đăng ký tạm trú.
-- Tuân thủ nội quy Nhà trọ 826: giờ đóng cổng 23:00, giữ trật tự sau 22:30, không nuôi thú cưng, PCCC.
+- Nội quy kèm theo: [Điền bản được chủ trọ xác nhận, không tự gán giờ cổng hoặc quy định thú cưng].
 
 Điều 5. Gia hạn & Thanh lý hợp đồng
-- Trước khi hết hạn 30 ngày, hai bên trao đổi gia hạn hoặc thông báo trả phòng.
+- Thời hạn báo trước khi gia hạn hoặc trả phòng: [Theo thỏa thuận đã xác nhận].
 - Khi thanh lý đúng hạn, Bên A chốt chỉ số điện cuối kỳ, khấu trừ công nợ/hư hỏng (nếu có) và hoàn trả tiền cọc.
 
 Điều 6. Hiệu lực hợp đồng
@@ -118,7 +161,7 @@ Hai bên thống nhất ký kết hợp đồng thuê phòng trọ với các đ
 
 ```text
                          NHÀ TRỌ 826 — TP. THÁI NGUYÊN
-             Số 826, phường Phan Đình Phùng | SĐT/Zalo: 0912345678
+             Số 826, phường Phan Đình Phùng | SĐT/Zalo: [Chưa xác nhận]
 
                    PHIẾU BÁO / HÓA ĐƠN TIỀN PHÒNG HẰNG THÁNG
                       Mã HĐ: INV-2026-XXXX   |   Kỳ: YYYY-MM
@@ -138,7 +181,7 @@ Tổng cộng phải thanh toán: ..............................................
 Đã thanh toán: ...................... VNĐ   |   Còn lại: ...................... VNĐ
 
 Thông tin chuyển khoản VietQR:
-- Ngân hàng: MB Bank (BIN: 970422) | STK: 0912345678 | Chủ TK: CHU NHA TRO 826
+- Ngân hàng, số tài khoản, chủ tài khoản: [Chưa xác nhận; không dùng để chuyển tiền]
 - Nội dung CK: THANH TOAN <MÃ HÓA ĐƠN> <MÃ PHÒNG>
 ```
 
@@ -190,17 +233,13 @@ Thông tin chuyển khoản VietQR:
 
 Mỗi phòng chịu một khoản nước 15.000 đồng trong kỳ tháng, kể cả khi có nhiều người ở. Hóa đơn lưu số tiền đã áp dụng tại thời điểm lập.
 
-## 3. Sơ đồ quy trình nghiệp vụ chuẩn BPMN 2.0 (AS-IS & TO-BE) & Mô tả chi tiết
+## 3. Sơ đồ nghiệp vụ hiện trạng và phương án đề xuất
 
 ### 3.1. Sơ đồ BPMN 1 — Hiện trạng quản lý thủ công (AS-IS)
 
 ![Hình 1: Sơ đồ BPMN hiện trạng quản lý thủ công tại Nhà trọ 826 (AS-IS)](../images/bpmn_1_as_is_hien_trang.png)
 
-**Mô tả chi tiết quy trình hiện trạng (AS-IS):**
-1. **Bước 1 — Tìm kiếm thông tin:** Khách có nhu cầu xem tin đăng rời rạc trên Facebook, Zalo hoặc biển hiệu trước cổng nhà trọ, sau đó gọi điện hoặc nhắn tin cho chủ trọ hỏi giá thuê, diện tích và tiện ích.
-2. **Bước 2 — Tư vấn thủ công:** Chủ trọ trả lời lặp lại từng tin nhắn; thông tin phòng trống dễ chậm trễ nếu vừa có người đặt cọc.
-3. **Bước 3 — Xem phòng & ký hợp đồng giấy:** Nếu khách đến xem và đồng ý thuê (nhánh `Có` tại Gateway), hai bên viết tay hợp đồng giấy và chủ trọ chụp ảnh CCCD lưu rời rạc trên điện thoại; nếu không phù hợp (nhánh `Không`), khách quay lại tìm nguồn khác.
-4. **Bước 4 — Ghi chỉ số & thu tiền:** Cuối kỳ, chủ trọ đi từng phòng ghi tay chỉ số điện vào sổ, nhập lại vào file Excel để tính tiền, phát phiếu giấy/nhắn Zalo cho khách và đối chiếu công nợ thủ công — dễ nhầm chỉ số, sai công thức và khó thống kê doanh thu.
+**Mô tả theo Hình 1:** AS01 khách hỏi nhu cầu; AS02 chủ trọ đối chiếu và tư vấn; AS03 khách quyết định. Nhánh không đồng ý kết thúc lần liên hệ, nhánh đồng ý chuyển AS04 lập hợp đồng và ghi cọc riêng. Đến kỳ thu, AS05 ghi điện và tính phí, AS06 lập phiếu, AS07 khách kiểm tra và trả tiền, AS08 chủ trọ đối soát và ghi số dư. Chi tiết đầu vào, đầu ra và các ngoại lệ nằm ở mục 5. Kỳ sau lặp AS05–AS08. Đây là mô hình giả định chờ chủ trọ xác nhận.
 
 ### 3.2. Sơ đồ BPMN 2 — Tìm phòng, Tư vấn AI Chatbot & Tiếp nhận yêu cầu thuê (TO-BE)
 
@@ -224,7 +263,9 @@ Mỗi phòng chịu một khoản nước 15.000 đồng trong kỳ tháng, kể
 3. **Bước 3 — Thanh toán & đối soát (`Tenant` → `Admin`):** Khách thuê xem chi tiết hóa đơn, tải PDF và quét mã VietQR chuyển khoản. Chủ trọ đối soát và ghi nhận thanh toán trong Transaction + khóa `invoices`, hỗ trợ trả nhiều đợt nhưng không vượt tổng nợ (`BR-08`), tự cập nhật Dashboard KPI. Cron Job tự đánh dấu hóa đơn `overdue` khi quá hạn.
 4. **Bước 4 — Gia hạn hoặc Thanh lý (`Gateway cuối vòng đời`):** Trước khi hết hạn 30 ngày, hệ thống nhắc gia hạn. Nếu khách tiếp tục thuê, hợp đồng được gia hạn sang kỳ mới; nếu trả phòng, chủ trọ thực hiện **Thanh lý** (chốt chỉ số cuối, khấu trừ/hoàn tiền cọc theo `BR-06`, giải phóng phòng về trạng thái `available`).
 
-### 3.4. Phụ lục mã nguồn Mermaid chi tiết (tương ứng các bước trong BPMN)
+### 3.4. Lưu đồ Mermaid hỗ trợ đọc quy trình
+
+Các lưu đồ Mermaid dưới đây không phải tệp BPMN 2.0. Sơ đồ AS-IS chính tại Hình 1 dùng một pool với hai lane, luồng tuần tự nét liền, gateway loại trừ và sự kiện đầu/cuối. Các sơ đồ TO-BE là phương án đề xuất phục vụ tuần tiếp theo, không phải bằng chứng quy trình đang vận hành tại cơ sở.
 
 #### 3.4.1. Luồng hiện trạng AS-IS
 
@@ -370,3 +411,49 @@ flowchart TD
 Bảo mật được xét qua quyền xem hợp đồng, hóa đơn và dữ liệu cá nhân. Hiệu năng được xét qua thời gian tải danh sách và thời gian phản hồi câu hỏi AI. Tính dễ sử dụng được xét qua khả năng tìm phòng, gửi yêu cầu và theo dõi kết quả trên điện thoại. Đây là đầu vào của bảng yêu cầu Tuần 2.
 
 Theo mục 9, bảng yêu cầu chức năng, phi chức năng và sơ đồ UC là kết quả Tuần 2. Đặc tả luồng chính, nhánh thay thế và ngoại lệ cho năm UC thuộc Tuần 3. Hồ sơ hiện tại lần lượt nằm ở `TUAN_2_PHAN_TICH_YEU_CAU_VA_USE_CASE.md` và `TUAN_3_DAC_TA_USE_CASE.md`.
+
+
+## 5. Mô tả chi tiết hiện trạng và ngoại lệ để đối chiếu
+
+Đây là mô hình AS-IS giả định dựa trên bài toán quản lý thủ công của H01, chưa phải biên bản quan sát thực địa. AI không tham gia AS-IS. Quy trình đề xuất trên website được tách ở mục 3.2–3.3.
+
+| Bước | Người làm | Đầu vào | Việc thực hiện và đầu ra |
+|---|---|---|---|
+| AS01 | Khách | Nhu cầu thuê | Tìm thông tin, liên hệ chủ trọ hỏi phòng, giá, sức chứa |
+| AS02 | Chủ trọ | Câu hỏi, danh sách phòng | Đối chiếu tình trạng, tư vấn và hẹn xem; đầu ra là thông tin để khách quyết định |
+| AS03 | Khách | Thông tin và kết quả xem phòng | Đồng ý thì sang ký; không phù hợp thì kết thúc lần liên hệ, có thể bắt đầu lượt tìm mới |
+| AS04 | Chủ trọ và khách | Phòng, hồ sơ khách, thỏa thuận | Ghi hợp đồng và cọc riêng; chỉ bàn giao khi hai bên thống nhất |
+| AS05 | Chủ trọ | Hợp đồng, chỉ số đầu và cuối kỳ | Ghi điện, tính phòng, nước cố định và dịch vụ đã đăng ký |
+| AS06 | Chủ trọ | Các khoản tính và kỳ thu | Lập phiếu báo tiền có tổng, hạn thu và thông tin đối chiếu |
+| AS07 | Khách | Phiếu báo tiền | Kiểm tra và trả tiền mặt/chuyển khoản; gửi đề nghị đối chiếu khi có sai lệch |
+| AS08 | Chủ trọ | Tiền đã nhận và bằng chứng thu | Ghi từng lần thu, tính còn nợ; kết thúc lượt thu, kỳ sau lặp AS05–AS08 |
+
+| Ngoại lệ | Cách xử lý trong mô hình | Đầu vào cho tuần 2 |
+|---|---|---|
+| Phòng vừa hết trước khi ký | Kiểm tra lại, không hứa giữ phòng chỉ bằng tư vấn | Chặn ký trùng và cập nhật trạng thái |
+| Chỉ số điện mới nhỏ hơn cũ | Dừng tính tiền, kiểm tra công tơ/ghi chép | Báo lỗi dữ liệu, không âm tiền điện |
+| Khách phản ánh sai phiếu | Đối chiếu chỉ số, giá, dịch vụ và điều chỉnh trước khi phát hành | Tách hóa đơn nháp và phát hành |
+| Khách trả thiếu hoặc nhiều lần | Ghi số thực nhận, giữ số dư | Lịch sử thanh toán và công nợ |
+| Khách báo đã chuyển nhưng chưa đối soát | Chưa kết luận đã thanh toán | Chủ trọ xác nhận, không tự động gạch nợ vì quét QR |
+| Chưa rõ nội quy/tiện ích | Không khẳng định, hỏi người quản lý | AI chỉ dùng dữ liệu có trong hệ thống |
+
+## 6. Quyết định đồng bộ hồ sơ và hệ thống tuần 1
+
+| Nội dung | Quyết định | Trạng thái |
+|---|---|---|
+| Nước 15.000 đồng/phòng/tháng | Giữ thống nhất phiếu mẫu, hóa đơn, bảng giá và chatbot | Đã có trong mã nguồn; lượng nước bằng 1 trên hóa đơn tháng |
+| Thu nhiều lần | Giữ tổng, đã thu, còn nợ riêng; cọc không cộng vào tiền thuê tháng | Có trong mô hình và dịch vụ hóa đơn |
+| Hợp đồng và thời hạn | Bỏ khẳng định cứng tối thiểu 6 tháng/cọc luôn bằng 1 tháng khỏi mẫu chung | Trường thời hạn, cọc và điều khoản do chủ trọ nhập |
+| Vân tay, thú cưng, giờ yên lặng | Không ghi như thực tế đã xác minh | Cần bản nội quy; không sửa DB đang chạy bằng giả định mới |
+| Nước tháng lẻ/đổi người thuê | Không tự mở rộng quy tắc thu theo người hoặc m³ | Câu hỏi KS-BB-01 còn chờ xác nhận |
+| Phòng có điều hòa trong tên | Không tự gắn tiện ích chỉ dựa trên tên | Dữ liệu phòng cần đối chiếu trước khi nhập chính thức |
+| FR/NFR, UC, kiến trúc, UI | Giữ ở tuần 2–5, tuần 1 chỉ cung cấp đầu vào | Không thêm chức năng ngoài 5 UC vì khảo sát mô phỏng |
+
+## 7. Tiêu chí bàn giao tuần 1
+
+- Đã đối chiếu PI 1.1 và tuần 1 mục 9 trên H01 gốc.
+- Có phiếu thông tin phòng, hợp đồng, phiếu báo tiền, yêu cầu thuê và hồ sơ khách dạng mẫu.
+- Có ví dụ P101 xuyên suốt, tổng 1.795.000 đồng, đã thu 1.500.000 đồng, còn 295.000 đồng.
+- Có sơ đồ AS-IS, diễn giải tác nhân/đầu vào/đầu ra, các nhánh ngoại lệ và TO-BE đề xuất.
+- Có phiếu ghi nhận khảo sát, danh mục nguồn, câu hỏi cần xác minh và đối chiếu website.
+- Chưa đủ bằng chứng để xác nhận đã hoàn thành khảo sát thực địa. Cần mẫu hợp đồng, hóa đơn, bảng phòng đã ẩn danh và xác nhận của chủ trọ. Không ghi “100% hoàn thành PI 1.1” ở trạng thái này.

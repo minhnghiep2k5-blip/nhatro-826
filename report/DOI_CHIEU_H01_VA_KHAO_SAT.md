@@ -83,10 +83,19 @@ Tuần 2 của mục 9 tương ứng phân tích yêu cầu và sơ đồ UC, li
 
 | Tuần | Khoảng ngày theo kế hoạch | Nội dung và trạng thái |
 |---|---|---|
-| 1 | 12–18/11/2026 | Cập nhật quy tắc nước và ghi rõ nguồn hồ sơ khảo sát. |
-| 2 | 19–25/11/2026 | Bổ sung tiêu chí nghiệm thu và báo cáo tiến độ từ bộ phản hồi ngày 10/12. |
+| 1 | 12–18/11/2026 | Đã rà soát PI 1.1, bổ sung KS-BB-01, mô tả AS01–AS08, ngoại lệ và biểu mẫu; chưa có xác nhận thực địa. |
+| 2 | 19–25/11/2026 | Chốt PV-MP-01, 42 FR, 12 NFR, sơ đồ 5 UC và sổ TD-01..10; đặc tả chi tiết tiếp tục tuần 3. |
 | 3 | 26/11–02/12/2026 | Có đặc tả 5 UC, đối chiếu quy tắc phí nước và AI. |
 | 4 | 03–09/12/2026 | Có thiết kế dữ liệu và SOA, cập nhật cách tính nước theo phòng. |
 | 5 | 10–16/12/2026 | Chỉnh website, bộ lọc, ước tính chi phí, chatbot, giao diện quản trị và PDF. |
 | 6–8 | 17/12/2026–06/01/2027 | Tiếp tục kiểm thử tích hợp, đo hiệu năng, xác minh dữ liệu và hoàn thiện lỗi còn lại. |
 | 9–10 | 07–21/01/2027 | Triển khai phiên bản mới, đối chiếu PI, nghiệm thu và hoàn thiện báo cáo. |
+
+
+## Đường cơ sở mô phỏng và cập nhật liên tuần
+
+[Phỏng vấn PV-MP-01](weekly/PHONG_VAN_MO_PHONG_VA_GIA_DINH.md) chốt GT-01..14 trong phạm vi mô phỏng. [Tuần 2](weekly/TUAN_2_PHAN_TICH_YEU_CAU_VA_USE_CASE.md) là nguồn bảng 42 FR và 12 NFR có tiêu chí. Bộ mã NFR đã thống nhất với mô tả bài toán; các số đo cũ không phải nghiệm thu NFR mới. [TD-01..10](../tasks/theo-doi-cap-nhat-theo-tuan.md) ghi từng phụ thuộc và tuần quay lại. Giữ chỗ dùng nhãn Đã giữ chỗ, không đồng nghĩa Đã cọc.
+
+## Cập nhật tuần 3 ngày 10/12/2026
+
+PI 1.3: đã cập nhật chi tiết 5 UC và 36 ca kiểm tra, đồng bộ Chương 2. PI 3.1–3.4: kiểm sớm theo hồ sơ tuần 3; MySQL hiện hành có 24 bảng nghiệp vụ, build hai phía đạt, 45 unit test đạt, kiểm hai trang công khai ở ba kích thước đạt. Chưa chốt nghiệm thu toàn bộ; gia hạn/quyết toán/AI provider/hiệu năng và các ca toàn luồng còn mở trong sổ TD. PI 2.1/2.2 tiếp tục tuần 4, PI 2.3 tuần 5.

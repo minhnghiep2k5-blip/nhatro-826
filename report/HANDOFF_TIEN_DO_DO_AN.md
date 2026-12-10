@@ -1,3 +1,31 @@
+# Khởi động lại backend và đồng bộ GitHub ngày 10/12/2026
+
+Theo yêu cầu tiếp tục của người dùng, đã khởi động lại backend từ dist chứa bản sửa tuần 3. Kiểm tra /api/v1/health, /api/v1/rooms, /api/v1/pricing và frontend localhost:5173 đều HTTP 200. Mã ứng dụng, hồ sơ tuần 1–3 và báo cáo được chia commit để đồng bộ origin/main. Các ghi chú chưa push/chưa restart phía dưới là trạng thái lịch sử trước đợt đồng bộ này. Không coi push GitHub là bằng chứng hosting đã triển khai thành công.
+
+# Cập nhật tuần 3 ngày 10/12/2026
+
+Tuần 3 đã thay đặc tả dự thảo bằng 5 UC có bước chính, thay thế, ngoại lệ, quyền, giới hạn triển khai và 36 ca kiểm tra phân biệt UNIT/UI/CHỜ. Chương 2 đồng bộ; báo cáo tiến độ tại deliverables/Bao_Cao_Tien_Do_Tuan_3_Nha_Tro_826.docx. Hồ sơ tuần 3 là nguồn hiện hành khi phần lịch sử bên dưới mâu thuẫn.
+
+Đã làm sớm PI 3.1–3.4 trong phạm vi đủ căn cứ: đọc MySQL 8.0.25 với 24 bảng nghiệp vụ (26 kể cả hai bảng kỹ thuật), kiểm active_flag hỗ trợ hủy/lập lại; backend/frontend build, frontend lint và lint hai tệp backend sửa đạt. Sửa duyệt yêu cầu khi phòng đã occupied/maintenance/xóa; thêm 7 unit test, 45/45 test thuộc 8 suite đạt. Trang chủ/danh sách kiểm 360/768/1280px không tràn ngang, không lỗi JS (tasks/week3-ui-check.json). Không đồng nghĩa đã nghiệm thu toàn bộ PI 3.x hoặc hosting.
+
+Còn mở: TD-02 gia hạn/chỉ số điện/ngày; TD-03 quyết toán, tháng cuối, nước đổi khách và giá theo kỳ; TD-04 E2E hủy/lập lại và cạnh tranh hủy/thu; TD-11 tính nguyên tử duyệt/giữ chỗ, ngày và gửi trùng đồng thời. SSE chia câu trả lời hoàn tất, chưa phải token stream từ provider. Tuần 4 ưu tiên các mục trên cùng TD-09. Không seed/reset DB, chưa push hoặc deploy. Backend chạy dist cần khởi động lại để dùng mã mới.
+
+# Hoàn thiện phân tích tuần 2 ngày 10/12/2026
+
+PV-MP-01 tại weekly/PHONG_VAN_MO_PHONG_VA_GIA_DINH.md ghi 14 giả định GT-01..14, do AI nhập vai chủ trọ theo yêu cầu người dùng. Đây là mô phỏng, không phải xác nhận khảo sát thực địa. Tuần 2 có 42 FR kèm tiêu chí kiểm tra và 12 NFR thống nhất mã với share-docs/MO_TA_BAI_TOAN.md. Sơ đồ tổng quát đúng 5 UC đã vẽ lại; đăng nhập là tiền điều kiện, không dùng include/extend làm luồng tuần tự. Tuần 3 có bản đặc tả dự thảo đã sửa mã và nhánh gia hạn/quyết toán.
+
+Web đã đổi nhãn reserved thành Đã giữ chỗ ở badge và quản trị phòng, vì giữ chỗ không tự chứng minh đã thu cọc. Không đổi DB hoặc công thức hóa đơn trong đợt phân tích này.
+
+BẮT ĐẦU MỖI TUẦN: đọc tasks/theo-doi-cap-nhat-theo-tuan.md, xử lý TD đến hạn và cập nhật kết quả/bằng chứng khi kết thúc tuần. TD-01 ở tuần 3; TD-02/03/04 thiết kế 3–4, triển khai 7 và kiểm thử 8; TD-05 dữ liệu 4/6/8; TD-06 quyền 6–9; TD-07 hiệu năng/UI 5/8/9; TD-08 môi trường 7–9; TD-09 thiết kế 4–5; TD-10 xác minh thực địa khi có chứng từ. Chỉ đóng TD khi đủ tiêu chí. Không dùng số test lịch sử để chốt tính năng chưa triển khai.
+
+Báo cáo tiến độ tuần 2 được tạo bởi scripts/build-week2.py; báo cáo chính dùng scripts/export-docx.py. Các mục cũ dưới đây lưu lịch sử, phần này ưu tiên khi mâu thuẫn.
+
+# Rà soát chi tiết tuần 1 ngày 10/12/2026
+
+Đã đọc lại H01 trang 2–4, chốt tuần 1 mục 9 tương ứng PI 1.1. Hồ sơ weekly/TUAN_1_KHAO_SAT_VA_BPMN.md bổ sung nguồn KS-01..05, phiếu KS-BB-01, câu hỏi xác minh, bước AS01..08 và ngoại lệ. Biểu mẫu bỏ các khẳng định chưa xác minh về thời hạn tối thiểu, cọc bắt buộc, khóa vân tay và nội quy. Chương 2 và phụ lục Chương 4 đã đồng bộ. BPMN AS-IS được vẽ lại với hai lane và luồng tuần tự nét liền. Báo cáo Word tuần 1 được xây dựng từ scripts/build-week1.py.
+
+Tuần này chưa thay logic ứng dụng hoặc DB vì quy tắc nước và trường hợp đồng đã có. Khảo sát thực địa vẫn chưa đủ bằng chứng, không ghi đạt 100% PI 1.1. Bước tiếp theo là bảng FR/NFR và sơ đồ 5 UC tuần 2 dựa trên những quy tắc đã chốt, giữ câu hỏi còn mở trong hồ sơ.
+
 # Sắp xếp repository ngày 10/12/2026
 
 Repository gốc là fullstack-docs. Mô tả bài toán đã chuyển vào share-docs/MO_TA_BAI_TOAN.md. Báo cáo chia thành chapters, weekly, deliverables, images, scripts và sources. Công cụ hỗ trợ cục bộ nằm trong .local/agent-skills-main, không đưa lên Git. Đường dẫn và công cụ xuất báo cáo đã cập nhật theo cấu trúc mới. .env, dữ liệu riêng tư, H01 PDF và Excel khảo sát gốc giữ cục bộ. Các đường dẫn trong phần lịch sử có thể phản ánh cấu trúc cũ, dùng README ở gốc để tra cứu hiện hành.

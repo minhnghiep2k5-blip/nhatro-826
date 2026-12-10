@@ -42,3 +42,12 @@ Backend kiểm tra bằng npm test -- --runInBand và npm run build. Frontend d�
 Mô tả bài toán chính nằm tại [share-docs/MO_TA_BAI_TOAN.md](share-docs/MO_TA_BAI_TOAN.md). Công cụ agent không phải phụ thuộc chạy ứng dụng. Bản clone từ GitHub không cần thư mục .local. Bản PDF H01 và Excel khảo sát gốc giữ cục bộ để tránh đưa bản ghi cá nhân lên repository; kết quả tổng hợp nằm trong báo cáo đối chiếu.
 
 Xuất báo cáo bằng python report/scripts/export-docx.py sau khi cài python-docx. Giấy phép và ghi nhận nguồn của mã nền được giữ nguyên trong backend và frontend.
+
+
+## Làm đồ án theo tuần
+
+Đọc [phỏng vấn mô phỏng](report/weekly/PHONG_VAN_MO_PHONG_VA_GIA_DINH.md), [hồ sơ tuần 2](report/weekly/TUAN_2_PHAN_TICH_YEU_CAU_VA_USE_CASE.md) và [sổ theo dõi cập nhật](tasks/theo-doi-cap-nhat-theo-tuan.md) trước mỗi tuần. Những mục đến hạn từ tuần trước phải được rà lại, có bằng chứng mới được đóng. Công cụ xuất tiến độ tuần 1/2 nằm trong report/scripts/build-week1.py và build-week2.py, dùng python-docx, Pillow và phông Noto Sans trong backend/assets/fonts.
+
+### Tiến độ tuần 3
+
+Đặc tả 5 UC và 36 ca kiểm tra: [hồ sơ tuần 3](report/weekly/TUAN_3_DAC_TA_USE_CASE.md). [Báo cáo tiến độ Word](report/deliverables/Bao_Cao_Tien_Do_Tuan_3_Nha_Tro_826.docx). PI 3.1–3.4 đã kiểm một phần và sửa nhánh duyệt yêu cầu; các phần còn mở theo [sổ TD](tasks/theo-doi-cap-nhat-theo-tuan.md).

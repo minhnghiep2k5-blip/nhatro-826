@@ -1103,3 +1103,9 @@ async login(@Body() dto: LoginDto) {}
 - Nghiệp vụ nhiều bước (tạo HĐ, thanh lý, sinh hóa đơn, ghi thanh toán) đặt trong use-case service, dùng `DataSource.transaction()`
 - LLM provider trừu tượng qua interface `LlmProvider` (Gemini / OpenAI), API key đọc từ `.env`, không bao giờ trả về client
 - CORS chỉ cho phép domain FE; `helmet()`; cookie refresh `secure` ở production
+
+## Bổ sung kiểm chứng tuần 3 ngày 10/12/2026
+
+PATCH /admin/rental-requests/:id/approve đọc lại phòng active trước khi lưu: phòng đã xóa trả ROOM_001 (404), occupied/maintenance trả ROOM_003 (400). available/reserved được duyệt; không tự tạo hợp đồng. Các nhánh lỗi này không lưu trạng thái approved hoặc phát thông báo. Chưa đảm bảo tính nguyên tử duyệt và giữ chỗ dưới thao tác đồng thời, theo TD-11.
+
+POST /admin/invoices/generate trả generated/skipped cho từng hợp đồng; trùng kỳ hoặc thiếu chỉ số nằm trong skipped. Chat SSE hiện chia câu trả lời đã tổng hợp; throttle controller 10/60 giây, chưa xác nhận quota theo session hoặc 100/ngày. Đặc tả hiện hành và các sai khác triển khai nằm trong report/weekly/TUAN_3_DAC_TA_USE_CASE.md.

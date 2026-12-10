@@ -101,7 +101,9 @@ Các câu trả lời sau là kết quả lịch sử, bao gồm nội quy minh 
 
 Các mẫu trong phụ lục dùng dữ liệu minh họa. Đơn giá, lịch thanh toán và nội quy cần được đối chiếu với chủ trọ khi khảo sát thực tế.
 
-### A. Biểu mẫu Hợp đồng thuê phòng trọ
+Các trường điền sẵn minh họa cách ghi nhận nghiệp vụ. Thông tin liên hệ, điều khoản và tài khoản thanh toán trong mẫu cần được thay bằng thông tin do chủ trọ xác nhận khi khảo sát thực địa.
+
+### 2.1. Biểu mẫu Hợp đồng thuê phòng trọ — Nhà trọ 826
 
 ```text
                 CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
@@ -115,39 +117,54 @@ Hôm nay, ngày ... tháng ... năm 202..., tại Nhà trọ 826, phường Phan
 Chúng tôi gồm:
 
 BÊN CHO THUÊ (BÊN A):
-- Đại diện: Chủ Nhà trọ 826 | SĐT/Zalo: 0912345678
+- Đại diện: Chủ Nhà trọ 826
 - Địa chỉ: Số 826, phường Phan Đình Phùng, TP. Thái Nguyên
-- Tài khoản nhận thanh toán: 0912345678 — Ngân hàng MB Bank (VietQR)
+- Điện thoại / Zalo: [Chủ trọ cung cấp khi xác minh]
+- Tài khoản nhận thanh toán: [Ngân hàng, số tài khoản và tên người nhận đã xác nhận]
 
 BÊN THUÊ PHÒNG (BÊN B — Người đại diện hợp đồng):
 - Họ và tên: ........................................   Ngày sinh: ..../..../......
 - Số CCCD: ..........................................   Ngày cấp: ...../..../......  Nơi cấp: ..............
 - Quê quán: .........................................   Số điện thoại: ....................................
-- Danh sách người ở cùng (không vượt quá sức chứa phòng): ................................................
+- Danh sách người ở cùng (tổng số không vượt quá sức chứa phòng): ........................................
+
+Hai bên thống nhất ký kết hợp đồng thuê phòng trọ với các điều khoản sau:
 
 Điều 1. Đối tượng hợp đồng & Bàn giao ban đầu
 - Mã phòng: .......... (Tầng: ..., Diện tích: ..... m², Tối đa: ... người)
 - Chỉ số điện bàn giao: ......... kWh   |   Tiền nước: 15.000 đồng/phòng/tháng
+- Tình trạng trang thiết bị bàn giao: Đầy đủ, hoạt động bình thường theo danh mục tiện ích phòng.
 
-Điều 2. Thời hạn hợp đồng: ...... tháng, từ ngày ..../..../202... đến ..../..../202... (tối thiểu 06 tháng).
+Điều 2. Thời hạn hợp đồng
+- Thời hạn thuê: ...... tháng, từ ngày ..../..../202... đến hết ngày ..../..../202... (thời hạn do hai bên thỏa thuận, chưa xác nhận mức tối thiểu).
 
 Điều 3. Giá thuê, tiền đặt cọc & phương thức thanh toán
-- Giá thuê: ................ VNĐ/tháng | Tiền đặt cọc: .................. VNĐ (01 tháng tiền phòng).
-- Dịch vụ đăng ký: Wifi (100k/phòng) / Rác thải (20k/người) / Gửi xe (50k/xe) / Máy giặt (50k/người).
-- Chốt điện nước ngày 05 hằng tháng; hạn đóng tiền trong 05 ngày. Tháng lẻ tính theo số ngày ở thực tế.
+- Giá thuê phòng: ................ VNĐ/tháng (cố định trong thời hạn hợp đồng).
+- Tiền đặt cọc: .................. VNĐ (giá trị theo thỏa thuận; mẫu minh họa dùng 01 tháng tiền phòng).
+- Dịch vụ đăng ký: Wifi / Rác thải / Gửi xe / Máy giặt theo bảng giá công khai của Nhà trọ 826.
+- Ngày chốt chỉ số điện: Ngày 05 hằng tháng; Hạn thanh toán: Trong vòng 05 ngày kể từ ngày phát hành.
+- Nếu tháng đầu/cuối ở không trọn tháng: Tiền phòng tính theo tỷ lệ số ngày ở thực tế trong tháng.
 
-Điều 4. Quyền và nghĩa vụ: Thanh toán đúng hạn, khai báo tạm trú, đóng cổng 23:00, PCCC, không nuôi thú cưng.
-Điều 5. Gia hạn & Thanh lý: Báo trước 30 ngày; chốt chỉ số cuối kỳ, quyết toán công nợ và hoàn trả tiền cọc.
-Điều 6. Hiệu lực: Lập thành 02 bản có giá trị pháp lý như nhau.
+Điều 4. Quyền và nghĩa vụ của Bên B
+- Thanh toán đúng hạn bằng tiền mặt hoặc chuyển khoản VietQR; cung cấp CCCD để đăng ký tạm trú.
+- Nội quy kèm theo: [Điền bản được chủ trọ xác nhận, không tự gán giờ cổng hoặc quy định thú cưng].
+
+Điều 5. Gia hạn & Thanh lý hợp đồng
+- Thời hạn báo trước khi gia hạn hoặc trả phòng: [Theo thỏa thuận đã xác nhận].
+- Khi thanh lý đúng hạn, Bên A chốt chỉ số điện cuối kỳ, khấu trừ công nợ/hư hỏng (nếu có) và hoàn trả tiền cọc.
+
+Điều 6. Hiệu lực hợp đồng
+- Hợp đồng lập thành 02 bản có giá trị pháp lý như nhau, mỗi bên giữ 01 bản.
 
        ĐẠI DIỆN BÊN A (CHỦ TRỌ)                  ĐẠI DIỆN BÊN B (KHÁCH THUÊ)
+         (Ký và ghi rõ họ tên)                      (Ký và ghi rõ họ tên)
 ```
 
-### B. Biểu mẫu Phiếu báo / Hóa đơn tiền phòng hằng tháng
+### 2.2. Biểu mẫu Hóa đơn / Phiếu báo tiền phòng hằng tháng
 
 ```text
                          NHÀ TRỌ 826 — TP. THÁI NGUYÊN
-             Số 826, phường Phan Đình Phùng | SĐT/Zalo: 0912345678
+             Số 826, phường Phan Đình Phùng | SĐT/Zalo: [Chưa xác nhận]
 
                    PHIẾU BÁO / HÓA ĐƠN TIỀN PHÒNG HẰNG THÁNG
                       Mã HĐ: INV-2026-XXXX   |   Kỳ: YYYY-MM
@@ -158,52 +175,66 @@ Ngày phát hành: ..../..../202...            Hạn thanh toán: ..../..../202.
 STT | Hạng mục chi tiết                | Chỉ số / SL          | Đơn giá      | Thành tiền (VNĐ)
 ----+----------------------------------+----------------------+--------------+-----------------
  1  | Tiền thuê phòng kỳ YYYY-MM       | 1 tháng (hoặc ngày)  | ... đ        | ... đ
- 2  | Tiền điện (Cũ: ... -> Mới: ...)  | ... kWh              | 3.500 đ      | ... đ
+ 2  | Tiền điện (Cũ: ... → Mới: ...)   | ... kWh              | 3.500 đ      | ... đ
  3  | Tiền nước (cố định theo phòng)      | 1 phòng × 1 tháng    | 15.000 đ     | 15.000 đ
  4  | Dịch vụ (Wifi, Vệ sinh, Xe, Giặt)| Theo đăng ký         | ... đ        | ... đ
  5  | Phát sinh / Giảm trừ (nếu có)    | ...                  | ...          | ... đ
 -----------------------------------------------------------------------------------------------
-Tổng cộng: .......................... VNĐ | Đã thu: .............. VNĐ | Còn nợ: .............. VNĐ
-VietQR: MB Bank (BIN 970422) — STK: 0912345678 — Chủ TK: CHU NHA TRO 826
+Tổng cộng phải thanh toán: ...................................................... VNĐ
+Đã thanh toán: ...................... VNĐ   |   Còn lại: ...................... VNĐ
+
+Thông tin chuyển khoản VietQR:
+- Ngân hàng, số tài khoản, chủ tài khoản: [Chưa xác nhận; không dùng để chuyển tiền]
+- Nội dung CK: THANH TOAN <MÃ HÓA ĐƠN> <MÃ PHÒNG>
 ```
 
-### C. Biểu mẫu Phiếu đăng ký / Yêu cầu thuê phòng
+### 2.3. Biểu mẫu Phiếu đăng ký / Yêu cầu thuê phòng
 
 ```text
                        PHIẾU ĐĂNG KÝ / YÊU CẦU THUÊ PHÒNG
                        Mã yêu cầu: REQ-2026-XXXX
 
-- Phòng quan tâm: [Mã phòng] - [Tên phòng] (Giá: .......... VNĐ/tháng)
-- Họ và tên khách hàng: ................................   SĐT: ......................
-- Ngày dự kiến vào ở: ..../..../202...                    Số người ở: ...... người
-- Thời hạn thuê mong muốn: ...... tháng                    Lịch hẹn xem: .... ngày ..../..../202...
-- Ghi chú: ....................................................................................
-- Trạng thái: [ ] Chờ xử lý   [ ] Đã hẹn xem   [ ] Đã duyệt   [ ] Từ chối (Lý do: ...........)
+- Phòng quan tâm: [Mã phòng] - [Tên phòng] (Giá niêm yết: .......... VNĐ/tháng)
+- Họ và tên khách hàng: ................................   Số điện thoại: ......................
+- Ngày dự kiến vào ở: ..../..../202...                    Số người ở dự kiến: ...... người
+- Thời hạn thuê mong muốn: ...... tháng (tối thiểu 06 tháng)
+- Thời gian hẹn xem phòng (tùy chọn): .... giờ .... phút, ngày ..../..../202...
+- Ghi chú của khách hàng: .....................................................................
+- Trạng thái xử lý: [ ] Chờ xử lý   [ ] Đã hẹn xem   [ ] Đã duyệt   [ ] Từ chối (Lý do: ......)
 ```
 
-### D. Biểu mẫu Hồ sơ khách thuê (Khai báo tạm trú)
+### 2.4. Biểu mẫu Hồ sơ khách thuê (Phục vụ khai báo tạm trú)
 
 ```text
                     HỒ SƠ KHÁCH THUÊ PHÒNG — KHAI BÁO TẠM TRÚ
                             Mã hồ sơ: TNT-2026-XXXX
 
 - Họ và tên: ........................................   Giới tính: [ ] Nam   [ ] Nữ
-- Ngày sinh: ..../..../......                             SĐT: ......................
+- Ngày sinh: ..../..../......                             Số điện thoại: ......................
 - Số CCCD (12 số): ..................................   Ngày cấp: ..../..../......  Nơi cấp: ....
-- Quê quán / Thường trú: ......................................................................
-- Nghề nghiệp / Trường học (VD: Sinh viên ICTU): ..............................................
-- Đính kèm bảo mật (private): [Ảnh mặt trước CCCD]  [Ảnh mặt sau CCCD]
+- Quê quán / Địa chỉ thường trú: ..............................................................
+- Nghề nghiệp / Trường đang học (VD: Sinh viên ICTU): .........................................
+- Biển số xe (nếu gửi xe máy): ................................................................
+- Tài liệu đính kèm (lưu bảo mật nội bộ): [Ảnh mặt trước CCCD]  [Ảnh mặt sau CCCD]
+- Tài khoản liên kết trên hệ thống (nếu có): ..................................................
 ```
 
-### E. Phiếu thông tin phòng cho thuê
+---
 
-| Nội dung | Giá trị minh họa |
+### 2.5. Phiếu thông tin phòng và bộ chứng từ đối chiếu
+
+| Trường của phiếu phòng | Giá trị minh họa |
 |---|---|
-| Phòng, tầng, diện tích | P101, tầng 1, 18 m² |
-| Giá thuê và tiền cọc | 1.500.000 đồng/tháng, cọc 1.500.000 đồng |
-| Sức chứa và trạng thái | 2 người, đang thuê |
-| Dịch vụ đăng ký | Wifi cho 1 phòng và vệ sinh cho 2 người |
-| Đối chiếu chứng từ | MP-HĐ-01, phiếu báo MP-T10-01 kỳ 10/2026 |
+| Mã phòng, tầng, diện tích | P101 · Tầng 1 · 18 m² |
+| Sức chứa, trạng thái tại kỳ báo cáo | Tối đa 2 người · Đang thuê |
+| Giá thuê, tiền cọc | 1.500.000 đồng/tháng · Cọc 1.500.000 đồng |
+| Dịch vụ đăng ký | Wifi cho 1 phòng, vệ sinh cho 2 người |
+
+**Hợp đồng mẫu MP-HĐ-01.** Khách đại diện KH-M01 thuê P101 cùng một người ở cùng, từ 01/10/2026 đến 31/03/2027. Giá thuê và tiền cọc lấy từ phiếu phòng. Chỉ số điện đầu kỳ tháng 10 là 120 kWh.
+
+**Phiếu báo mẫu MP-T10-01.** Kỳ 10/2026, phát hành 05/11/2026, hạn trả 10/11/2026. Tiền phòng 1.500.000 đồng. Điện (160 − 120) × 3.500 = 140.000 đồng. Nước 1 phòng × 15.000 = 15.000 đồng. Wifi 100.000 đồng/phòng và vệ sinh 2 × 20.000 = 40.000 đồng. Tổng 1.795.000 đồng. Sau lần thu 1.500.000 đồng ngày 08/11, số dư là 295.000 đồng. Tiền cọc được ghi riêng trên hợp đồng.
+
+Mỗi phòng chịu một khoản nước 15.000 đồng trong kỳ tháng, kể cả khi có nhiều người ở. Hóa đơn lưu số tiền đã áp dụng tại thời điểm lập.
 
 
 ### Cập nhật phiên bản cục bộ ngày 10/12/2026
@@ -211,3 +242,10 @@ VietQR: MB Bank (BIN 970422) — STK: 0912345678 — Chủ TK: CHU NHA TRO 826
 Bản điều chỉnh đã bổ sung bộ lọc, bộ ước tính chi phí, giao diện quản trị và xử lý thẻ phòng trong luồng chatbot. Tiền nước mới được tính một lần 15.000 đồng/phòng/tháng. Chỉ số nước cũ phục vụ tra cứu lịch sử. Giá và số tiền trên hóa đơn đọc từ dữ liệu lưu lúc lập.
 
 Bộ xuất PDF dùng PDFKit cùng phông Noto Sans theo giấy phép OFL, hỗ trợ tiếng Việt, xuống dòng, nhiều trang và số trang. Hai chức năng tải hợp đồng và hóa đơn sử dụng bộ xuất chung. Kiểm chứng bản sửa được ghi tại tasks/acceptance-report.md. Các kết quả triển khai của bản trước cần được kiểm tra lại khi đưa phiên bản này lên hosting.
+
+
+## Cập nhật kiểm chứng sớm PI 3.1–3.4 ở tuần 3
+
+Đã làm sớm PI 3.1–3.4 trong phạm vi đủ căn cứ: đọc MySQL 8.0.25 với 24 bảng nghiệp vụ (26 kể cả hai bảng kỹ thuật), kiểm active_flag hỗ trợ hủy/lập lại; backend/frontend build, frontend lint và lint hai tệp backend sửa đạt. Sửa duyệt yêu cầu khi phòng đã occupied/maintenance/xóa; thêm 7 unit test, 45/45 test thuộc 8 suite đạt. Trang chủ/danh sách kiểm 360/768/1280px không tràn ngang, không lỗi JS (tasks/week3-ui-check.json). Không đồng nghĩa đã nghiệm thu toàn bộ PI 3.x hoặc hosting.
+
+Còn mở: TD-02 gia hạn/chỉ số điện/ngày; TD-03 quyết toán, tháng cuối, nước đổi khách và giá theo kỳ; TD-04 E2E hủy/lập lại và cạnh tranh hủy/thu; TD-11 tính nguyên tử duyệt/giữ chỗ, ngày và gửi trùng đồng thời. SSE chia câu trả lời hoàn tất, chưa phải token stream từ provider. Tuần 4 ưu tiên các mục trên cùng TD-09. Không seed/reset DB, chưa push hoặc deploy.

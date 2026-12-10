@@ -71,3 +71,38 @@ Nguồn đối chiếu H01, kế hoạch bổ sung và 18 dòng khảo sát đư
 - npm audit runtime còn 3 moderate từ TypeORM/glob/minimatch, 0 high, 0 critical. Audit toàn bộ trước đó còn 33 moderate và 2 high thuộc chuỗi công cụ phát triển. Chưa nâng TypeORM major vì cần kiểm tra tương thích toàn bộ migration/repository.
 
 Ảnh giao diện hiện hành nằm trong report/images/current_*.png. Ảnh ui_1..6 là mockup thiết kế tuần 5, không thay thế ảnh bản chạy mới. Giới hạn kiểm chứng gồm chưa chạy lại toàn bộ E2E ghi dữ liệu, chưa nghiệm thu LLM trên hosting, chưa triển khai bản mới và chưa xác minh dữ liệu khảo sát/nội quy với chủ trọ.
+
+
+## Rà soát hồ sơ tuần 1 ngày 10/12/2026
+
+Đọc H01 gốc trang 2–4 để xác định tuần 1 mục 9 và PI 1.1. Bổ sung nguồn KS-01..05, mẫu biên bản KS-BB-01, câu hỏi xác minh và mô tả AS01..08. Vẽ lại BPMN AS-IS với hai lane, gateway loại trừ, sự kiện đầu/cuối và nét nối tuần tự. Mermaid là lưu đồ hỗ trợ, không gọi là bản BPMN. Bỏ điều khoản chưa xác minh khỏi mẫu chung, đồng bộ Chương 2 và phụ lục Chương 4.
+
+Đối chiếu mã generateMonthly ghi nước quantity=1, phí 15.000 đồng; hợp đồng có trường cọc, ngày và terms. Không sửa logic ứng dụng hoặc dữ liệu đang chạy trong đợt này. Ví dụ P101 được tính lại 1.500.000 + 40×3.500 + 15.000 + 100.000 + 2×20.000 = 1.795.000 đồng, sau thu 1.500.000 còn 295.000 đồng. Kiểm tra Word tuần 1 đủ 5 trang và báo cáo tổng hợp 51 trang bằng bản xuất PDF. Còn thiếu xác nhận khảo sát thực địa nên chưa kết luận hoàn thành PI 1.1.
+
+
+## Hồ sơ tuần 2 và giả định mô phỏng ngày 10/12/2026
+
+PV-MP-01 chốt 14 giả định GT-01..14 cho mô phỏng, không xác nhận thực địa. Bảng yêu cầu có 42 FR duy nhất và 12 NFR duy nhất, đủ cột tiêu chí kiểm tra. Đã thống nhất mã NFR với mô tả bài toán và đặc tả tuần 3, sửa email là định danh đăng nhập và tách giữ chỗ khỏi xác nhận tiền cọc. Sơ đồ tổng quát đúng 5 UC, bỏ include/extend không phù hợp giữa các nhóm nghiệp vụ.
+
+Chỉnh frontend ở status-badges.ts và AdminRoomsPage.tsx để reserved hiển thị Đã giữ chỗ. npm run lint và npm run build frontend thành công. Không thay backend, DB hoặc công thức tài chính trong đợt này, không ghi thêm kết quả unit/E2E chưa chạy. Báo cáo tiến độ tuần 2 có 5 trang, đã xuất PDF và kiểm tra bố cục; báo cáo tổng hợp đã đồng bộ bảng yêu cầu/sơ đồ. Kiểm tra đường dẫn Markdown và tính duy nhất mã yêu cầu bằng script cục bộ.
+
+Các thiếu hụt tìm thấy qua đọc mã gồm tiền phòng tháng cuối/quyết toán, nước khi đổi khách, gia hạn nối tiếp và hủy/thay hóa đơn. Chúng được ghi TD-01..10 với tuần xử lý, tiêu chí đóng và bằng chứng cần có. Quy trình đọc/cập nhật TD được đưa vào CLAUDE.md, README và HANDOFF để tuần sau quay lại nội dung tồn đọng trước khi chốt tiến độ.
+
+
+## Kiểm chứng tuần 3 ngày 10/12/2026
+
+- H01 trang 2–3 đã đọc lại: tuần 3 đặc tả PI 1.3; mở rộng kiểm sớm PI 3.1–3.4 theo yêu cầu.
+- RED: thêm 7 ca rental-request; chạy `npm test -- --runInBand rental-request.service.spec.ts` trước sửa: 4 thất bại, 7 đạt (tổng 11), chứng minh lỗi duyệt phòng và trạng thái phản hồi cũ.
+- GREEN: sửa đọc lại phòng active trước approve; `npm test -- --runInBand`: 8 suite, 45/45 đạt. Mock unit test, không đại diện kiểm cạnh tranh MySQL.
+- Backend `npm run build`: đạt. ESLint hai tệp rental-request service/spec sau sửa assertions mock.calls: đạt; không tuyên bố lint toàn backend.
+- Frontend `npm run build` và `npm run lint`: đạt. Build có cảnh báo thời gian plugin Babel, không lỗi biên dịch.
+- Chromium headless trang `/` và `/rooms`: 6 lượt ở 360/768/1280px, HTTP 200, có main, không lỗi JS/tràn ngang; kết quả `tasks/week3-ui-check.json`. Không thay thế kiểm form, private routes hoặc toàn bộ accessibility.
+- MySQL chỉ đọc: VERSION 8.0.25; 24 bảng nghiệp vụ + migrations/typeorm_metadata; schema có 34 FK, 8 CHECK, 20 UNIQUE và 25 PRIMARY KEY. Đã áp dụng InitSchema1764000000000, MonthlyRoomWater1796688000000. SHOW CREATE TABLE invoices xác nhận active_flag generated NULL cho cancelled và UNIQUE(contract_id,period,type,active_flag).
+- Chưa chạy E2E trên DB đang dùng; không seed/reset dữ liệu. Không phát sinh migration. Không push/deploy.
+- Các TC01..36 và giới hạn tại hồ sơ tuần 3. Bảo mật, hiệu năng và AI provider chưa nghiệm thu toàn bộ; còn TD-02/03/04/06/07/08/11.
+
+- Báo cáo tuần 3 xuất Word 4 trang; đã render bằng Word và xem ảnh cả 4 trang. Báo cáo chính xuất lại, kiểm phần UC và bảng ca kiểm tra; chặn tách dòng ca kiểm tra qua trang. `git diff --check` đạt. Sau sửa cách viết assertions cho ESLint, chạy lại riêng rental-request: 11/11 đạt.
+
+## Khởi động lại sau tuần 3 ngày 10/12/2026
+
+Đã dừng đúng tiến trình node dist/main.js cũ và khởi động bản dist đã build có kiểm phòng trước approve. Health, rooms, pricing trên localhost:3000/api/v1 và frontend localhost:5173 đều HTTP 200. Không gọi API ghi dữ liệu để thử trên DB đang dùng. Các kết quả unit/build/lint ở trên áp dụng cùng mã đã kiểm; phiên này chỉ khởi động lại và đồng bộ Git.

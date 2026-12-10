@@ -134,9 +134,20 @@ def flush_table(doc, table_lines):
     tbl = doc.add_table(rows=len(rows), cols=num_cols)
     tbl.style = "Table Grid"
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    widths = None
+    if num_cols == 5 and rows[0][0].strip() == "Mã FR":
+        widths = [1.2, 4.2, 1.7, 1.5, 6.9]
+    elif num_cols == 5 and rows[0][-1].strip() == "Tuần kiểm chứng":
+        widths = [1.3, 2.0, 4.5, 6.5, 1.2]
+    elif num_cols == 5 and rows[0][0].strip() == "UC":
+        widths = [1.8, 3.0, 4.0, 5.0, 1.7]
+    if widths:
+        tbl.autofit = False
+        for column, width in zip(tbl.columns, widths):
+            column.width = Cm(width)
     for r_idx, row_data in enumerate(rows):
         row = tbl.rows[r_idx]
-        if num_cols == 6:
+        if num_cols == 6 or rows[0][0].strip() == "Mã ca":
             row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         if r_idx == 0:
             row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
@@ -146,6 +157,8 @@ def flush_table(doc, table_lines):
         for c_idx in range(num_cols):
             val = row_data[c_idx] if c_idx < len(row_data) else ""
             cell = row.cells[c_idx]
+            if widths:
+                cell.width = Cm(widths[c_idx])
             if num_cols == 2 and rows[0][0].strip().lower() in ("thuộc tính", "thông tin"):
                 cell.width = Cm(4.0) if c_idx == 0 else Cm(11.5)
             lines = [seg.strip() for seg in re.split(r"<br\s*/?>", val)]
@@ -162,9 +175,9 @@ def flush_table(doc, table_lines):
                     r = p.add_run(line_txt.replace("**", ""))
                     r.bold = True
                     r.font.name = "Times New Roman"
-                    r.font.size = Pt(11.5)
+                    r.font.size = Pt(10.5 if widths else 11.5)
                 else:
-                    add_inline_formatted_runs(p, line_txt, base_size=11.5)
+                    add_inline_formatted_runs(p, line_txt, base_size=10.5 if widths else 11.5)
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
 

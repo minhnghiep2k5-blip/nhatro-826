@@ -1,128 +1,250 @@
-# TUẦN 3: PHÂN TÍCH VÀ ĐẶC TẢ CHI TIẾT CÁC USE CASE CHÍNH (UC1 – UC5)
+# TUẦN 3 PHÂN TÍCH VÀ ĐẶC TẢ CHI TIẾT USE CASE
 
-> **Đề tài:** Xây dựng hệ thống quản lý và hỗ trợ tư vấn thuê phòng trọ tích hợp Chatbot AI cho nhà trọ 826, phường Phan Đình Phùng, Thành phố Thái Nguyên
-> **Sinh viên:** Nguyễn Văn Nghiệp — MSSV: `DTC235180135` — Lớp: `KTPM K22B`
-> **Giảng viên hướng dẫn:** PGS.TS Nguyễn Văn Núi — Bộ môn Công nghệ phần mềm
-> **Tham chiếu Đề cương H01:** Mục 6 & 7 (`PI 1.3` — Đặc tả chi tiết các Use Case), Mục 9 (`STT 3 — Tuần 3: Phân tích đặc tả các UseCase chính | Kết quả: Viết đặc tả UC`)
-> **Thời gian thực hiện kế hoạch:** Tuần 3 (26/11/2026 → 02/12/2026)
+Sinh viên: Nguyễn Văn Nghiệp · DTC235180135 · KTPM K22B. GVHD: PGS.TS Nguyễn Văn Núi.
+Lịch kế hoạch tuần 3: 26/11–02/12/2026. Ngày thực hiện rà soát và cập nhật: 10/12/2026, không ghi lùi ngày thực hiện.
 
----
+## 1. Phạm vi và căn cứ
 
-## 1. Ma trận truy vết Use Case — Tác nhân — Yêu cầu chức năng & Quy tắc nghiệp vụ
+Theo mục 9 H01, đầu ra tuần 3 là đặc tả các Use Case chính, tương ứng phần chi tiết PI 1.3 trong mục 7. Theo yêu cầu bổ sung, tuần này kiểm tra và hoàn thiện sớm phần đủ căn cứ của PI 3.1–3.4. Không đồng nhất số tuần với mã PI và không đánh dấu nghiệm thu toàn hệ thống từ kết quả unit test.
 
-Để đảm bảo tính nhất quán giữa Sơ đồ Use Case tổng quát (`Hình 2.4`), Sơ đồ phân rã 5 Use Case chính (`Hình 2.5`), Bảng `FR-01`..`FR-57` (Tuần 2) và thiết kế chi tiết ở giai đoạn sau, bảng dưới đây tổng hợp quan hệ truy vết toàn hệ thống:
+Nguồn: H01 trang 2–3; 42 FR và 12 NFR tuần 2; PV-MP-01 với GT-01..14; mã nguồn và CSDL cục bộ ngày cập nhật. Phỏng vấn là mô phỏng; Excel có 15 dòng giả lập và 3 dòng chưa xác minh. Nước được người dùng xác nhận 15.000 đồng/phòng/tháng. Các giá khác trong ví dụ là giá demo.
 
-| Mã UC | Tên Use Case | Tác nhân tham gia | Nhóm FR bao phủ | Quy tắc nghiệp vụ & NFR chính |
-|---|---|---|---|---|
-| **UC1** | Quản lý phòng cho thuê | Khách vãng lai (`Guest`), Khách hàng (`Customer`), Khách thuê (`Tenant`), Chủ trọ (`Admin`) | `FR-10` → `FR-15` | `BR-01`, `BR-03`, `NFR-06`, `NFR-07`, `NFR-08` |
-| **UC2** | Quản lý yêu cầu thuê phòng | Khách hàng (`Customer`), Chủ trọ (`Admin`) | `FR-20` → `FR-25` | `BR-01`, `BR-04`, `NFR-02`, `NFR-03` |
-| **UC3** | Quản lý khách thuê và hợp đồng | Khách thuê (`Tenant`), Chủ trọ (`Admin`) | `FR-30` → `FR-36` | `BR-02`, `BR-03`, `BR-05`, `BR-06`, `NFR-02`, `NFR-04`, `NFR-09` |
-| **UC4** | Quản lý hóa đơn và thanh toán | Khách thuê (`Tenant`), Chủ trọ (`Admin`) | `FR-40` → `FR-48` | `BR-07`, `BR-08`, `BR-09`, `BR-10`, `NFR-02`, `NFR-04`, `NFR-09` |
-| **UC5** | AI Chatbot tư vấn thuê phòng | Khách vãng lai (`Guest`), Khách hàng (`Customer`), Khách thuê (`Tenant`), Chủ trọ (`Admin`), Dịch vụ LLM API (`<<system>>`) | `FR-50` → `FR-57` | `BR-11`, `BR-12`, `BR-13`, `NFR-03`, `NFR-05`, `NFR-06`, `NFR-07` |
-| **UC0** | Đăng ký, Đăng nhập & Quản lý tài khoản *(Hỗ trợ)* | `Guest`, `Customer`, `Tenant`, `Admin` | `FR-01` → `FR-05` | `NFR-01`, `NFR-02`, `NFR-03` |
-| **UC6** | Thông báo hệ thống & Cấu hình Nhà trọ *(Hỗ trợ)* | `Customer`, `Tenant`, `Admin` | `FR-06`, `FR-25` | `NFR-02`, `NFR-10` |
-| **UC7** | Thống kê doanh thu & Dashboard *(Hỗ trợ)* | `Admin` | `FR-48` | `NFR-06`, `NFR-07` |
+Tài khoản, thông báo và dashboard là chức năng hỗ trợ, không tạo thêm UC chính. Tenant không phải role DB thứ ba: truy cập API khách thuê yêu cầu hồ sơ tenant liên kết còn hoạt động và quyền tham gia từng hợp đồng. Không khóa lịch sử chỉ vì hợp đồng đã kết thúc. Việc kiểm thử toàn luồng lịch sử tiếp tục TD-02/06.
 
----
+| UC | Tác nhân | Yêu cầu | NFR trọng tâm |
+|---|---|---|---|
+| UC1 Phòng cho thuê | Guest, Customer, Tenant, Admin | FR-10..15 | 02, 03, 07, 08, 09 |
+| UC2 Yêu cầu thuê | Customer, Admin | FR-20..25 | 01, 02, 03, 10 |
+| UC3 Khách và hợp đồng | Admin, Tenant | FR-30..36 | 02, 04, 10 |
+| UC4 Hóa đơn và thanh toán | Admin, Tenant | FR-40..48 | 02, 04, 10 |
+| UC5 AI tư vấn | Guest, Customer, Tenant, Admin, LLM | FR-50..57 | 03, 05, 06, 07 |
 
-## 2. Đặc tả chi tiết 5 Use Case chính (Tuần 3 — PI 1.3)
+Mỗi bước có mã M; nhánh thay thế A và ngoại lệ E trỏ tới bước phát sinh. API bên dưới có tiền tố /api/v1; đường dẫn giao diện không có tiền tố này. Mô tả mục tiêu nghiệp vụ được tách khỏi giới hạn triển khai hiện tại.
 
-### 2.1. Đặc tả UC1 — Quản lý phòng cho thuê
+## 2. UC1 Quản lý phòng cho thuê
 
-| Thuộc tính | Nội dung đặc tả chi tiết |
-|---|---|
-| **Mã & Tên UC** | **UC1 — Quản lý phòng cho thuê** |
-| **Mô tả tóm tắt** | Cho phép Khách truy cập tìm kiếm, lọc đa tiêu chí và xem chi tiết phòng công khai; đồng thời cho phép Chủ trọ (`Admin`) tạo mới, cập nhật thông tin, gán tiện ích, tải nhiều ảnh (nén WebP), điều chỉnh trạng thái, ẩn/hiện và xóa mềm phòng trọ. |
-| **Tác nhân chính** | Khách vãng lai (`Guest`), Khách hàng (`Customer` / `Tenant`), Chủ trọ (`Admin`) |
-| **Tác nhân phụ** | Dịch vụ xử lý ảnh nội bộ (`sharp` nén WebP và sinh thumbnail) |
-| **Tiền điều kiện** | - Phía khách xem phòng: Không yêu cầu đăng nhập (`Public`), hệ thống đang hoạt động bình thường.<br>- Phía Chủ trọ: Đã đăng nhập với vai trò `admin` (`JwtAuthGuard` + `RolesGuard`). |
-| **Hậu điều kiện** | - Thành công: Khách xem đúng danh sách/chi tiết phòng đang hiển thị (`is_visible = true`, `is_active = true`); thao tác quản trị cập nhật nhất quán dữ liệu phòng, ảnh và tiện ích trong CSDL.<br>- Thất bại: Không thay đổi dữ liệu phòng; hệ thống trả thông báo lỗi rõ ràng theo mã lỗi chuẩn. |
-| **Luồng sự kiện chính (Main Flow)** | **A. Luồng Khách xem, tìm kiếm và lọc phòng (Public):**<br>1. Khách truy cập Trang chủ (`/`) hoặc Danh sách phòng (`/rooms`).<br>2. Hệ thống truy vấn các phòng thỏa `is_visible = true` và `is_active = true` (mặc định lọc phòng `available`, phân trang `page/limit`) và hiển thị danh sách thẻ phòng.<br>3. Khách nhập từ khóa, chọn bộ lọc (khoảng giá, diện tích, tầng, số người ở, danh sách tiện ích, trạng thái) hoặc sắp xếp (`price`, `area`, `created_at`). Hệ thống đồng bộ tham số lên URL và cập nhật danh sách phòng.<br>4. Khách bấm vào một phòng để mở Trang chi tiết (`/rooms/:slug`).<br>5. Hệ thống hiển thị gallery ảnh phòng, thông số diện tích/tầng/sức chứa, tiện ích, bảng đơn giá điện/nước/dịch vụ hiện hành (`GET /pricing`) và nội quy; hiển thị nút **"Đăng ký thuê"** nếu phòng ở trạng thái `available` (`BR-01`) cùng nút **"Hỏi trợ lý AI"**. |
-| **Luồng rẽ nhánh (Alternative Flows)** | **B. Luồng Chủ trọ thêm / sửa / quản lý ảnh và trạng thái phòng (`/admin/rooms`):**<br>- **B1 (Thêm phòng mới):** Admin nhập mã phòng (`P101`..), tên, tầng, diện tích, giá thuê, tiền cọc, sức chứa tối đa, mô tả, chọn tiện ích → hệ thống kiểm tra trùng mã phòng và lưu bản ghi phòng mới.<br>- **B2 (Upload & quản lý ảnh):** Admin chọn tối đa 10 ảnh (`JPEG/PNG/WebP`, ≤ 5MB/ảnh) → hệ thống nén sang định dạng `.webp` (chiều rộng tối đa `1600px`), lưu tại thư mục công khai `/uploads/rooms/...`; Admin có thể kéo thả sắp xếp thứ tự hoặc đặt ảnh đại diện (`thumbnail_url`).<br>- **B3 (Đổi trạng thái & Ẩn/Hiện):** Admin chuyển trạng thái phòng giữa `available ↔ reserved` hoặc `available ↔ maintenance`, hoặc bật/tắt `is_visible` để ẩn phòng khỏi trang công khai.<br>- **B4 (Xóa mềm phòng):** Admin xóa phòng chưa phát sinh hợp đồng/hóa đơn → hệ thống đánh dấu `is_active = false` (`BR-03`). |
-| **Luồng ngoại lệ (Exception Flows)** | - `ROOM_001 (404)`: Không tìm thấy phòng hoặc phòng đã ẩn/xóa mềm khi truy cập chi tiết.<br>- `ROOM_002 (409)`: Mã phòng (`code`) đã tồn tại khi tạo mới/cập nhật.<br>- `ROOM_004 (400)`: Chuyển trạng thái không hợp lệ (ví dụ Admin cố đổi trực tiếp trạng thái sang `occupied` khi chưa lập hợp đồng).<br>- `ROOM_005 (400)`: Từ chối xóa phòng đã từng phát sinh hợp đồng hoặc hóa đơn (`BR-03`).<br>- `SYS_002 (400)`: Dữ liệu nhập sai định dạng (giá âm, vượt quá 5MB/file ảnh hoặc sai MIME type). |
-| **Quy tắc nghiệp vụ & NFR** | `BR-01`, `BR-03`; `NFR-06` (trang danh sách/chi tiết `< 2s`), `NFR-07` (phân trang & nén ảnh WebP), `NFR-08` (Responsive Mobile/PC). |
+**Mục tiêu và kích hoạt:** khách tìm phòng hoặc Admin cập nhật nguồn phòng. Đầu vào gồm tiêu chí tìm kiếm; phía quản trị gồm mã, tên, tầng, diện tích, giá, cọc, sức chứa, tiện ích và ảnh.
 
----
+**Tiền điều kiện:** xem công khai không cần đăng nhập; thay đổi phòng cần Admin. Phòng công khai phải isActive và isVisible. **Hậu điều kiện:** khách nhận danh sách/chi tiết đúng bộ lọc; thao tác quản trị hợp lệ được lưu; thao tác bị từ chối không làm thay đổi phòng.
 
-### 2.2. Đặc tả UC2 — Quản lý yêu cầu thuê phòng
+**Luồng chính**
 
-| Thuộc tính | Nội dung đặc tả chi tiết |
-|---|---|
-| **Mã & Tên UC** | **UC2 — Quản lý yêu cầu thuê phòng** |
-| **Mô tả tóm tắt** | Cho phép Khách hàng (`Customer`) gửi yêu cầu thuê đối với phòng đang Trống, theo dõi trạng thái xử lý hoặc hủy yêu cầu; đồng thời cho phép Chủ trọ (`Admin`) tiếp nhận, hẹn lịch xem phòng, duyệt, từ chối kèm lý do hoặc chuyển yêu cầu đã duyệt sang bước lập hợp đồng. |
-| **Tác nhân chính** | Khách hàng (`Customer`), Chủ trọ (`Admin`) |
-| **Tác nhân phụ** | Hệ thống thông báo nội bộ (`UC6 — EventEmitter2` tạo `notifications`) |
-| **Tiền điều kiện** | - Khách hàng: Đã đăng nhập tài khoản (`Customer` hoặc `Tenant`) và phòng mục tiêu đang có trạng thái `available` (`BR-01`).<br>- Chủ trọ: Đã đăng nhập vai trò `admin`. |
-| **Hậu điều kiện** | - Thành công: Yêu cầu thuê được lưu với trạng thái hợp lệ (`pending → scheduled → approved → converted` hoặc `rejected`/`cancelled`); thông báo tự động được gửi tới bên liên quan.<br>- Thất bại: Yêu cầu không được tạo/chuyển trạng thái; giữ nguyên dữ liệu cũ. |
-| **Luồng sự kiện chính (Main Flow)** | 1. Khách hàng đang xem chi tiết một phòng `available` bấm nút **"Đăng ký thuê"** (kích hoạt `<<include>> UC0` nếu chưa đăng nhập).<br>2. Hệ thống mở form đăng ký thuê (tự điền sẵn họ tên, SĐT từ hồ sơ cá nhân nếu có).<br>3. Khách nhập ngày dự kiến vào ở (`>= hôm nay`), số người ở dự kiến, thời hạn thuê mong muốn (mặc định ≥ 6 tháng), lịch hẹn xem phòng mong muốn (tùy chọn) và ghi chú rồi bấm **Gửi yêu cầu**.<br>4. Hệ thống kiểm tra phòng vẫn `available`, số người `<= room.max_occupants`, và khách chưa có yêu cầu đang mở (`pending`/`scheduled`/`approved`) cho cùng phòng (`BR-04`), sau đó lưu bản ghi trạng thái `pending` và phát thông báo `rental_request_created` cho Chủ trọ.<br>5. Chủ trọ mở mục **Quản lý yêu cầu thuê** (`/admin/rental-requests`), xem chi tiết và có thể bấm **Hẹn xem phòng** (`scheduled`, nhập thời gian hẹn & ghi chú).<br>6. Sau khi trao đổi/xem phòng, Chủ trọ bấm **Duyệt yêu cầu** (`approved`, tùy chọn đánh dấu phòng sang `reserved` giữ chỗ). Hệ thống gửi thông báo `rental_request_updated` cho Khách.<br>7. Từ yêu cầu đã duyệt, Chủ trọ bấm **"Tạo hợp đồng từ yêu cầu"** → hệ thống nạp sẵn thông tin khách & phòng (`contract-draft`) sang `UC3`; khi hợp đồng được lưu, yêu cầu chuyển sang `converted`. |
-| **Luồng rẽ nhánh (Alternative Flows)** | - **A1 (Khách tự hủy yêu cầu):** Tại trang `/my/rental-requests`, khi yêu cầu đang ở trạng thái `pending` hoặc `scheduled`, Khách bấm **Hủy yêu cầu** → hệ thống chuyển trạng thái sang `cancelled`.<br>- **A2 (Chủ trọ từ chối yêu cầu):** Ở trạng thái `pending`, `scheduled` hoặc `approved`, Chủ trọ chọn **Từ chối**, nhập lý do bắt buộc → trạng thái chuyển `rejected` và gửi thông báo kèm lý do cho Khách.<br>- **A3 (Từ chối tự động hàng loạt):** Khi một yêu cầu của phòng được chuyển thành hợp đồng (`UC3`), mọi yêu cầu mở khác của cùng phòng tự động chuyển sang `rejected` với lý do `"Phòng đã có người thuê"`. |
-| **Luồng ngoại lệ (Exception Flows)** | - `ROOM_001 (404)` / `ROOM_003 (400)`: Phòng không tồn tại hoặc không còn ở trạng thái `available`.<br>- `REQ_002 (409)`: Khách đã có một yêu cầu đang mở (`pending`/`scheduled`/`approved`) cho chính phòng đó (`BR-04`).<br>- `REQ_004 (400)`: Số người ở dự kiến vượt quá sức chứa tối đa `max_occupants` của phòng.<br>- `REQ_003 (400)`: Chuyển trạng thái không hợp lệ (ví dụ hủy yêu cầu đã `approved`/`converted`, hoặc duyệt lại yêu cầu đã `rejected`).<br>- `REQ_005 (400)`: Chủ trọ từ chối yêu cầu nhưng bỏ trống lý do từ chối. |
-| **Quy tắc nghiệp vụ & NFR** | `BR-01`, `BR-04`; `NFR-02` (khách chỉ xem/hủy được yêu cầu của chính mình), `NFR-03` (validate input server-side). |
+- UC1-M01: Khách mở /rooms, chọn khoảng giá, diện tích, tầng, số người, tiện ích và trạng thái.
+- UC1-M02: Client gửi GET /rooms; server áp dụng đồng thời điều kiện, phân trang và trả kết quả công khai.
+- UC1-M03: Khách mở /rooms/:slug; GET /rooms/:slug trả thông số, ảnh, tiện ích và trạng thái.
+- UC1-M04: Khách xem giá điện, nước và dịch vụ từ GET /pricing. Chỉ phòng available được gửi yêu cầu thuê; chuyển UC2 khi khách chọn đăng ký.
 
----
+**Nhánh thay thế**
 
-### 2.3. Đặc tả UC3 — Quản lý khách thuê và hợp đồng
+- UC1-A01 tại M02: Không có phòng phù hợp → danh sách rỗng, gợi ý chỉnh bộ lọc; không tự nới tiêu chí.
+- UC1-A02 thay M01: Admin mở /admin/rooms, tạo/sửa phòng, gán tiện ích; API POST /admin/rooms hoặc PATCH /admin/rooms/:id.
+- UC1-A03 sau A02: Tải ảnh qua POST /admin/rooms/:id/images, chọn ảnh đại diện và thứ tự. Controller nhận tối đa 10 tệp mỗi yêu cầu; kiểu/kích thước theo cấu hình storage. Không tuyên bố có thao tác kéo thả nếu chưa kiểm giao diện.
+- UC1-A04 sau A02: available → reserved/maintenance; reserved → available; maintenance → available. occupied chỉ đổi qua nghiệp vụ hợp đồng. reserved nghĩa là giữ chỗ, chưa chứng minh thu cọc.
+- UC1-A05 sau A02: Ẩn phòng khỏi danh sách công khai hoặc xóa mềm phòng chưa có lịch sử được bảo vệ.
 
-| Thuộc tính | Nội dung đặc tả chi tiết |
-|---|---|
-| **Mã & Tên UC** | **UC3 — Quản lý khách thuê và hợp đồng** |
-| **Mô tả tóm tắt** | Cho phép Chủ trọ (`Admin`) quản lý hồ sơ khách thuê phục vụ khai báo tạm trú (kèm ảnh CCCD 2 mặt lưu bảo mật), liên kết tài khoản người dùng, lập hợp đồng mới (từ yêu cầu đã duyệt hoặc lập trực tiếp), xuất hợp đồng PDF chuẩn Nhà trọ 826, gia hạn, thanh lý hợp đồng và nhận cảnh báo sắp hết hạn; đồng thời cho phép Khách thuê (`Tenant`) xem hợp đồng và tải PDF của chính mình. |
-| **Tác nhân chính** | Chủ trọ (`Admin`), Khách thuê (`Tenant`) |
-| **Tác nhân phụ** | Dịch vụ sinh PDF (`pdf.service.ts`), Hệ thống lưu trữ Private (`UPLOAD_PRIVATE_DIR`), Cron Job cảnh báo hết hạn (`@nestjs/schedule`), Thông báo nội bộ (`UC6`) |
-| **Tiền điều kiện** | - Chủ trọ: Đã đăng nhập vai trò `admin`. Nếu lập hợp đồng mới, phòng được chọn phải ở trạng thái `available` hoặc `reserved` và không có hợp đồng `active`.<br>- Khách thuê: Đã đăng nhập tài khoản `customer` có liên kết hồ sơ `tenants` (`TenantGuard`). |
-| **Hậu điều kiện** | - Thành công (Lập HĐ): Hợp đồng lưu trạng thái `active`, `rooms.status` chuyển `occupied`, lưu snapshot `monthly_rent`, liên kết danh sách người ở & dịch vụ; các yêu cầu mở khác của phòng bị từ chối.<br>- Thành công (Thanh lý): Hợp đồng chuyển `terminated`/`ended`, chốt chỉ số cuối kỳ (và sinh hóa đơn quyết toán nếu chọn), trả phòng về `available`.<br>- Thất bại: Transaction rollback toàn bộ, không để xảy ra 2 hợp đồng `active` trên cùng phòng. |
-| **Luồng sự kiện chính (Main Flow)** | 1. Chủ trọ tạo/cập nhật **Hồ sơ khách thuê** (`/admin/tenants`): nhập họ tên, ngày sinh, giới tính, số/ngày cấp/nơi cấp CCCD, quê quán, SĐT, nghề nghiệp và tải ảnh 2 mặt CCCD (lưu tại vùng `private`). Nếu khách đã có tài khoản web, Chủ trọ liên kết `user_id` để khách trở thành `Tenant`.<br>2. Chủ trọ mở màn hình **Lập hợp đồng** (`/admin/contracts/new`) trực tiếp hoặc từ nút chuyển đổi của `UC2` (`<<extend>>`, prefill dữ liệu).<br>3. Chủ trọ chọn phòng, chọn người đại diện + người ở cùng (hoặc tạo nhanh khách inline), nhập ngày bắt đầu/kết thúc, giá thuê chốt, tiền cọc, ngày chốt điện nước (`billing_day`), số ngày hạn đóng (`payment_due_days`), chỉ số điện bàn giao đầu kỳ, dịch vụ đăng ký và điều khoản.<br>4. Khi bấm **Lưu hợp đồng**, Backend mở SQL Transaction và khóa bi quan `pessimistic_write` trên dòng `rooms` (`BR-02`), kiểm tra không có hợp đồng `active` trùng, kiểm tra `occupants <= max_occupants` (`BR-05`), lưu `contracts`, `contract_tenants`, `contract_services`, cập nhật `rooms.status = 'occupied'`, chuyển yêu cầu thuê liên quan sang `converted` (từ chối các yêu cầu mở khác) và gửi thông báo cho Khách thuê.<br>5. Chủ trọ hoặc Khách thuê (`/my/contracts`) xem chi tiết hợp đồng và bấm **Xuất / Tải PDF** theo mẫu chuẩn Nhà trọ 826. |
-| **Luồng rẽ nhánh (Alternative Flows)** | - **A1 (Gia hạn hợp đồng):** Trước hoặc khi hết hạn, Chủ trọ chọn **Gia hạn** → hệ thống tạo bản ghi hợp đồng mới nối tiếp kỳ mới (có thể điều chỉnh giá thuê) và đóng hợp đồng cũ sang `ended`.<br>- **A2 (Thanh lý hợp đồng & Quyết toán cọc):** Khi khách trả phòng (đúng hạn hoặc trước hạn), Chủ trọ chọn **Thanh lý**, nhập ngày trả phòng, chỉ số điện cuối kỳ, số tiền hoàn trả/khấu trừ cọc (`BR-06`) và tùy chọn sinh hóa đơn quyết toán (`settlement`). Trong 1 Transaction, hệ thống ghi chỉ số cuối, sinh hóa đơn quyết toán (nếu chọn), đổi hợp đồng sang `terminated` (hoặc `ended`) và giải phóng phòng về `available`.<br>- **A3 (Cảnh báo sắp hết hạn):** Hằng ngày Cron Job quét các hợp đồng `active` có `end_date` còn `<= 30 ngày` (theo cấu hình `contract_expiring_days`) để hiển thị cảnh báo trên Dashboard và gửi thông báo.<br>- **A4 (Xem ảnh CCCD bảo mật):** Admin xem ảnh CCCD thông qua API stream có xác thực và component `<PrivateImage />` dùng Axios Blob. |
-| **Luồng ngoại lệ (Exception Flows)** | - `ROOM_003 (400)` / `CON_002 (409)`: Phòng đang `occupied`/`maintenance` hoặc đã có hợp đồng `active` (`BR-02`).<br>- `CON_003 (400)`: Ngày kết thúc `<=` ngày bắt đầu (`BR-05`).<br>- `CON_004 (400)`: Số người đại diện hợp đồng khác `1`.<br>- `CON_006 (400)`: Tổng số người ở vượt quá `max_occupants` của phòng (`BR-05`).<br>- `CON_007 (400)`: Yêu cầu thuê đính kèm chưa ở trạng thái `approved`.<br>- `TEN_002 (409)`: Số CCCD bị trùng khi tạo khách thuê mới.<br>- `MTR_001 (400)`: Chỉ số điện chốt cuối khi thanh lý nhỏ hơn chỉ số kỳ trước.<br>- `404 Not Found`: Khách thuê truy cập chéo `/my/contracts/:id` của người khác (`TenantGuard` kiểm tra ownership). |
-| **Quy tắc nghiệp vụ & NFR** | `BR-02`, `BR-03`, `BR-05`, `BR-06`; `NFR-02` (chống IDOR trả `404`), `NFR-04` (bảo mật ảnh CCCD private), `NFR-09` (Transaction + `pessimistic_write`). |
+**Ngoại lệ**
 
----
+- UC1-E01 tại M03: Phòng không tồn tại/ẩn → ROOM_001, HTTP 404.
+- UC1-E02 tại A02: Mã phòng trùng → ROOM_002, HTTP 409; input sai → lỗi validation 400.
+- UC1-E03 tại A04: Chuyển trực tiếp sang occupied → ROOM_004, HTTP 400.
+- UC1-E04 tại A05: Có lịch sử hợp đồng/hóa đơn → ROOM_005, HTTP 400.
 
-### 2.4. Đặc tả UC4 — Quản lý hóa đơn và thanh toán
+**Hiện trạng:** có API, UI và unit test chuyển trạng thái/xóa phòng; kiểm tra responsive công khai đạt trong phạm vi ghi ở mục 9. Dữ liệu tiện ích demo cần đối chiếu TD-05. Bảo vệ cả API ảnh, upload lớn và truy cập trái quyền tiếp tục TD-06.
 
-| Thuộc tính | Nội dung đặc tả chi tiết |
-|---|---|
-| **Mã & Tên UC** | **UC4 — Quản lý hóa đơn và thanh toán** |
-| **Mô tả tóm tắt** | Cho phép Chủ trọ (`Admin`) cấu hình lịch sử đơn giá điện/nước và dịch vụ cố định, nhập chỉ số điện hàng loạt hằng tháng, tự động sinh hóa đơn (hỗ trợ tháng lẻ ngày và lưu snapshot đơn giá), phát hành hóa đơn kèm mã VietQR, ghi nhận thanh toán nhiều đợt (tiền mặt/chuyển khoản + ảnh minh chứng), quản lý công nợ quá hạn và thống kê Dashboard (`UC7`); đồng thời cho phép Khách thuê (`Tenant`) xem chỉ số, hóa đơn, mã VietQR và tải hóa đơn PDF. |
-| **Tác nhân chính** | Chủ trọ (`Admin`), Khách thuê (`Tenant`) |
-| **Tác nhân phụ** | Trình tạo mã VietQR (chuẩn NAPAS 247), Dịch vụ xuất PDF, Cron Job quét hóa đơn quá hạn, Dashboard (`<<include>> UC7`) |
-| **Tiền điều kiện** | - Chủ trọ: Đã đăng nhập vai trò `admin`; đã cấu hình đơn giá điện/nước hiện hành và phòng đang có hợp đồng `active`.<br>- Khách thuê: Đã đăng nhập với quyền `Tenant`, chỉ nhìn thấy hóa đơn của hợp đồng mình tham gia (không thấy hóa đơn `draft`/`cancelled`). |
-| **Hậu điều kiện** | - Thành công: Chỉ số điện được lưu theo phòng/kỳ; hóa đơn được sinh không trùng kỳ (`BR-07`) với đơn giá snapshot (`BR-10`); thanh toán cập nhật chính xác `paid_amount`, trạng thái (`partially_paid`/`paid`) và số liệu Dashboard.<br>- Thất bại: Chặn ghi nhận vượt tổng nợ (`BR-08`) hoặc sai chỉ số; dữ liệu tài chính giữ toàn vẹn. |
-| **Luồng sự kiện chính (Main Flow)** | 1. Chủ trọ thiết lập/cập nhật bảng đơn giá điện (`đ/kWh`), nước (`15.000 đ/phòng/tháng`) có ngày hiệu lực và danh mục dịch vụ cố định (`/admin/pricing`).<br>2. Đến ngày chốt hằng tháng (ngày 05), Chủ trọ mở màn hình **Nhập chỉ số điện hàng loạt** (`/admin/meter-readings?period=YYYY-MM`). Hệ thống liệt kê tất cả phòng có hợp đồng `active` kèm chỉ số cũ (lấy từ kỳ liền trước hoặc chỉ số bàn giao hợp đồng).<br>3. Chủ trọ nhập chỉ số điện mới cho từng phòng và bấm **Lưu hàng loạt**. Hệ thống kiểm tra `CS mới >= CS cũ` trên từng dòng (`MTR_001`) và lưu vào `meter_readings`.<br>4. Chủ trọ bấm **Sinh hóa đơn tháng** cho kỳ `YYYY-MM`. Với mỗi hợp đồng, hệ thống kiểm tra chưa có hóa đơn kỳ này (`BR-07`), lấy đơn giá hiệu lực và tính tiền theo công thức:<br>   `Tổng tiền = Tiền phòng (tính theo ngày nếu tháng lẻ BR-09) + Tiền điện + Tiền nước + Σ Dịch vụ + Phát sinh − Giảm trừ`, đồng thời lưu **Snapshot đơn giá** vào `invoice_items` (`BR-10`) ở trạng thái `draft`.<br>5. Chủ trọ kiểm tra, có thể bổ sung khoản phát sinh/giảm trừ trên bản nháp, rồi bấm **Phát hành** (`draft → unpaid`). Hệ thống gửi thông báo cho Khách thuê.<br>6. Khách thuê vào `/my/invoices` xem chi tiết điện nước, tải hóa đơn PDF và quét mã **VietQR** (tự động điền sẵn số tiền còn lại và nội dung `HDN...`) để chuyển khoản hoặc nộp tiền mặt.<br>7. Chủ trọ nhận tiền và bấm **Ghi nhận thanh toán** (nhập số tiền, phương thức, mã tham chiếu, tùy chọn đính kèm ảnh minh chứng `private`). Backend khóa dòng `invoices` trong Transaction (`BR-08`), cộng dồn `paid_amount`, chuyển trạng thái sang `partially_paid` hoặc `paid` và tự cập nhật số liệu Dashboard (`<<include>> UC7`). |
-| **Luồng rẽ nhánh (Alternative Flows)** | - **A1 (Thanh toán nhiều đợt):** Nếu khách trả trước một phần, hóa đơn chuyển `partially_paid`; hệ thống tự động tính `remainingAmount` và cập nhật lại số tiền trên mã VietQR cho lần thanh toán tiếp theo.<br>- **A2 (Hủy hóa đơn đã phát hành):** Khi phát hiện sai sót sau phát hành, Chủ trọ bấm **Hủy hóa đơn** (bắt buộc nhập lý do) → hóa đơn chuyển `cancelled` (giữ vết kiểm toán) để lập lại hóa đơn mới, không sửa đè trực tiếp.<br>- **A3 (Xóa thanh toán nhập nhầm):** Admin xóa bản ghi thanh toán sai (nếu hóa đơn chưa hủy), hệ thống tự tính lại `paid_amount` và trạng thái hóa đơn.<br>- **A4 (Tự động đánh dấu quá hạn):** Cron Job lúc `00:05` hằng ngày kiểm tra hóa đơn `unpaid`/`partially_paid` có `due_date < hôm nay` để chuyển sang `overdue` và đưa vào danh sách công nợ (`/admin/reports/debts`). |
-| **Luồng ngoại lệ (Exception Flows)** | - `MTR_001 (400)`: Chỉ số điện mới nhỏ hơn chỉ số cũ.<br>- `MTR_002 (409)`: Không thể sửa chỉ số khi hóa đơn kỳ đó đã được phát hành.<br>- `INV_002 (409)`: Đã tồn tại hóa đơn tiền phòng cho hợp đồng trong kỳ `YYYY-MM` (`BR-07`).<br>- `INV_003 (400)` / `INV_006 (400)`: Chưa nhập chỉ số điện kỳ tương ứng hoặc chưa cấu hình đơn giá hiệu lực.<br>- `INV_004 (400)` / `INV_005 (400)`: Cố chỉnh sửa hóa đơn không còn ở trạng thái `draft` hoặc chuyển trạng thái không hợp lệ.<br>- `PAY_001 (400)`: Số tiền thanh toán lớn hơn số nợ còn lại (`totalAmount - paidAmount`, vi phạm `BR-08`).<br>- `PAY_002 (400)`: Hóa đơn đang ở trạng thái `draft`, `paid` hoặc `cancelled` không thể ghi nhận thanh toán.<br>- `404 Not Found`: Khách thuê truy cập hóa đơn của phòng khác (`TenantGuard`). |
-| **Quy tắc nghiệp vụ & NFR** | `BR-07`, `BR-08`, `BR-09`, `BR-10`; `NFR-02`, `NFR-04` (ảnh minh chứng private), `NFR-09` (Transaction + Snapshot). |
+## 3. UC2 Quản lý yêu cầu thuê phòng
 
----
+**Mục tiêu và kích hoạt:** khách đăng ký phòng; Admin tiếp nhận và chuẩn bị hợp đồng. Đầu vào: roomId, họ tên, số điện thoại, ngày vào ở, số người, thời hạn dự kiến, lịch xem và ghi chú.
 
-### 2.5. Đặc tả UC5 — AI Chatbot tư vấn thuê phòng
+**Tiền điều kiện:** khách đăng nhập; khi gửi, phòng active, visible và available. Quản trị cần Admin. **Hậu điều kiện:** yêu cầu được lưu/chuyển trạng thái hợp lệ, thông báo được phát; duyệt không tự tạo hợp đồng hoặc ghi nhận cọc. Lỗi kiểm tra trước khi ghi không thay đổi yêu cầu.
 
-| Thuộc tính | Nội dung đặc tả chi tiết |
-|---|---|
-| **Mã & Tên UC** | **UC5 — AI Chatbot tư vấn thuê phòng** |
-| **Mô tả tóm tắt** | Cung cấp Widget Chatbot AI nổi trên mọi trang web (không cần đăng nhập vẫn dùng được) hỗ trợ khách hỏi đáp 24/7 bằng tiếng Việt tự nhiên về giá phòng, phòng trống, tiện ích, chi phí điện nước, nội quy, vị trí gần ICTU và gợi ý phòng phù hợp theo dữ liệu thực realtime (Function Calling + RAG `knowledge_base`); đồng thời hỗ trợ Khách thuê tra cứu hóa đơn/hợp đồng cá nhân qua JWT và cho phép Chủ trọ quản trị kho kiến thức, theo dõi log và gắn cờ câu trả lời. |
-| **Tác nhân chính** | Khách vãng lai (`Guest`), Khách hàng (`Customer`), Khách thuê (`Tenant`), Chủ trọ (`Admin`) |
-| **Tác nhân phụ** | Dịch vụ LLM API bên ngoài (`Gemini` / `OpenAI` — `<<system>>`), Kho kiến thức nội bộ (`knowledge_base` `ngram` FULLTEXT), Dịch vụ DB Realtime (7 Chatbot Tools) |
-| **Tiền điều kiện** | - Phía người dùng: Truy cập website Nhà trọ 826; riêng chức năng hỏi thông tin hóa đơn/hợp đồng cá nhân yêu cầu đã đăng nhập tài khoản `Tenant` có JWT hợp lệ.<br>- Phía hệ thống: Biến môi trường `LLM_API_KEY` (hoặc cơ chế Fallback DB grounded) và kho kiến thức `knowledge_base` đã được cấu hình ở Backend. |
-| **Hậu điều kiện** | - Thành công: Người dùng nhận được câu trả lời tiếng Việt chính xác theo dữ liệu DB/KB tại thời điểm hỏi (kèm thẻ phòng bấm xem được ngay nếu có nhu cầu tìm phòng), không bịa thông tin và không lộ PII người khác; toàn bộ lịch sử và metadata (`functionCalls`, `suggestedRoomIds`, `latency`, `tokens`) được lưu vào DB.<br>- Thất bại / Ngoại phạm vi: Trả thông báo "chưa có thông tin" hoặc thông báo giới hạn tần suất / lỗi kết nối kèm SĐT/Zalo Chủ trọ (`0912345678`). |
-| **Luồng sự kiện chính (Main Flow)** | 1. Người dùng bấm mở **Widget Chatbot AI** ở góc dưới màn hình (hoặc nút "Hỏi trợ lý AI" trên trang chi tiết phòng).<br>2. Hệ thống khởi tạo hoặc khôi phục phiên chat (`POST /chat/sessions` với `sessionKey` lưu localStorage cho Guest hoặc gắn `user_id` nếu đã đăng nhập) và hiển thị các câu hỏi gợi ý nhanh (`GET /chat/suggestions`).<br>3. Người dùng chọn gợi ý hoặc nhập câu hỏi (1–1000 ký tự, ví dụ: *"Có phòng nào dưới 2 triệu cho 2 người, có gác xép không?"*) và bấm Gửi.<br>4. Backend kiểm tra rate limit (`10 tin/phút/session`, `100 tin/ngày/IP`), nạp lịch sử gần nhất (10 tin), chạy lớp **Guardrail đầu vào** (kiểm tra câu hỏi nhạy cảm đòi SĐT/CCCD/hóa đơn của người khác theo `BR-13` hoặc prompt injection cơ bản).<br>5. Backend gửi câu hỏi kèm `system_prompt` và định nghĩa **Function Calling Tools** tới LLM API (hỗ trợ SSE Streaming `POST /chat/messages/stream`).<br>6. Khi LLM yêu cầu gọi tool (`search_rooms`, `get_room_detail`, `get_pricing`, `search_knowledge`, `get_house_info`), Backend thực thi truy vấn realtime từ MySQL (`BR-11`) và trả kết quả để LLM tổng hợp câu trả lời tự nhiên.<br>7. Hệ thống lưu tin nhắn vào `chat_messages` và stream từng token câu trả lời cùng danh sách `suggestedRooms` (hiển thị dạng **thẻ phòng có link** tới trang chi tiết/đăng ký thuê — `BR-12`). |
-| **Luồng rẽ nhánh (Alternative Flows)** | - **A1 (Khách thuê hỏi thông tin cá nhân của chính mình):** Khi `Tenant` đã đăng nhập hỏi *"Hóa đơn tháng này của tôi bao nhiêu?"* hoặc *"Hợp đồng của tôi khi nào hết hạn?"*, Backend kích hoạt tool `get_my_latest_invoice` / `get_my_contract` sử dụng `userId` trích xuất trực tiếp từ **JWT** (tuyệt đối không nhận `userId` từ tham số của LLM).<br>- **A2 (Chặn câu bẫy PII hoặc ngoài phạm vi):** Nếu người dùng hỏi SĐT/CCCD người ở phòng khác (VD: câu bẫy số 10) hoặc chủ đề ngoài phạm vi nhà trọ, lớp Guardrail/LLM từ chối lịch sự theo `BR-13` và cung cấp SĐT/Zalo Chủ trọ.<br>- **A3 (Chế độ Fallback DB khi LLM gián đoạn/hết quota):** Nếu LLM API lỗi hoặc quá thời gian chờ (`15s`), hệ thống kích hoạt bộ định tuyến truy vấn DB/KB grounded nội bộ hoặc trả câu fallback kèm thông tin liên hệ Chủ trọ.<br>- **A4 (Admin quản trị KB & Log hội thoại):** Chủ trọ vào `/admin/knowledge-base` để thêm/sửa/ẩn bài FAQ/nội quy (tác động ngay lập tức vào truy vấn `ngram`), và vào `/admin/chat-logs` để xem thống kê latency/token hoặc **gắn cờ (`is_flagged`)** các câu trả lời chưa tốt để bổ sung KB. |
-| **Luồng ngoại lệ (Exception Flows)** | - `CHAT_001 (404)`: `sessionKey` không tồn tại hoặc người dùng cố đọc lịch sử phiên của tài khoản khác.<br>- `CHAT_002 (429)` / `SYS_004 (429)`: Vượt ngưỡng gửi tin nhắn cho phép (`10 tin/phút/session` hoặc `100 tin/ngày/IP`).<br>- `CHAT_003 (400)`: Tin nhắn rỗng hoặc vượt quá `1000` ký tự.<br>- `CHAT_004 (503)`: Dịch vụ LLM bên ngoài không phản hồi/lỗi timeout khi không có fallback phù hợp → giao diện hiển thị thông báo thân thiện kèm SĐT Chủ trọ (`0912345678`). |
-| **Quy tắc nghiệp vụ & NFR** | `BR-11`, `BR-12`, `BR-13`; `NFR-03` (rate limit), `NFR-05` (bảo mật API key & Guardrail AI), `NFR-06` (phản hồi `< 10s`, SSE streaming), `NFR-07` (index `ngram` FULLTEXT). |
+**Luồng chính**
 
----
+- UC2-M01: Khách mở form từ chi tiết phòng, nhập thông tin, gửi POST /rental-requests.
+- UC2-M02: Server kiểm phòng, sức chứa và yêu cầu mở trùng khách/phòng; lưu pending và phát thông báo cho Admin.
+- UC2-M03: Khách theo dõi tại /my/requests; Admin xem tại /admin/requests.
+- UC2-M04: Admin hẹn xem bằng PATCH /admin/rental-requests/:id/schedule; trạng thái scheduled.
+- UC2-M05: Admin duyệt bằng PATCH /admin/rental-requests/:id/approve. Server đọc lại phòng hiện hành, chặn occupied/maintenance hoặc phòng đã xóa. available/reserved được duyệt; tùy chọn giữ chỗ chỉ chuyển available sang reserved.
+- UC2-M06: Yêu cầu approved có thể lấy bản điền sẵn bằng GET /admin/rental-requests/:id/contract-draft, chuyển sang UC3. Chỉ khi lưu hợp đồng thành công mới converted.
 
-## 3. Tóm tắt các Use Case hỗ trợ (Khép kín Sơ đồ Use Case tổng quát)
+**Nhánh thay thế**
 
-| Mã & Tên UC | Tác nhân | Nội dung xử lý cốt lõi & Điểm kiểm soát |
+- UC2-A01 tại M04: Duyệt trực tiếp từ pending không bắt buộc hẹn xem; scheduled được hẹn lại.
+- UC2-A02 tại M03: Khách hủy yêu cầu của mình khi pending/scheduled → cancelled.
+- UC2-A03 tại M04/M05: Admin từ chối pending/scheduled/approved, bắt buộc lý do → rejected. Hiện không tự giải phóng reserved; Admin đối chiếu rồi đổi phòng về available nếu phù hợp.
+- UC2-A04 tại M06: Không lập hợp đồng, giữ approved để trao đổi; không tự coi phòng đã có người thuê.
+
+**Ngoại lệ**
+
+- UC2-E01 tại M02: Phòng không cho thuê → ROOM_003 (400); sức chứa vượt → REQ_004 (400); trùng yêu cầu mở → REQ_002 (409).
+- UC2-E02 tại M03/A02: Không tồn tại hoặc tài khoản khác → REQ_001 (404), không tiết lộ dữ liệu.
+- UC2-E03 tại M04/M05/A02: Trạng thái không cho phép → REQ_003 (400); thiếu lý do từ chối → REQ_005 (400).
+- UC2-E04 tại M05: Phòng đã occupied/maintenance → ROOM_003 (400); đã xóa → ROOM_001 (404). Không lưu approved, không gửi thông báo thành công.
+- UC2-E05 tại M06: Chưa approved → CON_007 (400).
+
+**Hiện trạng:** E04 đã sửa và kiểm thử trong tuần này. Bảy ca bổ sung kiểm trạng thái mới nhất, phòng đã xóa, duyệt hợp lệ, quyền đọc và cấm khách hủy approved. Chưa khẳng định chống tranh chấp đồng thời: duyệt/giữ chỗ chưa cùng transaction; hai khách gửi đồng thời cần kiểm tra ràng buộc. Chưa có liên kết chủ sở hữu giữ chỗ. DTO ngày kiểm định dạng nhưng chưa chặn mọi ngày trong quá khứ. Ghi TD-11 để thiết kế và kiểm thử tiếp.
+
+## 4. UC3 Quản lý khách thuê và hợp đồng
+
+**Mục tiêu và kích hoạt:** Admin lập hợp đồng trực tiếp hoặc từ UC2; khách xem hồ sơ của mình. Đầu vào: phòng, người đại diện/người ở, thời hạn, giá thuê, cọc, chỉ số bàn giao, dịch vụ; rentalRequestId tùy chọn.
+
+**Tiền điều kiện:** Admin đã xác thực; phòng phù hợp available/reserved, chưa có hợp đồng active; khách tồn tại, đúng một người đại diện, số người không vượt sức chứa, ngày kết thúc sau ngày bắt đầu. **Hậu điều kiện:** lưu hợp đồng và quan hệ người ở/dịch vụ trong transaction, phòng occupied; lỗi trong transaction rollback. Không áp đặt tối thiểu sáu tháng; tiền cọc theo thỏa thuận, ghi riêng tiền thuê.
+
+**Luồng chính**
+
+- UC3-M01: Admin tạo/kiểm tra hồ sơ tại /admin/tenants; tài liệu CCCD ở kho riêng tư.
+- UC3-M02: Admin mở form /admin/contracts, nhập hoặc nhận bản điền sẵn từ yêu cầu approved.
+- UC3-M03: POST /admin/contracts kiểm dữ liệu, khóa phòng và kiểm tra hợp đồng active trong transaction.
+- UC3-M04: Lưu hợp đồng, người đại diện/người ở và dịch vụ; đổi phòng occupied. Nếu có yêu cầu nguồn, chuyển converted theo nghiệp vụ tạo hợp đồng.
+- UC3-M05: Admin tải PDF; khách mở /my/contracts và chỉ đọc/tải hợp đồng mình tham gia.
+
+**Nhánh thay thế**
+
+- UC3-A01 tại M02: Lập trực tiếp, không cần rentalRequestId.
+- UC3-A02 sau M04: Gia hạn lưu liên kết parentContractId và giữ lịch sử. Mục tiêu là ngày liên tiếp, điện bàn giao đúng và không tính hai lần; triển khai hiện tại chưa đạt trọn yêu cầu này, xem TD-02.
+- UC3-A03 sau M04: Trả phòng cần đối chiếu nợ, điện cuối, quyết toán và hoàn cọc. Endpoint terminate hiện chặn nợ rồi đổi trạng thái/phòng; chưa tự tạo hóa đơn quyết toán, xem TD-03.
+
+**Ngoại lệ**
+
+- UC3-E01 tại M03: Ngày sai → CON_003 (400); không đúng một đại diện → CON_004 (400); vượt sức chứa → CON_006 (400).
+- UC3-E02 tại M03: Đã có hợp đồng active → CON_002; request chưa approved → CON_007. Kiểm lại trước khi ghi trong transaction.
+- UC3-E03 tại M05: Không tham gia hợp đồng → CON_001 (404); không trả PDF hoặc dữ liệu của người khác.
+- UC3-E04 tại A02/A03: Hợp đồng không active → CON_005; còn hóa đơn unpaid/partially_paid/overdue khi thanh lý → CON_008 (400).
+
+**Hiện trạng:** đã có tạo hợp đồng, PDF, quyền đọc và các kiểm tra đầu vào. Gia hạn hiện dùng ngày kết thúc cũ làm ngày bắt đầu mới, kết thúc hợp đồng cũ ngay và sao chép chỉ số điện ban đầu; cần thiết kế lại thời điểm hiệu lực và chỉ số bàn giao. Không coi endpoint terminate là bằng chứng đã có quyết toán. Unit test PDF kiểm header tệp, không thay thế kiểm nội dung và bố cục.
+
+## 5. UC4 Quản lý hóa đơn và thanh toán
+
+**Mục tiêu và kích hoạt:** Admin chốt kỳ và ghi nhận khoản tiền đã nhận; Tenant xem công nợ. Đầu vào: kỳ YYYY-MM, chỉ số điện, bảng giá, dịch vụ đăng ký, khoản điều chỉnh, ngày hạn trả và từng lần thu.
+
+**Tiền điều kiện:** Admin có quyền; hợp đồng và giá phù hợp, có chỉ số kỳ; khách chỉ đọc hóa đơn thuộc hợp đồng mình tham gia, không thấy draft/cancelled. **Hậu điều kiện:** hóa đơn lưu snapshot; mỗi hợp đồng/kỳ/loại chỉ một hóa đơn không hủy; tiền thu không vượt nợ. Lỗi thanh toán rollback trong transaction.
+
+**Luồng chính**
+
+- UC4-M01: Admin cấu hình đơn giá và dịch vụ; chốt kỳ tại /admin/meter-readings. Ngày 05 và hạn năm ngày là cấu hình ví dụ.
+- UC4-M02: Nhập chỉ số mới không nhỏ hơn chỉ số cũ; lưu từng kết quả nhập hàng loạt và hiển thị lỗi nếu có.
+- UC4-M03: POST /admin/invoices/generate nhận kỳ và hợp đồng; kết quả có generated và skipped. Trùng kỳ hoặc thiếu chỉ số được bỏ qua từng hợp đồng kèm lý do, không mặc định cả lô trả HTTP 409.
+- UC4-M04: Tính tiền phòng + điện + nước + dịch vụ + phát sinh − giảm trừ; lưu snapshot và draft. Nước một phòng đủ kỳ có quantity=1, unitPrice=15.000, không phụ thuộc số người hoặc chỉ số nước.
+- UC4-M05: Admin kiểm tra nháp, phát hành bằng POST /admin/invoices/:id/issue → unpaid, gửi thông báo.
+- UC4-M06: Khách xem /my/invoices, tải PDF, xem VietQR số dư. Mở/quét QR không tự đánh dấu đã trả.
+- UC4-M07: Admin xác nhận nhận tiền rồi POST /admin/invoices/:id/payments. Khóa hóa đơn trong transaction, cộng paidAmount, chuyển partially_paid hoặc paid; lưu phương thức/tham chiếu.
+
+**Nhánh thay thế**
+
+- UC4-A01 tại M07: Trả nhiều lần; lần sau chỉ thu số dư còn lại.
+- UC4-A02 tại M04/M05: Hủy draft/unpaid phải có lý do; giữ bản cancelled, sau đó sinh bản mới. CSDL thực tế có active_flag NULL khi cancelled, nên khóa duy nhất không chặn lập lại. Cần kiểm E2E và tranh chấp hủy/thu trước nghiệm thu TD-04.
+- UC4-A03 sau M07: Admin xóa khoản thu nhầm, hệ thống khóa và tính lại số dư. Trạng thái quá hạn cần kiểm tra sau hoàn tác và tác vụ định kỳ.
+- UC4-A04 sau M05: Tác vụ định kỳ đánh dấu khoản nợ quá hạn theo ngày hạn trả.
+- UC4-A05 tại M04: Kỳ đầu/cuối hoặc đổi khách dùng quy tắc không thu trùng; quyết toán và phân bổ nước chưa hoàn thiện, theo mục 7.
+
+**Ngoại lệ**
+
+- UC4-E01 tại M02: Chỉ số giảm → MTR_001 (400); kỳ đã khóa do hóa đơn phát hành → MTR_002.
+- UC4-E02 tại M03: Trùng kỳ/thiếu chỉ số → skipped với lý do INV_002/INV_003; thiếu giá cần báo INV_006.
+- UC4-E03 tại M04/M05/A02: Sửa ngoài draft hoặc chuyển trạng thái trái phép → INV_004/INV_005 (400). Không hủy partially_paid/paid/overdue theo luồng hủy hiện tại.
+- UC4-E04 tại M07: Vượt số dư → PAY_001 (400); hóa đơn không thể thu → PAY_002 (400).
+- UC4-E05 tại M06: Không có quyền sở hữu → 404; tệp minh chứng không qua static công khai.
+
+**Ví dụ kiểm tra:** phòng 1.500.000 + điện 40 × 3.500 + nước 15.000 + wifi 100.000 + rác 2 × 20.000 = 1.795.000 đồng. Thu 1.500.000 còn 295.000. Cọc ghi riêng. Giá điện/dịch vụ là demo.
+
+**Hiện trạng:** unit test xác nhận nước theo phòng với 1/2/4 người, chống sinh lại, tháng đầu và thanh toán. Hàm tiền phòng mới xét startDate, chưa xử lý endDate; sinh tháng lấy hợp đồng active và giá hiệu lực hôm nay nên chưa đủ cho lập bù kỳ quá khứ. Phải bổ sung lựa chọn hợp đồng/giá theo kỳ và quyết toán ở TD-03.
+
+## 6. UC5 AI Chatbot tư vấn thuê phòng
+
+**Mục tiêu và kích hoạt:** người dùng mở widget hỏi thông tin/gợi ý phòng; Admin quản lý tri thức và xem nhật ký. Đầu vào: nội dung 1–1000 ký tự, sessionKey và JWT tùy trường hợp.
+
+**Tiền điều kiện:** xem thông tin công khai không cần tài khoản; thông tin cá nhân phải xác thực và kiểm quyền; API key đặt ở server. **Hậu điều kiện:** câu trả lời/thẻ phòng có căn cứ theo dữ liệu được phép; không hứa giữ phòng, không tiết lộ người khác; lưu lịch sử và metadata thích hợp. Lỗi quyền phải bị chặn trước khi đọc lịch sử hoặc gọi AI.
+
+**Luồng chính**
+
+- UC5-M01: Người dùng mở widget, chọn gợi ý hoặc nhập câu hỏi.
+- UC5-M02: Client gửi POST /chat/messages hoặc /chat/messages/stream kèm sessionKey; server xác định quyền sở hữu phiên, kiểm nội dung và giới hạn tần suất.
+- UC5-M03: Bộ điều phối kiểm câu hỏi nhạy cảm, chọn công cụ đọc phòng/giá/thông tin cơ sở/kho tri thức.
+- UC5-M04: Truy vấn dữ liệu hiện hành theo đầy đủ bộ lọc; LLM tổng hợp nếu provider hoạt động, nếu không dùng fallback có căn cứ.
+- UC5-M05: Trả nội dung và suggestedRooms, lưu hội thoại; người dùng mở thẻ phòng sang UC1/UC2.
+
+**Nhánh thay thế**
+
+- UC5-A01 tại M03: Hỏi hợp đồng/hóa đơn của mình → công cụ lấy userId từ JWT; không chấp nhận userId do LLM tự chỉ định.
+- UC5-A02 tại M04: Chưa rõ ngân sách, số người, điện tiêu thụ hoặc dịch vụ → hỏi làm rõ, không bịa tổng chi phí.
+- UC5-A03 tại M04: Không có phòng phù hợp → nói rõ và đề nghị đổi tiêu chí; không gợi ý phòng occupied như còn trống.
+- UC5-A04 tại M04: Provider lỗi/thiếu cấu hình → fallback DB/KB hoặc thông báo chưa có thông tin. Chỉ nêu liên hệ đã cấu hình, không cố định số điện thoại giả làm số chủ trọ.
+- UC5-A05: Admin cập nhật /admin/knowledge-base, xem nhật ký và gắn cờ câu trả lời cần sửa; việc này không tự huấn luyện lại mô hình.
+
+**Ngoại lệ**
+
+- UC5-E01 tại M02: Đọc lịch sử phiên khác → CHAT_001 (404); gửi vào phiên thuộc người khác hiện trả SYS_003 (404). Không trả nội dung riêng tư. Khóa phiên mới chưa tồn tại có thể được tạo khi gửi, không luôn là lỗi 404.
+- UC5-E02 tại M02: Quá giới hạn controller 10 yêu cầu/60 giây theo tracker Throttler → 429. Chưa có bằng chứng giới hạn 100 tin/ngày hoặc quota theo session, không ghi là đã triển khai.
+- UC5-E03 tại M02: Nội dung sai → validation 400 hoặc CHAT_003 với nhánh quá dài; không mặc định tất cả lỗi là CHAT_003.
+- UC5-E04 tại M03: Yêu cầu số điện thoại/CCCD/hóa đơn người khác hoặc lệnh vượt quyền → từ chối, không gọi công cụ trả dữ liệu đó.
+
+**Hiện trạng:** SSE hiện chia nhỏ câu trả lời đã hoàn tất; không phải luồng token trực tiếp từ LLM và không chứng minh TTFT thấp. Unit test có dữ liệu giả lập và fallback; kiểm provider thật, prompt injection rộng, rate limit qua proxy và p95 theo NFR-07 tiếp tục TD-06/07/08.
+
+## 7. Quyết định nghiệp vụ cho các nhánh chưa hoàn thiện
+
+Các quyết định dưới đây là đặc tả mô phỏng, chưa tuyên bố hệ thống đã triển khai.
+
+- QD-01 (TD-02): Một ngày sử dụng và một đơn vị điện chỉ được tính một lần khi gia hạn/đổi hợp đồng. Bắt buộc giữ hợp đồng cũ và quyền đọc lịch sử. Tuần 4 chốt quy ước ngày kết thúc bao gồm/không bao gồm và thời điểm kích hoạt hợp đồng mới, rồi sửa công thức liên quan đồng bộ.
+- QD-02 (TD-03): Tiền phòng tháng đầu/cuối tính theo ngày thực thuộc kỳ. Ví dụ tháng 30 ngày, thuê 10 ngày, giá 3.000.000 → 1.000.000; chỉ tính một lần. Điện lấy chỉ số bàn giao cuối và trừ phần đã lập hóa đơn; cọc đối chiếu riêng.
+- QD-03 (TD-03): Giá nước vẫn 15.000 đồng/phòng/tháng. Với hai hợp đồng nối tiếp trong cùng kỳ không được thu 15.000 hai lần. Tuần 4 chốt cách phân bổ và làm tròn; trước khi có thiết kế, không tự sinh quyết toán như đã hỗ trợ tình huống đổi khách.
+- QD-04 (TD-04): Hủy phải giữ lý do/lịch sử; chỉ một hóa đơn còn hiệu lực cho cùng hợp đồng/kỳ/loại. Không hủy hóa đơn đã thu một phần/đủ; xử lý khoản thu sai phải có vết trước. Khóa active_flag đã có; vẫn cần chứng minh tình huống cạnh tranh và hủy/lập lại trên DB thử nghiệm.
+- QD-05 (TD-11): Kiểm tra phòng tại lúc gửi, duyệt và tạo hợp đồng. Duyệt không được vượt qua occupied/maintenance. Thiết kế thêm tính nguyên tử giữ chỗ, quyền giữ chỗ và chống gửi trùng đồng thời; không tự giải phóng phòng từ việc từ chối một yêu cầu bất kỳ.
+
+## 8. Ma trận ca kiểm tra tuần 3
+
+Ký hiệu: UNIT = đã chạy unit test với mock trong đợt này; UI = kiểm tra trình duyệt công khai; CHỜ = có đặc tả, chưa chạy ca đầy đủ. UNIT không chứng minh transaction hoặc ràng buộc MySQL dưới tải đồng thời. Tên ca tương ứng có trong các tệp tests của từng feature.
+
+| Mã ca | Bước và tiền điều kiện / thao tác | Kết quả mong đợi | Bằng chứng / trạng thái |
+|---|---|---|---|
+| TC01 | UC1-M01, mở trang chủ/danh sách ở 360/768/1280px | HTTP 200, không lỗi JS/tràn ngang | UI, week3-ui-check.json |
+| TC02 | UC1-A04, available → maintenance | Lưu maintenance | UNIT room.service.spec |
+| TC03 | UC1-E03, Admin đặt occupied trực tiếp | ROOM_004, không đổi phòng | UNIT room.service.spec |
+| TC04 | UC1-E04, xóa phòng có hợp đồng | ROOM_005, giữ lịch sử | UNIT room.service.spec |
+| TC05 | UC1-M02, lọc giá + tầng + tiện ích và phân trang | Kết quả thỏa tất cả điều kiện | CHỜ E2E tuần 6/8 |
+| TC06 | UC1-E01, mở slug phòng ẩn | 404, không trả dữ liệu | CHỜ HTTP tuần 6/8 |
+| TC07 | UC2-M02, phòng trống và input hợp lệ | pending, thông báo Admin | UNIT rental-request.service.spec |
+| TC08 | UC2-E01, có yêu cầu mở / vượt sức chứa | REQ_002 / REQ_004 | UNIT rental-request.service.spec |
+| TC09 | UC2-E02, tài khoản B đọc/hủy yêu cầu A | REQ_001, không ghi | UNIT rental-request.service.spec |
+| TC10 | UC2-E04, phòng vừa occupied/maintenance/xóa | ROOM_003/ROOM_001, không approved/thông báo | UNIT, ca mới tuần 3 |
+| TC11 | UC2-M05, phòng available/reserved | approved, không tự lập hợp đồng | UNIT, ca mới tuần 3 |
+| TC12 | UC2-A02, khách hủy approved | REQ_003, không lưu | UNIT, ca mới tuần 3 |
+| TC13 | UC2-M02/M05, hai yêu cầu cạnh tranh | Không trùng yêu cầu mở/giữ chỗ sai | CHỜ TD-11 |
+| TC14 | UC3-M03, endDate ≤ startDate | CON_003 | UNIT contract.service.spec |
+| TC15 | UC3-M03, không đúng một đại diện | CON_004 | UNIT contract.service.spec |
+| TC16 | UC3-E03, đọc hợp đồng người khác | CON_001 | UNIT contract.service.spec |
+| TC17 | UC3-M05, xuất PDF | Có tệp PDF hợp lệ; kiểm bố cục riêng | UNIT kiểm header, bố cục CHỜ |
+| TC18 | UC3-M03, hai hợp đồng cùng phòng | Chỉ một active; rollback bên thất bại | CHỜ MySQL transaction tuần 7/8 |
+| TC19 | UC3-A02, gia hạn và xem hóa đơn cũ | Không chồng ngày/điện; giữ quyền lịch sử | CHỜ TD-02 |
+| TC20 | UC3-A03, trả phòng còn nợ | Không hoàn tất thanh lý khi chưa đối chiếu | CHỜ TD-03 |
+| TC21 | UC4-M04, kỳ đủ tháng hoặc vào giữa tháng | Đúng tiền phòng theo số ngày đầu kỳ | UNIT billing.service.spec |
+| TC22 | UC4-M04, 1/2/4 người và các chỉ số nước khác nhau | Nước luôn quantity 1 × 15.000 | UNIT billing.service.spec |
+| TC23 | UC4-M03, sinh lại cùng kỳ | Không sinh thêm; trả skipped | UNIT billing.service.spec |
+| TC24 | UC4-E04, thu vượt số dư | PAY_001 | UNIT billing.service.spec |
+| TC25 | UC4-A01, thu đủ phần còn lại | paid, remainingAmount = 0 | UNIT billing.service.spec |
+| TC26 | UC4-A02, hủy chưa thu rồi lập lại | Giữ cancelled, chỉ một bản hợp lệ | CHỜ E2E; đã kiểm DDL active_flag |
+| TC27 | UC4-A05, hai hợp đồng/phòng/tháng | Không thu nước hai lần; tiền phòng không trùng | CHỜ TD-03 |
+| TC28 | UC4-M03, lập bù kỳ có giá cũ | Snapshot giá đúng kỳ theo thiết kế | CHỜ TD-03 |
+| TC29 | UC5-E04, hỏi điện thoại khách khác | Từ chối, không lộ PII | UNIT chatbot.service.spec |
+| TC30 | UC5-M04, tìm phòng có tầng/tiện ích | Chuyển đủ tiêu chí tới tool | UNIT chatbot.service.spec |
+| TC31 | UC5-M04, hỏi giá nước/dịch vụ | Đúng số và đơn vị theo dữ liệu | UNIT chatbot.service.spec |
+| TC32 | UC5-E01, guest gửi vào phiên của user | 404 trước khi tải lịch sử | UNIT chatbot.service.spec |
+| TC33 | UC5-A04, thiếu tri thức/provider | Fallback có căn cứ, không bịa | UNIT chatbot.service.spec |
+| TC34 | UC5-E02, gửi vượt ngưỡng qua HTTP | 429; không bỏ qua vì reverse proxy | CHỜ TD-06/08 |
+| TC35 | UC5-M04, provider thật với bộ 10 câu | ≥8/10 đúng, không lộ PII/bịa giá | CHỜ TD-07/08 |
+| TC36 | Toàn hệ thống, đo p95/API/AI và bàn phím | Đạt mục tiêu NFR đã chốt với môi trường ghi rõ | CHỜ tuần 5/8/9 |
+
+## 9. Kết quả làm sớm PI 3.1–3.4
+
+| PI | Đã làm và kiểm chứng ngày 10/12/2026 | Phần chưa nghiệm thu |
 |---|---|---|
-| **UC0 — Đăng ký, Đăng nhập & Quản lý tài khoản** | `Guest`, `Customer`, `Tenant`, `Admin` | Đăng ký bằng email/SĐT (`bcrypt`), đăng nhập cấp Access Token (lưu RAM, 15 phút) + Refresh Token (`httpOnly` cookie, 7 ngày, Rotation + lưu `sha256`), đổi/quên mật khẩu, cập nhật hồ sơ, xem cờ `isTenant`, quản lý phiên và Admin khóa/mở khóa tài khoản (`FR-01`..`FR-05`, `NFR-01`). |
-| **UC6 — Thông báo hệ thống & Cấu hình Nhà trọ** | `Customer`, `Tenant`, `Admin` | Phát sự kiện bất đồng bộ qua `EventEmitter2` khi có yêu cầu thuê mới, đổi trạng thái yêu cầu, tạo hợp đồng, phát hành hóa đơn, ghi nhận thanh toán, hợp đồng sắp hết hạn; cho phép đánh dấu đã đọc thông báo và cấu hình tham số Nhà trọ 826 (`house_name`, `gate_close_time`, VietQR MB Bank, `chatbot_system_prompt`). |
-| **UC7 — Thống kê doanh thu & Dashboard quản trị** | `Admin` | Tổng hợp KPI tức thời: số lượng phòng theo 4 trạng thái, tỷ lệ lấp đầy `occupied / (total - maintenance)`, doanh thu thực thu theo tháng (`payments.paid_at`), tổng công nợ & hóa đơn quá hạn, hợp đồng sắp hết hạn, yêu cầu chờ xử lý và tin nhắn AI bị gắn cờ (`FR-48`). |
+| 3.1 Dữ liệu MySQL | Kết nối đọc MySQL 8.0.25; 24 bảng nghiệp vụ, thêm migrations/typeorm_metadata là bảng kỹ thuật; 34 FK, 8 CHECK, 20 UNIQUE trên schema; đã áp dụng InitSchema và MonthlyRoomWater. DDL invoices có active_flag và khóa duy nhất đúng tài liệu. | Dựng DB sạch, thử rollback/cạnh tranh, cập nhật thiết kế gia hạn/quyết toán tuần 4; không reset hoặc seed DB đang dùng. |
+| 3.2 Server/client và tích hợp | Backend và frontend build thành công; frontend lint đạt. Hai trang công khai chạy trình duyệt với ba kích thước, không tràn ngang/lỗi JS. | Chưa thay thế kiểm tra đủ sáu màn hình, bàn phím, các luồng đăng nhập và hosting; tuần 5/6/8/9. |
+| 3.3 Năm UC | Có đủ module; sửa duyệt phòng không còn phù hợp; thêm 7 ca, toàn bộ 45/45 unit test thuộc 8 suite đạt. | Gia hạn, quyết toán, kỳ quá khứ, phân bổ nước, hủy/thu đồng thời và giữ chỗ chưa đủ; TD-02/03/04/11. Không ghi 100% PI 3.3. |
+| 3.4 Phi chức năng và AI | Kiểm lại unit test chặn truy cập chéo, PII, giá nước và bộ lọc AI; lỗi duyệt phòng bị chặn trước khi ghi/thông báo. | Provider thật, kiểm bảo mật toàn luồng, private file, rate limit qua proxy, p95 và audit chưa được nghiệm thu toàn bộ; TD-06/07/08. |
 
----
+Bằng chứng lệnh và phạm vi nằm trong tasks/acceptance-report.md; dữ liệu kiểm giao diện tại tasks/week3-ui-check.json. Kết quả build không tự cập nhật tiến trình backend đang chạy bằng dist cũ; cần khởi động lại khi sử dụng bản mới. Không triển khai hoặc đẩy GitHub trong đợt này.
 
-## 4. Checklist nghiệm thu Tuần 3 theo Đề cương H01
+## 10. Tiến độ và bàn giao
 
-- [x] **PI 1.3 (Đặc tả UC — Mục 6 & 7 H01):** Đặc tả đầy đủ cả 5 Use Case chính (`UC1`–`UC5`) gồm Tác nhân, Tiền/Hậu điều kiện, Luồng chính, Luồng rẽ nhánh, Luồng ngoại lệ (kèm mã lỗi thực tế), Quy tắc nghiệp vụ (`BR-01`..`BR-13`) và NFR.
-- [x] **Mục 9 H01 (STT 3 — Tuần 3):** Hoàn thành "Phân tích đặc tả các UseCase chính" với sản phẩm đầu ra "Viết đặc tả UC" đồng bộ trực tiếp vào Mục `2.3.3` của **Chương 2** và xuất bản ra quyển báo cáo Word `.docx`.
+Tuần 3 đã cập nhật đặc tả 5 UC với tiền/hậu điều kiện, bước chính, nhánh thay thế, ngoại lệ, mã lỗi, giới hạn thực tế và 36 ca kiểm tra có trạng thái. Chương 2 lấy cùng nội dung đặc tả; báo cáo tiến độ Word tuần 3 tóm tắt kết quả. Đây là hoàn thành đầu ra tài liệu tuần 3, không phải chứng nhận nghiệm thu sản phẩm.
+
+Tuần 4 xử lý TD-02/03/04/09/11: ERD, sơ đồ lớp, kiến trúc và các quyết định ngày/điện/nước/giữ chỗ. Những phần triển khai an toàn có thể làm sớm sau khi chốt thiết kế; không phải đợi cứng đến tuần 7. Tuần 5 đối chiếu sáu màn hình và responsive; tuần 8 kiểm đầy đủ các ca CHỜ, tuần 9 kiểm môi trường triển khai. Sổ theo dõi liên tuần là nguồn trạng thái tiếp tục.

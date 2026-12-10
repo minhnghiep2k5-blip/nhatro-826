@@ -1,3 +1,5 @@
+> Đường cơ sở mô phỏng ngày 10/12/2026: xem report/weekly/PHONG_VAN_MO_PHONG_VA_GIA_DINH.md và tasks/theo-doi-cap-nhat-theo-tuan.md. NFR-01..12 là bộ mã chuẩn, các mục chưa triển khai đủ không được coi là đã nghiệm thu.
+
 # MÔ TẢ BÀI TOÁN
 
 ## Hệ thống quản lý và hỗ trợ tư vấn thuê phòng trọ tích hợp Chatbot AI — Nhà trọ 826, phường Phan Đình Phùng, TP. Thái Nguyên
@@ -79,10 +81,10 @@ flowchart LR
 6. Khi một yêu cầu được chuyển thành hợp đồng, các yêu cầu còn mở khác của cùng phòng được tự động chuyển **Từ chối** (lý do: phòng đã có người thuê).
 
 ### 3.3 Quy trình lập hợp đồng
-1. Chọn phòng (trạng thái Trống / Đã cọc) + khách thuê đại diện + danh sách người ở cùng.
+1. Chọn phòng (trạng thái Trống / Đã giữ chỗ) + khách thuê đại diện + danh sách người ở cùng.
 2. Nhập: ngày bắt đầu, ngày kết thúc, giá thuê (mặc định lấy giá phòng, cho phép điều chỉnh), tiền cọc, kỳ thanh toán, ngày chốt tiền hằng tháng, chỉ số điện ban đầu, các dịch vụ đăng ký, điều khoản.
 3. Lưu hợp đồng → trạng thái **Hiệu lực**, phòng chuyển **Đang thuê**, tài khoản khách trở thành Khách thuê.
-4. Xuất / in hợp đồng theo **mẫu hợp đồng thực tế của nhà trọ 826** (PDF).
+4. Xuất / in hợp đồng theo **mẫu hợp đồng của hệ thống, cần chủ trọ xác nhận trước khi dùng thực tế** (PDF).
 5. Hết hạn: **Gia hạn** (cập nhật ngày kết thúc, có thể đổi giá) hoặc **Thanh lý** (chốt điện nước cuối, lập hóa đơn quyết toán, trừ / hoàn cọc, phòng về **Trống**).
 
 ### 3.4 Quy trình điện nước – hóa đơn – thanh toán (hằng tháng)
@@ -147,7 +149,7 @@ flowchart LR
 ### 5.1 Tài khoản & phân quyền
 | Mã | Yêu cầu | Tác nhân |
 |---|---|---|
-| FR-01 | Đăng ký tài khoản bằng email/SĐT + mật khẩu | Guest |
+| FR-01 | Đăng ký tài khoản bằng email + mật khẩu; SĐT dùng liên hệ | Guest |
 | FR-02 | Đăng nhập / đăng xuất (JWT access + refresh token) | Tất cả |
 | FR-03 | Quên mật khẩu / đổi mật khẩu | Customer, Admin |
 | FR-04 | Cập nhật hồ sơ cá nhân (họ tên, SĐT, CCCD, ảnh đại diện) | Customer |
@@ -158,7 +160,7 @@ flowchart LR
 |---|---|
 | FR-10 | Admin thêm / sửa phòng: mã phòng, tên, tầng, diện tích, giá thuê, tiền cọc mặc định, số người tối đa, mô tả, tiện ích (điều hòa, nóng lạnh, gác xép, WC riêng, ban công, máy giặt…) |
 | FR-11 | Upload nhiều ảnh cho phòng, chọn ảnh đại diện, sắp xếp thứ tự |
-| FR-12 | Quản lý trạng thái phòng: Trống / Đã cọc / Đang thuê / Bảo trì (theo state machine mục 7.1) |
+| FR-12 | Quản lý trạng thái phòng: Trống / Đã giữ chỗ / Đang thuê / Bảo trì (theo state machine mục 7.1) |
 | FR-13 | Ẩn/hiện phòng trên trang công khai; xóa mềm (không xóa phòng đã có hợp đồng) |
 | FR-14 | Trang công khai: danh sách phòng (phân trang), tìm kiếm theo từ khóa, lọc theo khoảng giá, diện tích, tiện ích, số người, trạng thái; sắp xếp theo giá / mới nhất |
 | FR-15 | Trang chi tiết phòng: gallery ảnh, thông tin, tiện ích, bảng chi phí dịch vụ, nội quy, nút "Đăng ký thuê", nút "Hỏi Chatbot" |
@@ -200,7 +202,7 @@ flowchart LR
 ### 5.6 AI Chatbot (UC5)
 | Mã | Yêu cầu |
 |---|---|
-| FR-50 | Widget chat nổi trên mọi trang, dùng được cả khi chưa đăng nhập |
+| FR-50 | Widget chat trên khu vực website khách hàng dùng MainLayout, dùng được cả khi chưa đăng nhập |
 | FR-51 | Trả lời câu hỏi về: giá phòng, phòng trống, tiện ích, chi phí điện nước/dịch vụ, nội quy, giờ giấc, vị trí, thủ tục thuê, tiền cọc |
 | FR-52 | Gợi ý phòng theo nhu cầu (ngân sách, số người, tiện ích, tầng…) dựa trên **dữ liệu phòng thực tế đang Trống**, trả về dạng thẻ phòng có link |
 | FR-53 | Hướng dẫn và dẫn link đăng ký thuê phòng ngay trong hội thoại |
@@ -211,22 +213,24 @@ flowchart LR
 
 ---
 
-## 6. Yêu cầu phi chức năng (Non-functional Requirements)
+## 6. Yêu cầu phi chức năng
 
-| Mã | Nhóm | Yêu cầu |
-|---|---|---|
-| NFR-01 | Bảo mật | Mật khẩu băm bcrypt; xác thực JWT (access ngắn hạn + refresh token lưu dạng hash, thu hồi được) |
-| NFR-02 | Bảo mật | Phân quyền RBAC (Guest / Customer / Admin) ở cả API và giao diện; khách thuê chỉ xem được dữ liệu của mình (kiểm tra ownership) |
-| NFR-03 | Bảo mật | Validate toàn bộ input phía server; chống SQL Injection (ORM / parameterized query), XSS, CORS giới hạn domain, rate limit cho login & chatbot |
-| NFR-04 | Bảo mật | Dữ liệu nhạy cảm (ảnh CCCD) không công khai, chỉ truy cập qua API có xác thực; HTTPS khi triển khai |
-| NFR-05 | Bảo mật AI | API key LLM chỉ lưu ở server (biến môi trường); chatbot không được truy cập dữ liệu cá nhân của người khác; lọc prompt injection cơ bản |
-| NFR-06 | Độ tin cậy AI | Chatbot chỉ trả lời dựa trên dữ liệu hệ thống cung cấp (grounding); không có dữ liệu → nói "chưa có thông tin" + gợi ý liên hệ; giá/trạng thái phòng luôn lấy realtime từ DB |
-| NFR-07 | Hiệu năng | Trang danh sách/chi tiết phòng phản hồi < 2s; API CRUD < 500ms (dữ liệu thử nghiệm); chatbot phản hồi < 10s (hỗ trợ streaming nếu có thể) |
-| NFR-08 | Hiệu năng | Phân trang mọi danh sách; nén/resize ảnh khi upload; index các cột tìm kiếm |
-| NFR-09 | Khả dụng | Giao diện responsive (≥ 360px mobile đến desktop), tiếng Việt, thao tác chính ≤ 3 bước; có thông báo lỗi/thành công rõ ràng |
-| NFR-10 | Toàn vẹn dữ liệu | Ràng buộc FK, unique; transaction khi tạo hợp đồng / sinh hóa đơn / ghi thanh toán; hóa đơn lưu snapshot đơn giá tại thời điểm lập |
-| NFR-11 | Bảo trì | Kiến trúc tách lớp (FE / API / DB / AI service), code TypeScript, có tài liệu API (Swagger), cấu hình qua `.env` |
-| NFR-12 | Triển khai | Chạy được ngoài môi trường dev (VPS/cloud/hosting), có domain hoặc IP công khai, HTTPS, sao lưu CSDL định kỳ |
+Bộ mã chuẩn NFR-01..12 được dùng chung với mô tả bài toán. Mục tiêu đo là tiêu chí đề xuất của đồ án, không phải kết quả đã đạt. Bảo mật, hiệu năng và dễ sử dụng là ba nhóm H01 yêu cầu; toàn vẹn, bảo trì và triển khai bổ trợ các PI sau.
+
+| Mã | Nhóm | Yêu cầu | Cách nghiệm thu | Tuần kiểm chứng |
+|---|---|---|---|---|
+| NFR-01 | Bảo mật phiên | Mật khẩu được băm; access không lưu lâu trong trình duyệt; refresh có thể thu hồi. | Kiểm tra response/storage và đăng xuất, token hết hạn/đã thu hồi phải bị từ chối. | 6–8 |
+| NFR-02 | Phân quyền | API và giao diện kiểm tra role và quyền sở hữu. | Guest không vào quản trị; A không đọc/sửa hợp đồng, hóa đơn hoặc phiên chat của B. | 6–8 |
+| NFR-03 | Kiểm tra dữ liệu và chống spam | Server xác thực input, truy vấn có tham số, giới hạn tần suất và CORS. | Dữ liệu sai trả lỗi có kiểm soát; quá ngưỡng cấu hình trả 429; origin trái phép không được cấp quyền. | 6–8 |
+| NFR-04 | Tệp riêng tư | CCCD/chứng từ không có URL static công khai; đường dẫn tải kiểm quyền. | Gọi /uploads tới tệp riêng không nhận nội dung; API thiếu/sai quyền không trả ảnh. | 6–9 |
+| NFR-05 | Bảo mật AI | Khóa AI ở server, công cụ chỉ cho phép truy vấn phù hợp quyền. | Không có key trong build client; prompt yêu cầu bỏ quy tắc không làm lộ PII hoặc ghi dữ liệu. | 7–9 |
+| NFR-06 | Độ tin cậy AI | Giá/phòng từ dữ liệu hiện hành; thiếu dữ kiện hỏi thêm; không tự chốt thuê. | Bộ 10 câu gồm giá, tiện ích, tổng chi phí, tương lai và PII; mục tiêu ≥8 đúng, không chấp nhận lộ PII/bịa giá dù đạt tỷ lệ. | 7–9 |
+| NFR-07 | Hiệu năng | Mục tiêu đề xuất: trang phòng dưới 2s; API đọc/CRUD thông thường dưới 500ms; AI hoàn tất dưới 10s. | Tuần 8 ghi máy/mạng/dataset, 5 lượt làm nóng và ≥30 lượt đo API/trang, p95; AI ≥10 câu, tách TTFT/tổng, provider/fallback và timeout. Đo lại hosting tuần 9. | 8–9 |
+| NFR-08 | Tải dữ liệu | Danh sách lớn có phân trang; ảnh tối ưu; tìm kiếm có chỉ mục phù hợp. | Trang 1/2 không lặp hoặc mất bản ghi trong dữ liệu tĩnh; ảnh tải và số bản ghi đúng giới hạn cấu hình. | 4,6–8 |
+| NFR-09 | Dễ sử dụng | Tiếng Việt, responsive, lỗi rõ ràng; bàn phím và trạng thái chờ/không có dữ liệu. | Kiểm 360/768/1280px không tràn ngang; Tab/Enter/Escape; lỗi cạnh trường. Mục tiêu ≤3 hành động điều hướng cho luồng chính sau đăng nhập, không tính nhập từng ký tự. | 5,8 |
+| NFR-10 | Toàn vẹn dữ liệu | Khóa/ràng buộc và transaction bảo vệ hợp đồng, hóa đơn, thu tiền; snapshot giá. | Hai thao tác cạnh tranh không tạo hai hợp đồng active/thu vượt nợ; lỗi giữa chừng rollback; tăng giá không đổi phiếu cũ. | 4,7–8 |
+| NFR-11 | Bảo trì | Tách client/API/DB/AI, cấu hình môi trường, hướng dẫn dựng và đặc tả API. | Clone sạch cài dependency, build, migration theo tài liệu; không phụ thuộc đường dẫn ổ D hoặc .local. | 4,6–9 |
+| NFR-12 | Triển khai | Website/API trên hosting/server, HTTPS, cấu hình bảo mật và sao lưu. | Thử ngoài localhost; HTTPS, cookie/CORS đúng; tạo backup và phục hồi thử; ghi URL/ngày kiểm tra. | 9 |
 
 ---
 
@@ -237,15 +241,15 @@ flowchart LR
 ```mermaid
 stateDiagram-v2
     [*] --> Trong
-    Trong --> DaCoc : Duyệt yêu cầu và nhận cọc
-    DaCoc --> Trong : Khách hủy / hết hạn giữ chỗ
-    DaCoc --> DangThue : Lập hợp đồng
+    Trong --> GiuCho : Chủ trọ xác nhận giữ chỗ
+    GiuCho --> Trong : Chủ trọ giải phóng giữ chỗ
+    GiuCho --> DangThue : Lập hợp đồng
     Trong --> DangThue : Lập hợp đồng trực tiếp
     DangThue --> Trong : Thanh lý hợp đồng
     Trong --> BaoTri : Sửa chữa
     BaoTri --> Trong : Hoàn tất
 ```
-(Trong = Trống, DaCoc = Đã cọc, DangThue = Đang thuê, BaoTri = Bảo trì)
+(Trong = Trống, GiuCho = Đã giữ chỗ, DangThue = Đang thuê, BaoTri = Bảo trì)
 
 - BR-01: Chỉ phòng **Trống** mới hiển thị nút "Đăng ký thuê" và được chatbot gợi ý là còn trống.
 - BR-02: Một phòng tại một thời điểm chỉ có **tối đa 1 hợp đồng Hiệu lực**.
@@ -272,7 +276,7 @@ Tiền nước   = 1 phòng × 15.000 đồng/kỳ tháng
 Tiền DV     = Σ (Đơn giá dịch vụ × Số lượng)                 // wifi/phòng, rác/người, gửi xe/xe...
 Tổng tiền   = Tiền phòng + Tiền điện + Tiền nước + Tiền DV + Phát sinh − Giảm trừ
 ```
-- BR-09: Tháng đầu/tháng cuối ở không trọn tháng → tiền phòng tính theo số ngày ở thực tế (`giá thuê / số ngày trong tháng × số ngày ở`) — *cần xác nhận với chủ trọ*.
+- BR-09: Tháng đầu/tháng cuối ở không trọn tháng → tiền phòng tính theo số ngày ở thực tế (`giá thuê / số ngày trong tháng × số ngày ở`) — giả định mô phỏng GT-09, triển khai đầy đủ theo TD-03.
 - BR-10: Đơn giá được **snapshot vào chi tiết hóa đơn**; thay đổi giá sau này không ảnh hưởng hóa đơn cũ.
 
 ### 7.6 Quy tắc cho Chatbot
