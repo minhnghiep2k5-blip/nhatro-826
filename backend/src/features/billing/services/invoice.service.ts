@@ -8,7 +8,6 @@ import {
   InvoiceItemType,
   InvoiceStatus,
   InvoiceType,
-  UtilityPricingMethod,
   UtilityType,
 } from '../../../shared/enums';
 import { AppException } from '../../../shared/exceptions/app.exception';
@@ -178,30 +177,16 @@ export class InvoiceService {
           sortOrder: sortOrder++,
         });
 
-        // 3. Water (per_unit or per_person, snapshot BR-10)
+        // One water charge per room and billing month (BR-10 snapshot).
         const waterUnit = Number(waterPrice.unitPrice);
-        if (waterPrice.pricingMethod === UtilityPricingMethod.PER_PERSON) {
-          items.push({
-            itemType: InvoiceItemType.WATER,
-            description: `Tiền nước (${contract.occupants} người)`,
-            quantity: contract.occupants,
-            unitPrice: waterUnit,
-            amount: Math.round(contract.occupants * waterUnit),
-            sortOrder: sortOrder++,
-          });
-        } else {
-          const waterUsed = meter.waterNew - meter.waterOld;
-          items.push({
-            itemType: InvoiceItemType.WATER,
-            description: `Tiền nước (${meter.waterOld} → ${meter.waterNew})`,
-            oldReading: meter.waterOld,
-            newReading: meter.waterNew,
-            quantity: waterUsed,
-            unitPrice: waterUnit,
-            amount: Math.round(waterUsed * waterUnit),
-            sortOrder: sortOrder++,
-          });
-        }
+        items.push({
+          itemType: InvoiceItemType.WATER,
+          description: 'Tiền nước (1 phòng/tháng)',
+          quantity: 1,
+          unitPrice: waterUnit,
+          amount: waterUnit,
+          sortOrder: sortOrder++,
+        });
 
         // 4. Contract services (snapshot BR-10)
         for (const cs of contract.contractServices ?? []) {
@@ -568,23 +553,23 @@ export class InvoiceService {
       : await this.findOneAdmin(id);
 
     const lines = [
-      `Ma hoa don: ${inv.code} | Ky: ${inv.period}`,
-      `Phong: ${inv.room?.code ?? ''} - ${inv.room?.name ?? ''}`,
-      `Trang thai: ${inv.status} | Han thanh toan: ${inv.dueDate ?? '---'}`,
+      `Mã hóa đơn: ${inv.code} | Kỳ ${inv.period}`,
+      `Phòng ${inv.room?.code ?? ''} - ${inv.room?.name ?? ''}`,
+      `Trạng thái ${inv.status} | Hạn thanh toán: ${inv.dueDate ?? '---'}`,
       '--------------------------------------------------------------------',
       ...inv.items.map(
         (item, idx) =>
-          `${idx + 1}. ${item.description} | SL: ${item.quantity} x ${item.unitPrice.toLocaleString('en-US')} = ${item.amount.toLocaleString('en-US')} VND`,
+          `${idx + 1}. ${item.description} | SL: ${item.quantity} x ${item.unitPrice.toLocaleString('vi-VN')} = ${item.amount.toLocaleString('vi-VN')} đồng`,
       ),
       '--------------------------------------------------------------------',
-      `Tam tinh: ${inv.subtotal.toLocaleString('en-US')} VND`,
-      `Giam tru: ${inv.discountAmount.toLocaleString('en-US')} VND`,
-      `TONG CONG: ${inv.totalAmount.toLocaleString('en-US')} VND`,
-      `Da thanh toan: ${inv.paidAmount.toLocaleString('en-US')} VND | Con no: ${inv.remainingAmount.toLocaleString('en-US')} VND`,
+      `Tạm tính: ${inv.subtotal.toLocaleString('vi-VN')} đồng`,
+      `Giảm trừ: ${inv.discountAmount.toLocaleString('vi-VN')} đồng`,
+      `TỔNG CỘNG: ${inv.totalAmount.toLocaleString('vi-VN')} đồng`,
+      `Đã thanh toán: ${inv.paidAmount.toLocaleString('vi-VN')} đồng | Còn phải thu: ${inv.remainingAmount.toLocaleString('vi-VN')} đồng`,
     ];
 
-    const buffer = this.pdfService.buildSimplePdf(
-      `HOA DON TIEN PHONG - NHA TRO 826 (${inv.code})`,
+    const buffer = await this.pdfService.buildSimplePdf(
+      `HÓA ĐƠN TIỀN PHÒNG - NHÀ TRỌ 826 (${inv.code})`,
       lines,
     );
     return { buffer, filename: `${inv.code}.pdf` };

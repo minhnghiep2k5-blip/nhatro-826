@@ -163,6 +163,7 @@ export class RoomRepository {
         SELECT type, MAX(effective_from) AS max_eff
         FROM utility_prices
         WHERE effective_from <= CURDATE()
+          AND (type <> 'water' OR pricing_method = 'per_room')
         GROUP BY type
       ) latest ON latest.type = up.type AND latest.max_eff = up.effective_from
     `);

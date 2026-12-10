@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { AppException } from '../../../shared/exceptions/app.exception';
 import { ContractService } from '../../contract/services/contract.service';
@@ -85,14 +85,6 @@ export class MeterReadingService {
 
     const saved: MeterReadingEntity[] = [];
     for (const row of dto.readings) {
-      if (row.electricNew < row.electricOld || row.waterNew < row.waterOld) {
-        throw new AppException(
-          ERROR_CODES.MTR_001,
-          HttpStatus.BAD_REQUEST,
-          `Chỉ số mới không được nhỏ hơn chỉ số cũ (Phòng #${row.roomId})`,
-        );
-      }
-
       const contract = contractByRoom.get(row.roomId);
       if (!contract) {
         throw new AppException(
@@ -106,11 +98,32 @@ export class MeterReadingService {
         where: { roomId: row.roomId, period: dto.period },
       });
 
+      const previous =
+        !existing && row.waterOld === undefined
+          ? await this.meterRepo.findOne({
+              where: { roomId: row.roomId, period: LessThan(dto.period) },
+              order: { period: 'DESC' },
+            })
+          : null;
+      const waterOld =
+        row.waterOld ??
+        existing?.waterOld ??
+        previous?.waterNew ??
+        contract.waterStartReading;
+      const waterNew = row.waterNew ?? existing?.waterNew ?? waterOld;
+      if (row.electricNew < row.electricOld || waterNew < waterOld) {
+        throw new AppException(
+          ERROR_CODES.MTR_001,
+          HttpStatus.BAD_REQUEST,
+          `Chỉ số mới không được nhỏ hơn chỉ số cũ (Phòng #${row.roomId})`,
+        );
+      }
+
       if (existing) {
         existing.electricOld = row.electricOld;
         existing.electricNew = row.electricNew;
-        existing.waterOld = row.waterOld;
-        existing.waterNew = row.waterNew;
+        existing.waterOld = waterOld;
+        existing.waterNew = waterNew;
         existing.readingDate = dto.readingDate;
         existing.recordedBy = adminId;
         saved.push(await this.meterRepo.save(existing));
@@ -121,8 +134,8 @@ export class MeterReadingService {
           period: dto.period,
           electricOld: row.electricOld,
           electricNew: row.electricNew,
-          waterOld: row.waterOld,
-          waterNew: row.waterNew,
+          waterOld,
+          waterNew,
           readingDate: dto.readingDate,
           recordedBy: adminId,
         });

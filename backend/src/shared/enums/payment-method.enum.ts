@@ -9,6 +9,7 @@ export enum UtilityType {
 }
 
 export enum UtilityPricingMethod {
+  PER_ROOM = 'per_room',
   PER_UNIT = 'per_unit',
   PER_PERSON = 'per_person',
 }

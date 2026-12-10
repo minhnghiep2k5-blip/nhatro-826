@@ -22,12 +22,12 @@
 | Mọi tác vụ Backend (bắt buộc) | `docs/BE-ARCHITECTURE.md` + `docs/BE-PROJECT-RULES.md` |
 | Tạo / sửa Entity, Migration, Seed, Query | `../share-docs/DATABASE.md` |
 | Tạo / sửa Controller, DTO, Error Code, Guard | `../share-docs/API_SPEC.md` |
-| Kiểm tra Business Rules (BR-01..BR-13) | `../../MO_TA_BAI_TOAN.md` |
+| Kiểm tra Business Rules (BR-01..BR-13) | `../share-docs/MO_TA_BAI_TOAN.md` |
 | Sửa một feature đã có | `src/features/<feature>/CONTEXT.md` (nếu đã tạo) |
 
 ---
 
-## 3. Agent Skills cho Backend (`../../agent-skills-main/`)
+## 3. Agent Skills cho Backend (`../.local/agent-skills-main/`)
 
 | Tình huống | Skill cần đọc trước khi làm |
 |------------|-----------------------------|

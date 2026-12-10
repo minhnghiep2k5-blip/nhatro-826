@@ -6,7 +6,11 @@ import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { InvoiceStatus, PaymentMethod } from '../../../shared/enums';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentEntity } from '../entities/payment.entity';
-import { computeProratedRent } from '../services/invoice.service';
+import { InvoiceItemEntity } from '../entities/invoice-item.entity';
+import {
+  InvoiceService,
+  computeProratedRent,
+} from '../services/invoice.service';
 import { PaymentService } from '../services/payment.service';
 
 describe('Billing Business Rules', () => {
@@ -95,4 +99,96 @@ describe('Billing Business Rules', () => {
       expect(res.invoice.remainingAmount).toBe(0);
     });
   });
+});
+
+describe('Monthly water charge', () => {
+  it.each([
+    { occupants: 1, waterOld: 0, waterNew: 0 },
+    { occupants: 2, waterOld: 48, waterNew: 52 },
+    { occupants: 4, waterOld: 100, waterNew: 150 },
+  ])(
+    'charges one room for a month with $occupants occupants',
+    async (values) => {
+      const query = {
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        getOne: jest.fn().mockResolvedValue(null),
+      };
+      const manager = {
+        create: jest.fn((_entity: unknown, data: unknown) => data),
+        save: jest.fn((_entity: unknown, data: Record<string, unknown>) =>
+          Promise.resolve({ ...data, id: 99 }),
+        ),
+      };
+      const dependencies = [
+        { createQueryBuilder: () => query },
+        {},
+        {
+          findOne: jest
+            .fn()
+            .mockResolvedValue({
+              id: 1,
+              electricOld: 120,
+              electricNew: 160,
+              ...values,
+            }),
+        },
+        {
+          find: jest.fn().mockResolvedValue([
+            { id: 1, name: 'Wifi', unitPrice: 100000 },
+            { id: 2, name: 'Rác', unitPrice: 20000 },
+          ]),
+        },
+        {
+          getEffectiveUtilityPrice: jest.fn((type: string) =>
+            Promise.resolve({ unitPrice: type === 'water' ? 15000 : 3500 }),
+          ),
+        },
+        {
+          findActiveContracts: jest.fn().mockResolvedValue([
+            {
+              id: 1,
+              roomId: 1,
+              room: { code: 'P101' },
+              monthlyRent: 1500000,
+              startDate: '2026-10-01',
+              occupants: values.occupants,
+              contractServices: [
+                { serviceId: 1, quantity: 1, unitPrice: null },
+                { serviceId: 2, quantity: values.occupants, unitPrice: null },
+              ],
+            },
+          ]),
+        },
+        {},
+        {},
+        {
+          transaction: jest.fn((callback: (value: unknown) => unknown) =>
+            callback(manager),
+          ),
+        },
+        {},
+      ] as unknown as ConstructorParameters<typeof InvoiceService>;
+      const service = new InvoiceService(...dependencies);
+      const result = await service.generateMonthly(1, { period: '2026-10' });
+      const savedItems = manager.save.mock.calls.find(
+        ([entity]) => entity === InvoiceItemEntity,
+      )?.[1] as unknown as InvoiceItemEntity[];
+      const water = savedItems.filter((item) => item.itemType === 'water');
+      expect(water).toHaveLength(1);
+      expect(water[0]).toMatchObject({
+        quantity: 1,
+        unitPrice: 15000,
+        amount: 15000,
+      });
+      expect(result.generated[0].totalAmount).toBe(
+        1755000 + values.occupants * 20000,
+      );
+      query.getOne.mockResolvedValue({ id: 99 });
+      const repeated = await service.generateMonthly(1, { period: '2026-10' });
+      expect(repeated.generated).toHaveLength(0);
+      expect(repeated.skipped).toHaveLength(1);
+      expect(manager.save).toHaveBeenCalledTimes(2);
+    },
+  );
 });

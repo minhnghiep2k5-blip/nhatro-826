@@ -30,6 +30,13 @@ async function runBaseSeed(): Promise<void> {
       [adminRole.id, adminPasswordHash],
     );
 
+    await AppDataSource.query(
+      `INSERT IGNORE INTO utility_prices
+         (type, pricing_method, unit_price, effective_from, note, created_by)
+       SELECT 'water', 'per_room', 15000, '2026-01-01', 'Tiền nước theo phòng mỗi tháng', id
+       FROM users WHERE email = 'admin@nhatro826.vn'`,
+    );
+
     // 3. Seed default amenities
     const amenities = [
       ['Điều hòa', 'wind'],

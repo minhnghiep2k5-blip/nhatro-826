@@ -453,27 +453,27 @@ export class ContractService {
 
     const rep = contract.tenants.find((t) => t.isRepresentative);
     const lines = [
-      'CONG HOA XA HOI CHU NGHIA VIET NAM - Doc lap - Tu do - Hanh phuc',
+      'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc',
       '--------------------------------------------------------------------',
-      `Ma hop dong: ${contract.code}`,
-      `Nha tro: Nha tro 826 - Phuong Phan Dinh Phung, TP. Thai Nguyen`,
-      `Phong thue: ${contract.room?.code ?? ''} - ${contract.room?.name ?? ''}`,
-      `Khach thue dai dien: ${rep?.fullName ?? '---'} | SDT: ${rep?.phone ?? '---'} | CCCD: ${rep?.idCardNumber ?? '---'}`,
-      `So nguoi o: ${contract.occupants} nguoi`,
-      `Thoi han: Tu ${contract.startDate} den ${contract.endDate}`,
-      `Gia thue hang thang: ${contract.monthlyRent.toLocaleString('en-US')} VND`,
-      `Tien dat coc: ${contract.deposit.toLocaleString('en-US')} VND`,
-      `Ngay chot hoa don: Ngay ${contract.billingDay} hang thang (han thanh toan ${contract.paymentDueDays} ngay)`,
-      `Chi so dien ban dau: ${contract.electricStartReading} kWh | Chi so nuoc ban dau: ${contract.waterStartReading} m3`,
-      `Trang thai: ${contract.status}`,
+      `Mã hợp đồng: ${contract.code}`,
+      `Nhà trọ 826 - Phường Phan Đình Phùng, TP. Thái Nguyên`,
+      `Phòng thuê: ${contract.room?.code ?? ''} - ${contract.room?.name ?? ''}`,
+      `Khách thuê đại diện: ${rep?.fullName ?? '---'} | Điện thoại ${rep?.phone ?? '---'} | CCCD: ${rep?.idCardNumber ?? '---'}`,
+      `Số người ở: ${contract.occupants} người`,
+      `Thời hạn từ ${contract.startDate} đến ${contract.endDate}`,
+      `Giá thuê hàng tháng: ${contract.monthlyRent.toLocaleString('vi-VN')} đồng`,
+      `Tiền đặt cọc: ${contract.deposit.toLocaleString('vi-VN')} đồng`,
+      `Ngày chốt hóa đơn là ngày ${contract.billingDay} hàng tháng (hạn thanh toán ${contract.paymentDueDays} ngày)`,
+      `Chỉ số điện ban đầu: ${contract.electricStartReading} kWh`,
+      `Trạng thái ${contract.status}`,
       '--------------------------------------------------------------------',
-      `Dieu khoan bo sung: ${contract.terms || 'Theo noi quy chung Nha tro 826.'}`,
+      `Điều khoản bổ sung: ${contract.terms || 'Theo nội quy chung Nhà trọ 826.'}`,
       '',
-      'DAI DIEN BEN CHO THUE (Chu tro 826)          DAI DIEN BEN THUE',
+      'ĐẠI DIỆN BÊN CHO THUÊ                       ĐẠI DIỆN BÊN THUÊ',
     ];
 
-    const buffer = this.pdfService.buildSimplePdf(
-      `HOP DONG THUE PHONG TRO - ${contract.code}`,
+    const buffer = await this.pdfService.buildSimplePdf(
+      `HỢP ĐỒNG THUÊ PHÒNG TRỌ - ${contract.code}`,
       lines,
     );
     return { buffer, filename: `${contract.code}.pdf` };

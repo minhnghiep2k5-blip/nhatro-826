@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { RoomStatus } from '../../../shared/enums';
 import type { JwtUser } from '../../../shared/types';
 import { PricingService } from '../../billing/services/pricing.service';
+import { AmenityService } from '../../room/services/amenity.service';
 import { RoomService } from '../../room/services/room.service';
 import { SettingService } from '../../system/services/setting.service';
 import { LlmToolDeclaration } from '../providers/llm-provider.interface';
@@ -36,6 +37,7 @@ export class ToolRegistryService {
     private readonly settingService: SettingService,
     private readonly kbService: KnowledgeBaseService,
     private readonly dataSource: DataSource,
+    private readonly amenityService: AmenityService,
   ) {}
 
   getDeclarations(isAuthenticated: boolean): LlmToolDeclaration[] {
@@ -53,6 +55,12 @@ export class ToolRegistryService {
             floor: { type: 'number' },
             minArea: { type: 'number' },
             keyword: { type: 'string' },
+            amenities: {
+              type: 'array',
+              items: { type: 'string' },
+              description:
+                'Tên tiện ích bắt buộc, ví dụ điều hòa, gác xép, WC riêng.',
+            },
           },
         },
       },
@@ -119,8 +127,36 @@ export class ToolRegistryService {
   ): Promise<ToolDispatchResult> {
     switch (toolName) {
       case 'search_rooms': {
+        const requestedAmenities = Array.isArray(args.amenities)
+          ? args.amenities.filter(
+              (value): value is string => typeof value === 'string',
+            )
+          : [];
+        const allAmenities = requestedAmenities.length
+          ? await this.amenityService.findAllPublic()
+          : [];
+        const normalize = (value: string) =>
+          value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .toLowerCase()
+            .trim();
+        const matches = requestedAmenities.map((name) =>
+          allAmenities.find((amenity) =>
+            normalize(amenity.name).includes(normalize(name)),
+          ),
+        );
+        if (matches.some((amenity) => !amenity)) {
+          return {
+            data: { message: 'Chưa có dữ liệu tiện ích đáp ứng đủ yêu cầu.' },
+            suggestedRooms: [],
+          };
+        }
+        const amenityIds = matches.map((amenity) => amenity!.id);
         const res = await this.roomService.findPublicList({
           status: RoomStatus.AVAILABLE,
+          amenity_ids: amenityIds.length ? amenityIds : undefined,
           min_price:
             typeof args.minPrice === 'number' ? args.minPrice : undefined,
           max_price:

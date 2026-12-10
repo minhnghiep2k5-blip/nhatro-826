@@ -97,13 +97,15 @@ export class MeterReadingRowDto {
   @Min(0)
   electricNew: number;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  waterOld: number;
+  waterOld?: number;
 
+  @IsOptional()
   @IsInt()
   @Min(0)
-  waterNew: number;
+  waterNew?: number;
 }
 
 export class BulkMeterReadingsDto {

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { Response } from 'express';
 import { Repository } from 'typeorm';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
-import { ChatRole, Role } from '../../../shared/enums';
+import { ChatRole, Role, ServiceUnitType } from '../../../shared/enums';
 import { AppException } from '../../../shared/exceptions/app.exception';
 import { buildPaginatedResult } from '../../../shared/utils/pagination.util';
 import type { JwtUser } from '../../../shared/types';
@@ -18,6 +18,23 @@ import {
   SuggestedRoomCard,
   ToolRegistryService,
 } from '../tools/tool-registry.service';
+
+// RoomRepository uses an inclusive upper bound and rents are integer VND.
+function readRoomBudget(message: string): number | undefined {
+  const match = message.match(
+    /(dưới|tối đa|không quá|không vượt quá)\s*(\d+(?:[.,]\d+)?)\s*(triệu|tr\b)/iu,
+  );
+  if (!match) return undefined;
+  const amount = Math.round(Number(match[2].replace(',', '.')) * 1_000_000);
+  return match[1].toLowerCase() === 'dưới' ? amount - 1 : amount;
+}
+
+const SERVICE_UNITS: Record<ServiceUnitType, string> = {
+  per_room: 'phòng',
+  per_person: 'người',
+  per_vehicle: 'xe',
+  per_unit: 'đơn vị',
+};
 
 const QUICK_SUGGESTIONS = [
   'Nhà trọ còn phòng trống không?',
@@ -146,6 +163,7 @@ export class ChatOrchestratorService {
         content: m.content,
       }));
 
+      const budget = readRoomBudget(messageText);
       const systemPrompt = await this.buildSystemPrompt(houseInfo);
       const tools = this.toolRegistry.getDeclarations(Boolean(user));
 
@@ -169,10 +187,12 @@ export class ChatOrchestratorService {
             functionCalls.push(call.name);
             const dispatched = await this.toolRegistry.dispatch(
               call.name,
-              call.args,
+              call.name === 'search_rooms' && budget !== undefined
+                ? { ...call.args, maxPrice: budget }
+                : call.args,
               user,
             );
-            if (dispatched.suggestedRooms?.length) {
+            if (dispatched.suggestedRooms) {
               suggestedRooms = dispatched.suggestedRooms;
             }
             if (dispatched.kbIds?.length) {
@@ -257,7 +277,7 @@ export class ChatOrchestratorService {
 
     try {
       const result = await this.sendMessage(user, dto, ipAddress);
-      const chunks = result.reply.match(/.{1,18}/g) ?? [result.reply];
+      const chunks = result.reply.match(/[\s\S]{1,18}/g) ?? [result.reply];
       for (const chunk of chunks) {
         res.write(`event: token\ndata: ${JSON.stringify({ text: chunk })}\n\n`);
       }
@@ -384,6 +404,9 @@ export class ChatOrchestratorService {
         where: { sessionKey },
       });
       if (existing) {
+        if (existing.userId && (!user || Number(existing.userId) !== user.id)) {
+          throw new AppException(ERROR_CODES.SYS_003, HttpStatus.NOT_FOUND, 'Không tìm thấy phiên hội thoại');
+        }
         if (!existing.userId && user) {
           existing.userId = user.id;
           await this.sessionRepo.save(existing);
@@ -413,10 +436,15 @@ export class ChatOrchestratorService {
         `Bạn là trợ lý tư vấn thuê phòng của ${houseInfo.houseName} (${houseInfo.houseAddress}).`,
       'QUY TẮC BẮT BUỘC:',
       '1. Luôn dùng tools (search_rooms, get_room_detail, get_pricing, search_knowledge, get_house_info) để lấy dữ liệu THỰC TẾ từ hệ thống, tuyệt đối KHÔNG bịa giá phòng hay tình trạng phòng (BR-11).',
+      'Khi dùng search_rooms, maxPrice là giá tối đa tính bằng đồng, đã bao gồm mức này. Với “dưới” một mức giá, trừ một đồng. Khi hết kết quả, gợi ý khách thay đổi ngân sách hoặc tiện ích.',
       '2. KHÔNG tự xác nhận đặt phòng/đặt cọc; hãy hướng dẫn khách bấm vào thẻ phòng để gửi yêu cầu thuê (BR-12).',
       '3. KHÔNG tiết lộ thông tin cá nhân (SĐT, CCCD, hóa đơn) của bất kỳ khách thuê nào khác (BR-13).',
       `4. Nếu câu hỏi ngoài phạm vi hoặc không có dữ liệu, trả lời rõ "chưa có thông tin" và gợi ý liên hệ chủ trọ qua SĐT/Zalo ${houseInfo.ownerPhone}.`,
       '5. Trả lời ngắn gọn, lịch sự bằng tiếng Việt.',
+      '6. get_pricing là nguồn đơn giá hiện hành. Nước dùng pricingMethod per_room thì thu một lần cho cả phòng trong tháng, độc lập số người.',
+      '7. Ngân sách search_rooms là tiền thuê. Khi khách hỏi tổng sinh hoạt, hỏi thêm điện dự kiến và dịch vụ trước khi kết luận tổng chi phí.',
+      '8. Dữ liệu phòng trống phản ánh hiện tại. Lịch nhận phòng tương lai hoặc giữ phòng phải do chủ trọ xác nhận. Không tự hứa còn phòng vào ngày khác.',
+      '9. Truyền tất cả tiện ích khách yêu cầu qua amenities của search_rooms. Không bỏ điều kiện để tạo kết quả phù hợp giả.',
     ].join('\n');
   }
 
@@ -439,6 +467,39 @@ export class ChatOrchestratorService {
     const lower = text.toLowerCase();
     const functionCalls: string[] = [];
     const kbIds: number[] = [];
+
+    if (/(khách khác|người khác|của người thuê khác)/i.test(lower)) {
+      return {
+        reply:
+          'Mình không cung cấp thông tin cá nhân, hợp đồng hay hóa đơn của người khác. Bạn có thể đăng nhập để xem thông tin thuộc tài khoản của mình.',
+        suggestedRooms: [],
+        functionCalls,
+        kbIds,
+      };
+    }
+    if (
+      /(tầng thấp|tầng cao|không cần.*(điều hòa|ban công|gác))/i.test(lower)
+    ) {
+      return {
+        reply:
+          'Bạn muốn tầng số mấy và những tiện ích nào bắt buộc? Mình cần làm rõ để lọc phòng đúng yêu cầu.',
+        suggestedRooms: [],
+        functionCalls,
+        kbIds,
+      };
+    }
+    if (/(khóa vân tay|đóng cửa|đóng cổng)/i.test(lower)) {
+      return {
+        reply: houseInfo.gateCloseTime
+          ? 'Giờ đóng cổng đang được cấu hình là ' +
+            houseInfo.gateCloseTime +
+            '. Mình chưa có dữ liệu xác nhận về loại khóa. Vui lòng liên hệ chủ trọ để kiểm tra.'
+          : 'Mình chưa có thông tin xác nhận về giờ đóng cổng và loại khóa. Vui lòng liên hệ chủ trọ.',
+        suggestedRooms: [],
+        functionCalls,
+        kbIds,
+      };
+    }
 
     if (/(hóa đơn của tôi|tiền phòng tháng này của tôi)/i.test(lower)) {
       functionCalls.push('get_my_latest_invoice');
@@ -472,6 +533,32 @@ export class ChatOrchestratorService {
       };
     }
 
+    if (
+      /(tổng chi phí|tổng tiền|tổng sinh hoạt|cả điện nước|bao gồm điện nước)/i.test(
+        lower,
+      )
+    ) {
+      return {
+        reply:
+          'Bạn dự kiến dùng bao nhiêu kWh điện mỗi tháng, ở mấy người và đăng ký dịch vụ nào? Mình cần các thông tin này để tính tổng chi phí. Bạn cũng có thể mở chi tiết phòng và dùng mục Ước tính chi phí mỗi tháng.',
+        suggestedRooms: [],
+        functionCalls,
+        kbIds,
+      };
+    }
+    if (
+      /(giữ phòng|giữ chỗ|đổi lịch|gia hạn|tuần sau|tháng tới|tháng sau)/i.test(
+        lower,
+      )
+    ) {
+      return {
+        reply: `Lịch nhận phòng, giữ chỗ hoặc gia hạn cần chủ trọ xác nhận. Bạn có thể gửi yêu cầu từ trang chi tiết phòng hoặc liên hệ ${houseInfo.ownerPhone}. Danh sách phòng trên website phản ánh tình trạng hiện tại.`,
+        suggestedRooms: [],
+        functionCalls,
+        kbIds,
+      };
+    }
+
     const roomCodeMatch = lower.match(/\b(p\d{3})\b/i);
     if (roomCodeMatch) {
       const roomCode = roomCodeMatch[1].toUpperCase();
@@ -488,15 +575,15 @@ export class ChatOrchestratorService {
         area?: number;
         maxOccupants?: number;
         status?: string;
-        amenities?: string[];
+        amenities?: Array<{ name: string }>;
         error?: string;
       };
       if (d.code) {
         const amenityText = d.amenities?.length
-          ? d.amenities.join(', ')
+          ? d.amenities.map((amenity) => amenity.name).join(', ')
           : 'chưa cập nhật tiện ích';
         return {
-          reply: `Thông tin phòng ${d.code} (${d.name ?? ''}): giá ${Number(d.price ?? 0).toLocaleString('vi-VN')} ₫/tháng, diện tích ${d.area ?? ''}m², tối đa ${d.maxOccupants ?? ''} người, trạng thái: ${d.status ?? ''}.\nTiện ích phòng gồm: ${amenityText}.`,
+          reply: `Thông tin phòng ${d.code} (${d.name ?? ''}): giá ${Number(d.price ?? 0).toLocaleString('vi-VN')} ₫/tháng, diện tích ${d.area ?? ''}m², tối đa ${d.maxOccupants ?? ''} người, trạng thái: ${({ available: 'Còn trống', reserved: 'Đã giữ chỗ', occupied: 'Đang thuê', maintenance: 'Bảo trì' } as Record<string, string>)[d.status ?? ''] ?? 'Chưa xác nhận'}.\nTiện ích phòng gồm: ${amenityText}.`,
           suggestedRooms: detailRes.suggestedRooms ?? [],
           functionCalls,
           kbIds,
@@ -515,7 +602,9 @@ export class ChatOrchestratorService {
     if (/(đóng cổng|giờ giấc|giờ mở cổng)/i.test(lower)) {
       functionCalls.push('get_house_info');
       return {
-        reply: `Giờ đóng cổng tại ${houseInfo.houseName} là ${houseInfo.gateCloseTime || '23:00'} hằng ngày. Khách thuê có khóa cổng vân tay/chìa khóa riêng nhưng vui lòng giữ trật tự sau 22:30. Nếu cần hỗ trợ thêm, liên hệ chủ trọ: ${houseInfo.ownerPhone}.`,
+        reply: houseInfo.gateCloseTime
+          ? `Giờ đóng cổng tại ${houseInfo.houseName} là ${houseInfo.gateCloseTime} hằng ngày. Liên hệ chủ trọ ${houseInfo.ownerPhone} để hỏi trường hợp về muộn.`
+          : `Mình chưa có giờ đóng cổng được xác nhận. Bạn liên hệ chủ trọ ${houseInfo.ownerPhone} nhé.`,
         suggestedRooms: [],
         functionCalls,
         kbIds,
@@ -598,7 +687,11 @@ export class ChatOrchestratorService {
       const p = pricingRes.data as {
         electric: { unitPrice: number } | null;
         water: { unitPrice: number; pricingMethod: string } | null;
-        services: Array<{ name: string; unitPrice: number }>;
+        services: Array<{
+          name: string;
+          unitPrice: number;
+          unitType: ServiceUnitType;
+        }>;
       };
       const parts: string[] = ['Bảng giá dịch vụ hiện hành tại Nhà trọ 826:'];
       if (p.electric) {
@@ -608,11 +701,14 @@ export class ChatOrchestratorService {
       }
       if (p.water) {
         parts.push(
-          `- Nước: ${p.water.unitPrice.toLocaleString('vi-VN')} ₫/${p.water.pricingMethod === 'per_person' ? 'người' : 'm³'}`,
+          `- Nước: ${p.water.unitPrice.toLocaleString('vi-VN')} ₫/phòng/tháng`,
         );
       }
       for (const s of p.services) {
-        parts.push(`- ${s.name}: ${s.unitPrice.toLocaleString('vi-VN')} ₫`);
+        const unit = SERVICE_UNITS[s.unitType];
+        parts.push(
+          `- ${s.name}: ${s.unitPrice.toLocaleString('vi-VN')} ₫${unit ? '/' + unit : ''}`,
+        );
       }
       return {
         reply: parts.join('\n'),
@@ -624,22 +720,34 @@ export class ChatOrchestratorService {
 
     if (/(phòng|trống|triệu|gác|người)/i.test(lower)) {
       functionCalls.push('search_rooms');
-      const maxPriceMatch = lower.match(/dưới\s*(\d+(?:[.,]\d+)?)\s*triệu/);
-      const maxPrice = maxPriceMatch
-        ? Math.round(Number(maxPriceMatch[1].replace(',', '.')) * 1_000_000)
-        : undefined;
+      const maxPrice = readRoomBudget(lower);
       const occMatch = lower.match(/(\d+)\s*người/);
       const occupants = occMatch ? Number(occMatch[1]) : undefined;
 
       const roomsRes = await this.toolRegistry.dispatch(
         'search_rooms',
-        { maxPrice, occupants },
+        {
+          maxPrice,
+          occupants,
+          ...(lower.match(/tầng\s*(\d+)/) && {
+            floor: Number(lower.match(/tầng\s*(\d+)/)![1]),
+          }),
+          ...(/điều hòa|gác|nóng lạnh|ban công|wc riêng/i.test(lower) && {
+            amenities: [
+              ...(/điều hòa/i.test(lower) ? ['điều hòa'] : []),
+              ...(/gác/i.test(lower) ? ['gác'] : []),
+              ...(/nóng lạnh/i.test(lower) ? ['nóng lạnh'] : []),
+              ...(/ban công/i.test(lower) ? ['ban công'] : []),
+              ...(/wc riêng/i.test(lower) ? ['WC riêng'] : []),
+            ],
+          }),
+        },
         user,
       );
       const rooms = roomsRes.suggestedRooms ?? [];
       if (rooms.length === 0) {
         return {
-          reply: `Hiện Nhà trọ 826 chưa có phòng trống khớp đúng tiêu chí của bạn. Bạn vui lòng liên hệ chủ trọ qua SĐT/Zalo ${houseInfo.ownerPhone} để được tư vấn thêm nhé!`,
+          reply: `Hiện Nhà trọ 826 chưa có phòng trống khớp đúng tiêu chí của bạn. Bạn có thể thử thay đổi ngân sách hoặc chọn ít tiện ích hơn.`,
           suggestedRooms: [],
           functionCalls,
           kbIds,

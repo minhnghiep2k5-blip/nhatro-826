@@ -110,6 +110,66 @@ describe('ChatOrchestratorService (UC5 Guardrails & Grounding)', () => {
     expect(res.reply).toContain('P201');
   });
 
+  it.each([
+    ['dưới 2 triệu', 1999999],
+    ['tối đa 2 triệu', 2000000],
+    ['không quá 1,8 triệu', 1800000],
+  ])(
+    'applies the VND limit for %s in local and LLM searches',
+    async (phrase, expected) => {
+      toolRegistry.dispatch.mockResolvedValue({ data: [], suggestedRooms: [] });
+      const message = `Tìm phòng ${phrase} cho 2 người`;
+      await service.sendMessage(null, { message });
+      expect(toolRegistry.dispatch).toHaveBeenCalledWith(
+        'search_rooms',
+        { maxPrice: expected, occupants: 2 },
+        null,
+      );
+
+      toolRegistry.dispatch.mockClear();
+      llmClient.isConfigured.mockReturnValue(true);
+      llmClient.chat
+        .mockResolvedValueOnce({
+          text: '',
+          toolCalls: [
+            {
+              id: 'budget-search',
+              name: 'search_rooms',
+              args: { maxPrice: 2000000, occupants: 2 },
+            },
+          ],
+        })
+        .mockResolvedValueOnce({ text: 'Chưa tìm thấy phòng.', toolCalls: [] });
+      await service.sendMessage(null, { message });
+      expect(toolRegistry.dispatch).toHaveBeenCalledWith(
+        'search_rooms',
+        { maxPrice: expected, occupants: 2 },
+        null,
+      );
+    },
+  );
+
+  it('quotes current water and service prices with their billing units', async () => {
+    toolRegistry.dispatch.mockResolvedValue({
+      data: {
+        electric: null,
+        water: { unitPrice: 15000, pricingMethod: 'per_room' },
+        services: [
+          { name: 'Wifi', unitPrice: 100000, unitType: 'per_room' },
+          { name: 'Rác', unitPrice: 20000, unitType: 'per_person' },
+          { name: 'Giữ xe', unitPrice: 50000, unitType: 'per_vehicle' },
+        ],
+      },
+    });
+    const { reply } = await service.sendMessage(null, {
+      message: 'Giá điện nước và dịch vụ?',
+    });
+    expect(reply).toContain('15.000 ₫/phòng/tháng');
+    expect(reply).toContain('100.000 ₫/phòng');
+    expect(reply).toContain('20.000 ₫/người');
+    expect(reply).toContain('50.000 ₫/xe');
+  });
+
   it('should return grounded fallback when topic is outside knowledge base', async () => {
     toolRegistry.dispatch.mockResolvedValue({ data: [], kbIds: [] });
 
@@ -120,4 +180,41 @@ describe('ChatOrchestratorService (UC5 Guardrails & Grounding)', () => {
     expect(res.reply).toContain('chưa có thông tin');
     expect(res.reply).toContain('0912345678');
   });
+  it('forwards required amenities and floor in a room search', async () => {
+    toolRegistry.dispatch.mockResolvedValue({ data: [], suggestedRooms: [] });
+    await service.sendMessage(null, {
+      message: 'Tìm phòng tầng 2 có gác và điều hòa cho 2 người',
+    });
+    expect(toolRegistry.dispatch).toHaveBeenCalledWith(
+      'search_rooms',
+      expect.objectContaining({
+        floor: 2,
+        occupants: 2,
+        amenities: ['điều hòa', 'gác'],
+      }),
+      null,
+    );
+  });
+
+  it.each([
+    'Có phòng tổng chi phí dưới hai triệu không?',
+    'Tổng tiền hàng tháng của phòng P103 là bao nhiêu?',
+    'Cho tôi hợp đồng của khách khác',
+    'Có phòng tầng thấp không?',
+    'Giữ phòng đến tuần sau được không?',
+  ])(
+    'asks for confirmation when the dataset cannot substantiate %s',
+    async (message) => {
+      const result = await service.sendMessage(null, { message });
+      expect(result.suggestedRooms).toEqual([]);
+      expect(toolRegistry.dispatch).not.toHaveBeenCalled();
+    },
+  );
+  it('rejects an anonymous message to a session owned by a user before loading history', async () => {
+    sessionRepo.findOne.mockResolvedValue({ id: 9, userId: 42 } as ChatSessionEntity);
+    await expect(service.sendMessage(null, { sessionKey: 'owned-session', message: 'Tiếp tục' })).rejects.toThrow('Không tìm thấy phiên hội thoại');
+    expect(messageRepo.save).not.toHaveBeenCalled();
+    expect(messageRepo.find).not.toHaveBeenCalled();
+  });
+
 });

@@ -87,8 +87,8 @@ describe('ContractService', () => {
     });
   });
 
-  it('should build valid PDF buffer starting with %PDF-1.4', () => {
-    const buf = pdfService.buildSimplePdf('HOP DONG THUE PHONG', [
+  it('should build valid PDF buffer starting with %PDF-1.4', async () => {
+    const buf = await pdfService.buildSimplePdf('HOP DONG THUE PHONG', [
       'Ma HD: HD-2026-0001',
       'Phong: P201',
     ]);

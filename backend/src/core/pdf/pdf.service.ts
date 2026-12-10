@@ -1,57 +1,57 @@
 import { Injectable } from '@nestjs/common';
-
-function toAsciiSafe(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/([()\\])/g, '\\$1');
-}
+import PDFDocument from 'pdfkit';
+import { resolve } from 'node:path';
 
 @Injectable()
 export class PdfService {
-  buildSimplePdf(title: string, lines: string[]): Buffer {
-    const contentLines: string[] = [
-      'BT',
-      '/F1 14 Tf',
-      '50 790 Td',
-      `(${toAsciiSafe(title)}) Tj`,
-      '/F1 10 Tf',
-      '0 -24 Td',
-    ];
-
-    for (const line of lines.slice(0, 42)) {
-      contentLines.push(`(${toAsciiSafe(line)}) Tj`);
-      contentLines.push('0 -16 Td');
-    }
-    contentLines.push('ET');
-
-    const streamContent = contentLines.join('\n');
-    const objects: string[] = [
-      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj',
-      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj',
-      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj',
-      '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj',
-      `5 0 obj\n<< /Length ${Buffer.byteLength(streamContent, 'utf8')} >>\nstream\n${streamContent}\nendstream\nendobj`,
-    ];
-
-    let pdf = '%PDF-1.4\n';
-    const offsets: number[] = [0];
-    for (const obj of objects) {
-      offsets.push(Buffer.byteLength(pdf, 'utf8'));
-      pdf += `${obj}\n`;
-    }
-
-    const xrefOffset = Buffer.byteLength(pdf, 'utf8');
-    pdf += `xref\n0 ${objects.length + 1}\n`;
-    pdf += '0000000000 65535 f \n';
-    for (let i = 1; i < offsets.length; i++) {
-      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-    }
-    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-
-    return Buffer.from(pdf, 'utf8');
+  buildSimplePdf(title: string, lines: string[]): Promise<Buffer> {
+    return new Promise((resolveBuffer, reject) => {
+      const document = new PDFDocument({
+        size: 'A4',
+        pdfVersion: '1.4',
+        margins: { top: 54, bottom: 58, left: 50, right: 50 },
+        bufferPages: true,
+        info: { Title: title, Author: 'Nhà trọ 826' },
+      });
+      const chunks: Buffer[] = [];
+      document.on('data', (chunk: Buffer) => chunks.push(chunk));
+      document.on('end', () => resolveBuffer(Buffer.concat(chunks)));
+      document.on('error', reject);
+      const fonts = resolve(__dirname, '../../../assets/fonts');
+      document.registerFont('regular', resolve(fonts, 'NotoSans-Regular.ttf'));
+      document.registerFont('bold', resolve(fonts, 'NotoSans-Bold.ttf'));
+      document.font('bold').fontSize(17).fillColor('#155843').text(title);
+      document.moveDown(0.8);
+      document.font('regular').fontSize(10).fillColor('#253447');
+      for (const line of lines) {
+        if (/^-{3,}$/.test(line)) {
+          document.moveDown(0.5);
+          document
+            .moveTo(50, document.y)
+            .lineTo(545, document.y)
+            .strokeColor('#dce3df')
+            .stroke();
+          document.moveDown(0.5);
+        } else {
+          document.text(line || ' ', { lineGap: 4, paragraphGap: 7 });
+        }
+      }
+      const pages = document.bufferedPageRange();
+      for (
+        let index = pages.start;
+        index < pages.start + pages.count;
+        index++
+      ) {
+        document.switchToPage(index);
+        document.font('regular').fontSize(8).fillColor('#64748b');
+        document.text(
+          `Nhà trọ 826  ·  Trang ${index + 1}/${pages.count}`,
+          50,
+          806,
+          { lineBreak: false },
+        );
+      }
+      document.end();
+    });
   }
 }

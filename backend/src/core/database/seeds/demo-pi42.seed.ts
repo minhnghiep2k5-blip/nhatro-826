@@ -235,8 +235,8 @@ async function runDemoPi42Seed(): Promise<void> {
       INSERT INTO utility_prices (type, pricing_method, unit_price, effective_from, note, created_by)
       VALUES
         ('electric', 'per_unit', 3500, '2026-01-01', 'Đơn giá điện 2026', ?),
-        ('water', 'per_unit', 25000, '2026-01-01', 'Đơn giá nước theo m³ 2026', ?)
-      ON DUPLICATE KEY UPDATE unit_price = VALUES(unit_price)
+        ('water', 'per_room', 15000, '2026-01-01', 'Tiền nước theo phòng mỗi tháng', ?)
+      ON DUPLICATE KEY UPDATE pricing_method = VALUES(pricing_method), unit_price = VALUES(unit_price), note = VALUES(note)
       `,
       [admin.id, admin.id],
     );
@@ -252,7 +252,7 @@ async function runDemoPi42Seed(): Promise<void> {
         `
         INSERT INTO services (name, unit_type, unit_price, is_active)
         VALUES (?, ?, ?, TRUE)
-        ON DUPLICATE KEY UPDATE unit_price = VALUES(unit_price)
+        ON DUPLICATE KEY UPDATE pricing_method = VALUES(pricing_method), unit_price = VALUES(unit_price), note = VALUES(note)
         `,
         [name, unitType, unitPrice],
       );
@@ -398,7 +398,7 @@ async function runDemoPi42Seed(): Promise<void> {
       [
         'pricing',
         'Cách tính tiền điện, nước và dịch vụ',
-        'Điện 3.500₫/kWh, nước 25.000₫/m³ (mỗi phòng có công tơ riêng), Wifi 100.000₫/phòng, rác thải 20.000₫/người, gửi xe 50.000₫/xe.',
+        'Điện 3.500₫/kWh, nước 15.000₫/phòng/tháng, Wifi 100.000₫/phòng, rác thải 20.000₫/người, gửi xe 50.000₫/xe.',
         'gia dien, gia nuoc, wifi, rac, dich vu',
       ],
       [
@@ -428,7 +428,7 @@ async function runDemoPi42Seed(): Promise<void> {
       [
         'faq',
         'Ngày chốt điện nước và hạn đóng tiền',
-        'Chủ trọ chốt chỉ số điện nước vào ngày 05 hằng tháng và gửi hóa đơn online. Hạn thanh toán trong vòng 05 ngày kể từ ngày phát hành hóa đơn.',
+        'Chủ trọ chốt chỉ số điện vào ngày 05 hằng tháng và gửi hóa đơn online. Hạn thanh toán trong vòng 05 ngày kể từ ngày phát hành hóa đơn.',
         'ngay chot dien nuoc, han dong tien, hoa don',
       ],
       [
@@ -446,7 +446,7 @@ async function runDemoPi42Seed(): Promise<void> {
       [
         'procedure',
         'Quy trình gia hạn và thanh lý hợp đồng',
-        'Trước khi hết hạn 30 ngày, hệ thống sẽ nhắc gia hạn. Khi thanh lý, chủ trọ chốt chỉ số điện nước cuối, quyết toán và hoàn tiền cọc theo hợp đồng.',
+        'Trước khi hết hạn 30 ngày, hệ thống sẽ nhắc gia hạn. Khi thanh lý, chủ trọ chốt chỉ số điện cuối, quyết toán và hoàn tiền cọc theo hợp đồng.',
         'gia han, thanh ly, tra phong, hoan coc',
       ],
       [

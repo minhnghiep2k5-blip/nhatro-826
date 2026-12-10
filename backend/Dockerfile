@@ -11,6 +11,7 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/assets ./assets
 COPY --from=builder /app/uploads/public/rooms ./uploads/public/rooms
 RUN mkdir -p /app/uploads/public /app/uploads/private
 EXPOSE 3000

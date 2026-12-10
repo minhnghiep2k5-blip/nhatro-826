@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThanOrEqual, Repository } from 'typeorm';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
-import { UtilityType } from '../../../shared/enums';
+import { UtilityPricingMethod, UtilityType } from '../../../shared/enums';
 import { AppException } from '../../../shared/exceptions/app.exception';
 import {
   CreateServiceDto,
@@ -42,7 +42,13 @@ export class PricingService {
     asOfDate: string,
   ): Promise<UtilityPriceEntity | null> {
     return this.utilityRepo.findOne({
-      where: { type, effectiveFrom: LessThanOrEqual(asOfDate) },
+      where: {
+        type,
+        effectiveFrom: LessThanOrEqual(asOfDate),
+        ...(type === UtilityType.WATER && {
+          pricingMethod: UtilityPricingMethod.PER_ROOM,
+        }),
+      },
       order: { effectiveFrom: 'DESC', id: 'DESC' },
     });
   }
@@ -75,6 +81,19 @@ export class PricingService {
   }
 
   async createUtilityPrice(adminId: number, dto: CreateUtilityPriceDto) {
+    const isWater = dto.type === UtilityType.WATER;
+    if (
+      (isWater &&
+        (dto.pricingMethod !== UtilityPricingMethod.PER_ROOM ||
+          dto.unitPrice !== 15000)) ||
+      (!isWater && dto.pricingMethod !== UtilityPricingMethod.PER_UNIT)
+    ) {
+      throw new AppException(
+        ERROR_CODES.SYS_002,
+        HttpStatus.BAD_REQUEST,
+        'Đơn giá điện tính theo kWh. Tiền nước cố định 15.000 đồng/phòng/tháng.',
+      );
+    }
     const existing = await this.utilityRepo.findOne({
       where: { type: dto.type, effectiveFrom: dto.effectiveFrom },
     });
