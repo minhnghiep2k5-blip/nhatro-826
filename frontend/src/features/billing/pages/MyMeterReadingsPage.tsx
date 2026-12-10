@@ -16,7 +16,7 @@ export const MyMeterReadingsPage = () => {
           Lịch sử chỉ số điện nước
         </h1>
         <p className="text-sm text-slate-500">
-          Theo dõi chỉ số điện, nước hằng tháng của phòng bạn đang thuê
+          Chỉ số điện dùng để tính tiền điện. Tiền nước cố định 15.000 đồng/phòng/tháng.
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export const MyMeterReadingsPage = () => {
                 <th className="px-4 py-3">Kỳ</th>
                 <th className="px-4 py-3">Phòng</th>
                 <th className="px-4 py-3">Điện (cũ → mới)</th>
-                <th className="px-4 py-3">Nước (cũ → mới)</th>
+                <th className="px-4 py-3">Chỉ số nước đã lưu (tham khảo)</th>
                 <th className="px-4 py-3">Ngày chốt</th>
               </tr>
             </thead>

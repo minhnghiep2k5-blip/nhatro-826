@@ -1,5 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from 'react-router';
+import { ROUTES } from '@/routes/routes';
 import { z } from 'zod';
 import { useAuthStore } from '@/features/auth';
 import { Button, Input, Modal } from '@/shared/components/ui';
@@ -53,13 +55,7 @@ export const RentalRequestModal = ({
   });
 
   const onSubmit = (values: FormValues) => {
-    createRequest.mutate(
-      {
-        roomId,
-        ...values,
-      },
-      { onSuccess: onClose },
-    );
+    createRequest.mutate({ roomId, ...values });
   };
 
   return (
@@ -68,62 +64,84 @@ export const RentalRequestModal = ({
       onClose={onClose}
       title={`Đăng ký thuê — ${roomName}`}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Input
-          label="Họ và tên"
-          error={errors.fullName?.message}
-          {...register('fullName')}
-        />
-        <Input
-          label="Số điện thoại liên hệ"
-          placeholder="0912345678"
-          error={errors.phone?.message}
-          {...register('phone')}
-        />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {createRequest.isSuccess ? (
+        <div className="space-y-4">
+          <p role="status">
+            <strong>{roomName}</strong> · Chờ xử lý
+          </p>
+          <p className="text-sm text-slate-600">
+            Chủ trọ đã nhận được yêu cầu. Bạn có thể theo dõi lịch hẹn và kết
+            quả tại đây.
+          </p>
+          <Link
+            className="inline-flex rounded-lg bg-blue-600 px-4 py-2 text-white"
+            to={ROUTES.MY_REQUESTS}
+          >
+            Xem yêu cầu của tôi
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
-            label="Ngày dự kiến vào ở"
-            type="date"
-            error={errors.expectedMoveInDate?.message}
-            {...register('expectedMoveInDate')}
+            label="Họ và tên"
+            error={errors.fullName?.message}
+            {...register('fullName')}
           />
           <Input
-            label={`Số người ở (tối đa ${maxOccupants})`}
+            label="Số điện thoại liên hệ"
+            placeholder="0912345678"
+            error={errors.phone?.message}
+            {...register('phone')}
+          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Input
+              label="Ngày dự kiến vào ở"
+              type="date"
+              error={errors.expectedMoveInDate?.message}
+              {...register('expectedMoveInDate')}
+            />
+            <Input
+              label={`Số người ở (tối đa ${maxOccupants})`}
+              type="number"
+              min={1}
+              max={maxOccupants}
+              error={errors.occupants?.message}
+              {...register('occupants', { valueAsNumber: true })}
+            />
+          </div>
+          <Input
+            label="Thời hạn thuê mong muốn (tháng)"
             type="number"
             min={1}
-            max={maxOccupants}
-            error={errors.occupants?.message}
-            {...register('occupants', { valueAsNumber: true })}
+            max={60}
+            error={errors.leaseMonths?.message}
+            {...register('leaseMonths', { valueAsNumber: true })}
           />
-        </div>
-        <Input
-          label="Thời hạn thuê mong muốn (tháng)"
-          type="number"
-          min={1}
-          max={60}
-          error={errors.leaseMonths?.message}
-          {...register('leaseMonths', { valueAsNumber: true })}
-        />
-        <div className="space-y-1">
-          <label className="block text-sm font-medium text-slate-700">
-            Ghi chú (tùy chọn)
-          </label>
-          <textarea
-            rows={3}
-            placeholder="Ví dụ: muốn xem phòng vào cuối tuần, có 1 xe máy..."
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            {...register('note')}
-          />
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Hủy
-          </Button>
-          <Button type="submit" isLoading={createRequest.isPending}>
-            Gửi yêu cầu thuê
-          </Button>
-        </div>
-      </form>
+          <div className="space-y-1">
+            <label
+              htmlFor="request-note"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Ghi chú (tùy chọn)
+            </label>
+            <textarea
+              id="request-note"
+              rows={3}
+              placeholder="Ví dụ: muốn xem phòng vào cuối tuần, có 1 xe máy..."
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              {...register('note')}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Hủy
+            </Button>
+            <Button type="submit" isLoading={createRequest.isPending}>
+              Gửi yêu cầu thuê
+            </Button>
+          </div>
+        </form>
+      )}
     </Modal>
   );
 };

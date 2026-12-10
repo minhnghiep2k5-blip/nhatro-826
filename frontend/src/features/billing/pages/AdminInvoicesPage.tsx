@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CreditCard, FileDown, Send, Sparkles, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CreditCard, FileDown, Send, Sparkles, XCircle } from "lucide-react";
+import { toast } from "sonner";
 import {
   Badge,
   Button,
@@ -11,20 +11,20 @@ import {
   Modal,
   Pagination,
   Spinner,
-} from '@/shared/components/ui';
-import { INVOICE_STATUS_BADGES } from '@/shared/constants/status-badges';
-import { useBlobDownload } from '@/shared/hooks/useBlobDownload';
-import type { PaymentMethod } from '@/shared/types/api.types';
+} from "@/shared/components/ui";
+import { INVOICE_STATUS_BADGES } from "@/shared/constants/status-badges";
+import { useBlobDownload } from "@/shared/hooks/useBlobDownload";
+import type { PaymentMethod } from "@/shared/types/api.types";
 import {
   formatDate,
   formatPeriod,
   formatVnd,
   getErrorMessage,
-} from '@/shared/utils';
+} from "@/shared/utils";
 import {
   billingService,
   type InvoiceSummary,
-} from '../services/billing.service';
+} from "../services/billing.service";
 
 export const AdminInvoicesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,19 +35,21 @@ export const AdminInvoicesPage = () => {
     new Date().toISOString().slice(0, 7),
   );
   const [payTarget, setPayTarget] = useState<InvoiceSummary | null>(null);
-  const [payAmount, setPayAmount] = useState('');
-  const [payMethod, setPayMethod] = useState<PaymentMethod>('bank_transfer');
-  const [payRef, setPayRef] = useState('');
+  const [payAmount, setPayAmount] = useState("");
+  const [payMethod, setPayMethod] = useState<PaymentMethod>("bank_transfer");
+  const [payRef, setPayRef] = useState("");
 
-  const period = searchParams.get('period') ?? '';
-  const status = searchParams.get('status') ?? '';
-  const page = Number(searchParams.get('page') ?? '1');
+  const period = searchParams.get("period") ?? "";
+  const status = searchParams.get("status") ?? "";
+  const keyword = searchParams.get("keyword") ?? "";
+  const page = Number(searchParams.get("page") ?? "1");
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['admin-invoices', { period, status, page }],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["admin-invoices", { period, status, keyword, page }],
     queryFn: async () =>
       (
         await billingService.getAdminInvoices({
+          keyword: keyword || undefined,
           period: period || undefined,
           status: status || undefined,
           page,
@@ -57,8 +59,8 @@ export const AdminInvoicesPage = () => {
   });
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['admin-invoices'] });
-    queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
+    queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
   };
 
   const generateMutation = useMutation({
@@ -77,7 +79,7 @@ export const AdminInvoicesPage = () => {
     mutationFn: (id: number) => billingService.issueInvoice(id),
     onSuccess: () => {
       invalidate();
-      toast.success('Đã phát hành hóa đơn và thông báo khách thuê');
+      toast.success("Đã phát hành hóa đơn và thông báo khách thuê");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -87,7 +89,7 @@ export const AdminInvoicesPage = () => {
       billingService.cancelInvoice(id, reason),
     onSuccess: () => {
       invalidate();
-      toast.success('Đã hủy hóa đơn');
+      toast.success("Đã hủy hóa đơn");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -102,7 +104,7 @@ export const AdminInvoicesPage = () => {
     onSuccess: () => {
       invalidate();
       setPayTarget(null);
-      toast.success('Đã ghi nhận thanh toán');
+      toast.success("Đã ghi nhận thanh toán");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -111,7 +113,7 @@ export const AdminInvoicesPage = () => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key !== 'page') next.set('page', '1');
+    if (key !== "page") next.set("page", "1");
     setSearchParams(next);
   };
 
@@ -128,7 +130,7 @@ export const AdminInvoicesPage = () => {
           </p>
         </div>
 
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <Input
             label="Kỳ sinh HĐ"
             type="month"
@@ -145,17 +147,23 @@ export const AdminInvoicesPage = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <Input
+          label="Tìm hóa đơn hoặc phòng"
+          value={keyword}
+          onChange={(event) => updateParam("keyword", event.target.value)}
+          placeholder="Mã hóa đơn, mã phòng..."
+        />
         <input
           type="month"
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           value={period}
-          onChange={(e) => updateParam('period', e.target.value)}
+          onChange={(e) => updateParam("period", e.target.value)}
         />
         <select
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           value={status}
-          onChange={(e) => updateParam('status', e.target.value)}
+          onChange={(e) => updateParam("status", e.target.value)}
         >
           <option value="">Tất cả trạng thái</option>
           <option value="draft">Nháp</option>
@@ -171,6 +179,11 @@ export const AdminInvoicesPage = () => {
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
+      ) : isError ? (
+        <EmptyState
+          title="Chưa tải được hóa đơn"
+          action={<Button onClick={() => void refetch()}>Thử lại</Button>}
+        />
       ) : !data?.data.length ? (
         <EmptyState title="Chưa có hóa đơn nào" />
       ) : (
@@ -190,9 +203,9 @@ export const AdminInvoicesPage = () => {
               {data.data.map((inv) => {
                 const badge = INVOICE_STATUS_BADGES[inv.status];
                 const canPay =
-                  inv.status === 'unpaid' ||
-                  inv.status === 'partially_paid' ||
-                  inv.status === 'overdue';
+                  inv.status === "unpaid" ||
+                  inv.status === "partially_paid" ||
+                  inv.status === "overdue";
                 return (
                   <tr key={inv.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
@@ -237,7 +250,7 @@ export const AdminInvoicesPage = () => {
                         >
                           <FileDown className="h-4 w-4" />
                         </Button>
-                        {inv.status === 'draft' && (
+                        {inv.status === "draft" && (
                           <Button
                             size="sm"
                             onClick={() => issueMutation.mutate(inv.id)}
@@ -253,22 +266,22 @@ export const AdminInvoicesPage = () => {
                             onClick={() => {
                               setPayTarget(inv);
                               setPayAmount(String(inv.remainingAmount));
-                              setPayRef('');
+                              setPayRef("");
                             }}
                           >
                             <CreditCard className="h-3.5 w-3.5" />
                             Thu tiền
                           </Button>
                         )}
-                        {(inv.status === 'draft' ||
-                          inv.status === 'unpaid') && (
+                        {(inv.status === "draft" ||
+                          inv.status === "unpaid") && (
                           <Button
                             size="sm"
                             variant="ghost"
                             aria-label="Hủy"
                             onClick={() => {
                               const reason = window.prompt(
-                                'Nhập lý do hủy hóa đơn:',
+                                "Nhập lý do hủy hóa đơn:",
                               );
                               if (reason?.trim()) {
                                 cancelMutation.mutate({
@@ -295,19 +308,19 @@ export const AdminInvoicesPage = () => {
         <Pagination
           page={data.meta.page}
           totalPages={data.meta.totalPages}
-          onPageChange={(p) => updateParam('page', String(p))}
+          onPageChange={(p) => updateParam("page", String(p))}
         />
       )}
 
       <Modal
         isOpen={Boolean(payTarget)}
         onClose={() => setPayTarget(null)}
-        title={`Ghi nhận thanh toán — ${payTarget?.code ?? ''}`}
+        title={`Ghi nhận thanh toán — ${payTarget?.code ?? ""}`}
       >
         {payTarget && (
           <div className="space-y-4">
             <p className="text-sm text-slate-600">
-              Công nợ còn lại:{' '}
+              Công nợ còn lại:{" "}
               <strong className="text-red-600">
                 {formatVnd(payTarget.remainingAmount)}
               </strong>

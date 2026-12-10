@@ -18,7 +18,7 @@ export const MyRequestsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page') ?? '1');
 
-  const { data, isLoading } = useMyRentalRequests({ page, limit: 10 });
+  const { data, isLoading, isError, refetch } = useMyRentalRequests({ page, limit: 10 });
   const { cancelRequest } = useRentalRequestMutations();
 
   const onPageChange = (nextPage: number) => {
@@ -49,6 +49,8 @@ export const MyRequestsPage = () => {
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
+      ) : isError ? (
+        <EmptyState title="Chưa tải được dữ liệu" description="Kiểm tra kết nối và thử lại." action={<Button onClick={() => void refetch()}>Thử lại</Button>} />
       ) : !data?.data.length ? (
         <EmptyState
           title="Bạn chưa gửi yêu cầu thuê nào"

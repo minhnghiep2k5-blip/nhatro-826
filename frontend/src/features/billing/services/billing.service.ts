@@ -9,7 +9,7 @@ import type {
 export interface UtilityPriceItem {
   id: number;
   type: 'electric' | 'water';
-  pricingMethod: 'per_unit' | 'per_person';
+  pricingMethod: 'per_room' | 'per_unit' | 'per_person';
   unitPrice: number;
   effectiveFrom: string;
   note: string | null;
@@ -105,7 +105,7 @@ export const billingService = {
     axiosClient.get<ApiResponse<UtilityPriceItem[]>>('/admin/utility-prices'),
   createUtilityPrice: (payload: {
     type: 'electric' | 'water';
-    pricingMethod: 'per_unit' | 'per_person';
+    pricingMethod: 'per_room' | 'per_unit' | 'per_person';
     unitPrice: number;
     effectiveFrom: string;
     note?: string;
@@ -130,8 +130,8 @@ export const billingService = {
       roomId: number;
       electricOld: number;
       electricNew: number;
-      waterOld: number;
-      waterNew: number;
+      waterOld?: number;
+      waterNew?: number;
     }>;
   }) => axiosClient.put('/admin/meter-readings/bulk', payload),
 

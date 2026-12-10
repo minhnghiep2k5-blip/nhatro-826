@@ -14,9 +14,7 @@ export const AdminMeterReadingsPage = () => {
   const [readingDate, setReadingDate] = useState(() =>
     new Date().toISOString().slice(0, 10),
   );
-  const [edits, setEdits] = useState<
-    Record<number, { electricNew: number; waterNew: number }>
-  >({});
+  const [edits, setEdits] = useState<Record<number, number>>({});
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ['admin-meter-grid', period],
@@ -31,15 +29,13 @@ export const AdminMeterReadingsPage = () => {
         readings: rows.map((r) => ({
           roomId: r.roomId,
           electricOld: r.electricOld,
-          electricNew: edits[r.roomId]?.electricNew ?? r.electricNew,
-          waterOld: r.waterOld,
-          waterNew: edits[r.roomId]?.waterNew ?? r.waterNew,
+          electricNew: edits[r.roomId] ?? r.electricNew,
         })),
       }),
     onSuccess: () => {
       setEdits({});
       queryClient.invalidateQueries({ queryKey: ['admin-meter-grid', period] });
-      toast.success(`Đã lưu chỉ số điện nước kỳ ${period}`);
+      toast.success(`Đã lưu chỉ số điện kỳ ${period}`);
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -49,10 +45,10 @@ export const AdminMeterReadingsPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Nhập chỉ số điện nước hàng loạt
+            Nhập chỉ số điện hàng loạt
           </h1>
           <p className="text-sm text-slate-500">
-            Chỉ số cũ tự lấy từ kỳ trước hoặc chỉ số bàn giao hợp đồng
+            Chỉ số điện cũ lấy từ kỳ trước hoặc hợp đồng. Tiền nước cố định 15.000 đồng/phòng/tháng.
           </p>
         </div>
         <Button
@@ -98,15 +94,11 @@ export const AdminMeterReadingsPage = () => {
                 <th className="px-4 py-3">Điện cũ</th>
                 <th className="px-4 py-3">Điện mới</th>
                 <th className="px-4 py-3">Tiêu thụ (kWh)</th>
-                <th className="px-4 py-3">Nước cũ</th>
-                <th className="px-4 py-3">Nước mới</th>
-                <th className="px-4 py-3">Tiêu thụ (m³)</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {rows.map((r) => {
-                const eNew = edits[r.roomId]?.electricNew ?? r.electricNew;
-                const wNew = edits[r.roomId]?.waterNew ?? r.waterNew;
+                const eNew = edits[r.roomId] ?? r.electricNew;
                 return (
                   <tr key={r.roomId}>
                     <td className="px-4 py-3 font-semibold text-slate-900">
@@ -122,37 +114,13 @@ export const AdminMeterReadingsPage = () => {
                         onChange={(e) =>
                           setEdits((prev) => ({
                             ...prev,
-                            [r.roomId]: {
-                              electricNew: Number(e.target.value),
-                              waterNew: wNew,
-                            },
+                            [r.roomId]: Number(e.target.value),
                           }))
                         }
                       />
                     </td>
                     <td className="px-4 py-3 font-medium text-blue-600">
                       {Math.max(0, eNew - r.electricOld)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{r.waterOld}</td>
-                    <td className="px-4 py-3 w-32">
-                      <input
-                        type="number"
-                        min={r.waterOld}
-                        className="w-full rounded border border-slate-300 px-2 py-1 text-sm"
-                        value={wNew}
-                        onChange={(e) =>
-                          setEdits((prev) => ({
-                            ...prev,
-                            [r.roomId]: {
-                              electricNew: eNew,
-                              waterNew: Number(e.target.value),
-                            },
-                          }))
-                        }
-                      />
-                    </td>
-                    <td className="px-4 py-3 font-medium text-blue-600">
-                      {Math.max(0, wNew - r.waterOld)}
                     </td>
                   </tr>
                 );

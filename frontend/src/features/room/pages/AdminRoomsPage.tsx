@@ -40,7 +40,7 @@ export const AdminRoomsPage = () => {
   const status = (searchParams.get('status') as RoomStatus | 'all') ?? 'all';
   const page = Number(searchParams.get('page') ?? '1');
 
-  const { data, isLoading } = useAdminRooms({
+  const { data, isLoading, isError, refetch } = useAdminRooms({
     keyword: keyword || undefined,
     status,
     page,
@@ -103,6 +103,8 @@ export const AdminRoomsPage = () => {
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
+      ) : isError ? (
+        <EmptyState title="Chưa tải được dữ liệu" description="Kiểm tra kết nối và thử lại." action={<Button onClick={() => void refetch()}>Thử lại</Button>} />
       ) : !data?.data.length ? (
         <EmptyState title="Chưa có phòng nào" />
       ) : (

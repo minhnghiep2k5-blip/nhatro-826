@@ -1,22 +1,34 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { useAuthStore } from '@/features/auth';
-import { useChatStore } from '@/features/chatbot';
-import { RentalRequestModal } from '@/features/rental-request';
-import { ROUTES } from '@/routes/routes';
-import { Badge, Button, EmptyState, Spinner } from '@/shared/components/ui';
-import { ROOM_STATUS_BADGES } from '@/shared/constants/status-badges';
-import { formatVnd, resolveUploadUrl } from '@/shared/utils';
-import { useRoomDetail } from '../hooks/useRooms';
+import { isAxiosError } from "axios";
+import { useHouseInfo } from "@/features/setting";
+import { RoomCostEstimate } from "../components/RoomCostEstimate";
+import { RoomLoadError } from "../components/RoomLoadError";
+import { useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useAuthStore } from "@/features/auth";
+import { useChatStore } from "@/features/chatbot";
+import { RentalRequestModal } from "@/features/rental-request";
+import { ROUTES } from "@/routes/routes";
+import { Badge, Button, EmptyState, Spinner } from "@/shared/components/ui";
+import { ROOM_STATUS_BADGES } from "@/shared/constants/status-badges";
+import { formatVnd, resolveUploadUrl } from "@/shared/utils";
+import { useRoomDetail } from "../hooks/useRooms";
+
+const serviceUnits: Record<string, string> = {
+  per_room: "phòng",
+  per_person: "người",
+  per_vehicle: "xe",
+  per_unit: "đơn vị",
+};
 
 export const RoomDetailPage = () => {
-  const { slug = '' } = useParams<{ slug: string }>();
+  const { slug = "" } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const openWithPrompt = useChatStore((s) => s.openWithPrompt);
-  const { data: room, isLoading } = useRoomDetail(slug);
+  const { data: house } = useHouseInfo();
+  const { data: room, isLoading, error, refetch } = useRoomDetail(slug);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [requestOpen, setRequestOpen] = useState(false);
 
@@ -26,6 +38,14 @@ export const RoomDetailPage = () => {
         <Spinner />
       </div>
     );
+  }
+
+  if (
+    !room &&
+    error &&
+    !(isAxiosError(error) && error.response?.status === 404)
+  ) {
+    return <RoomLoadError onRetry={() => void refetch()} />;
   }
 
   if (!room) {
@@ -86,7 +106,9 @@ export const RoomDetailPage = () => {
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
                   className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 cursor-pointer ${
-                    idx === selectedIdx ? 'border-blue-600' : 'border-transparent'
+                    idx === selectedIdx
+                      ? "border-blue-600"
+                      : "border-transparent"
                   }`}
                 >
                   <img
@@ -104,7 +126,8 @@ export const RoomDetailPage = () => {
               Mô tả chi tiết
             </h2>
             <p className="whitespace-pre-line text-sm text-slate-600">
-              {room.description || 'Phòng sạch sẽ, thoáng mát tại Nhà trọ 826.'}
+              {room.description ||
+                "Chủ trọ đang cập nhật mô tả chi tiết cho phòng này."}
             </p>
 
             {room.amenities.length > 0 && (
@@ -126,6 +149,7 @@ export const RoomDetailPage = () => {
               </div>
             )}
           </div>
+          <RoomCostEstimate key={room.id} room={room} />
         </div>
 
         <aside className="space-y-4">
@@ -210,13 +234,15 @@ export const RoomDetailPage = () => {
             </Button>
           </div>
 
-          <RentalRequestModal
-            isOpen={requestOpen}
-            onClose={() => setRequestOpen(false)}
-            roomId={room.id}
-            roomName={`${room.code} — ${room.name}`}
-            maxOccupants={room.maxOccupants}
-          />
+          {requestOpen && (
+            <RentalRequestModal
+              isOpen={requestOpen}
+              onClose={() => setRequestOpen(false)}
+              roomId={room.id}
+              roomName={`${room.code} — ${room.name}`}
+              maxOccupants={room.maxOccupants}
+            />
+          )}
 
           {room.pricing && (
             <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5 text-sm">
@@ -224,7 +250,7 @@ export const RoomDetailPage = () => {
                 Chi phí điện, nước &amp; dịch vụ
               </h3>
               {room.pricing.electric && (
-                <div className="flex justify-between text-slate-600">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-slate-600">
                   <span>Tiền điện</span>
                   <span className="font-medium text-slate-900">
                     {formatVnd(room.pricing.electric.unitPrice)}/kWh
@@ -232,26 +258,41 @@ export const RoomDetailPage = () => {
                 </div>
               )}
               {room.pricing.water && (
-                <div className="flex justify-between text-slate-600">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-slate-600">
                   <span>Tiền nước</span>
                   <span className="font-medium text-slate-900">
-                    {formatVnd(room.pricing.water.unitPrice)}/
-                    {room.pricing.water.pricingMethod === 'per_person'
-                      ? 'người'
-                      : 'm³'}
+                    {formatVnd(room.pricing.water.unitPrice)}/phòng/tháng
                   </span>
                 </div>
               )}
               {room.pricing.services.map((s) => (
-                <div key={s.id} className="flex justify-between text-slate-600">
+                <div
+                  key={s.id}
+                  className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-slate-600"
+                >
                   <span>{s.name}</span>
                   <span className="font-medium text-slate-900">
-                    {formatVnd(s.unitPrice)}
+                    {formatVnd(s.unitPrice)}/
+                    {serviceUnits[s.unitType] ?? "đơn vị"}
                   </span>
                 </div>
               ))}
             </div>
           )}
+          <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 text-sm">
+            <h2 className="font-semibold">Nội quy nhà trọ</h2>
+            {house?.gateCloseTime && (
+              <p>Giờ đóng cổng: {house.gateCloseTime}</p>
+            )}
+            <button
+              className="font-medium text-blue-700 hover:underline"
+              onClick={() =>
+                openWithPrompt("Cho mình hỏi nội quy của Nhà trọ 826?")
+              }
+            >
+              Hỏi trợ lý về nội quy
+            </button>
+          </section>
         </aside>
       </div>
     </div>

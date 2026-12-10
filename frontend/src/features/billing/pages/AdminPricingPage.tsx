@@ -8,7 +8,6 @@ import { billingService, type ServiceItem } from '../services/billing.service';
 export const AdminPricingPage = () => {
   const queryClient = useQueryClient();
   const [utilType, setUtilType] = useState<'electric' | 'water'>('electric');
-  const [method, setMethod] = useState<'per_unit' | 'per_person'>('per_unit');
   const [unitPrice, setUnitPrice] = useState('3500');
   const [effectiveFrom, setEffectiveFrom] = useState(
     () => new Date().toISOString().slice(0, 10),
@@ -33,8 +32,8 @@ export const AdminPricingPage = () => {
     mutationFn: () =>
       billingService.createUtilityPrice({
         type: utilType,
-        pricingMethod: method,
-        unitPrice: Number(unitPrice),
+        pricingMethod: utilType === 'water' ? 'per_room' : 'per_unit',
+        unitPrice: utilType === 'water' ? 15000 : Number(unitPrice),
         effectiveFrom,
       }),
     onSuccess: () => {
@@ -109,21 +108,13 @@ export const AdminPricingPage = () => {
             <label className="block text-sm font-medium text-slate-700">
               Cách tính
             </label>
-            <select
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              value={method}
-              onChange={(e) =>
-                setMethod(e.target.value as 'per_unit' | 'per_person')
-              }
-            >
-              <option value="per_unit">Theo kWh / m³</option>
-              <option value="per_person">Theo đầu người</option>
-            </select>
+            <p className="py-2 text-sm">{utilType === 'water' ? 'Theo phòng/tháng' : 'Theo kWh'}</p>
           </div>
           <Input
             label="Đơn giá (VNĐ)"
             type="number"
-            value={unitPrice}
+            value={utilType === 'water' ? '15000' : unitPrice}
+            readOnly={utilType === 'water'}
             onChange={(e) => setUnitPrice(e.target.value)}
           />
           <Input
@@ -157,7 +148,7 @@ export const AdminPricingPage = () => {
                       {p.type === 'electric' ? 'Điện' : 'Nước'}
                     </td>
                     <td className="px-3 py-2 text-xs text-slate-600">
-                      {p.pricingMethod === 'per_person'
+                      {p.pricingMethod === 'per_room' ? 'Theo phòng/tháng' : p.pricingMethod === 'per_person'
                         ? 'Theo người'
                         : 'Theo đồng hồ'}
                     </td>

@@ -1,27 +1,34 @@
-import { Link } from 'react-router';
-import { ROUTES } from '@/routes/routes';
-import { Badge } from '@/shared/components/ui';
-import { ROOM_STATUS_BADGES } from '@/shared/constants/status-badges';
-import { formatVnd, resolveUploadUrl } from '@/shared/utils';
-import type { RoomSummary } from '../types/room.types';
+import { ArrowUpRight, Scan, Users } from "lucide-react";
+import { Link } from "react-router";
+import { ROUTES } from "@/routes/routes";
+import { Badge } from "@/shared/components/ui";
+import { ROOM_STATUS_BADGES } from "@/shared/constants/status-badges";
+import { formatVnd, resolveUploadUrl } from "@/shared/utils";
+import type { RoomSummary } from "../types/room.types";
 
 interface RoomCardProps {
   room: RoomSummary;
   compact?: boolean;
+  onSelect?: () => void;
 }
 
-export const RoomCard = ({ room, compact = false }: RoomCardProps) => {
+export const RoomCard = ({
+  room,
+  compact = false,
+  onSelect,
+}: RoomCardProps) => {
   const badge = ROOM_STATUS_BADGES[room.status];
-  const detailUrl = ROUTES.ROOM_DETAIL.replace(':slug', room.slug);
+  const detailUrl = ROUTES.ROOM_DETAIL.replace(":slug", room.slug);
   const imageSrc = resolveUploadUrl(room.thumbnailUrl);
 
   return (
     <Link
       to={detailUrl}
-      className="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-blue-300 hover:shadow-md"
+      onClick={onSelect}
+      className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg"
     >
       <div
-        className={`w-full overflow-hidden bg-slate-100 ${compact ? 'h-28' : 'h-48'}`}
+        className={`w-full overflow-hidden bg-slate-100 ${compact ? "h-28" : "h-56"}`}
       >
         {imageSrc ? (
           <img
@@ -37,20 +44,28 @@ export const RoomCard = ({ room, compact = false }: RoomCardProps) => {
         )}
       </div>
 
-      <div className="space-y-2 p-3.5">
+      <div className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate font-semibold text-slate-900">{room.name}</h3>
+          <h3 className="min-w-0 font-semibold text-slate-900">{room.name}</h3>
           <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
 
-        <p className="text-base font-bold text-blue-600">
+        <p className="text-xl font-semibold text-blue-600">
           {formatVnd(room.price)}
           <span className="text-xs font-normal text-slate-500">/tháng</span>
         </p>
 
-        <p className="text-xs text-slate-500">
-          {room.area} m² • Tầng {room.floor} • Tối đa {room.maxOccupants} người
-        </p>
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Scan size={14} />
+            {room.area} m²
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Users size={14} />
+            {room.maxOccupants} người
+          </span>
+          <span>Tầng {room.floor}</span>
+        </div>
 
         {!compact && room.amenities.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-1">
@@ -67,6 +82,16 @@ export const RoomCard = ({ room, compact = false }: RoomCardProps) => {
                 +{room.amenities.length - 4}
               </span>
             )}
+          </div>
+        )}
+        {!compact && (
+          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+            <span className="text-slate-500">
+              Cọc {formatVnd(room.deposit)}
+            </span>
+            <span className="inline-flex items-center gap-1 font-medium text-blue-700">
+              Xem phòng <ArrowUpRight size={16} />
+            </span>
           </div>
         )}
       </div>

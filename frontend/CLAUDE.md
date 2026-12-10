@@ -20,12 +20,12 @@
 |----------------|------------------|
 | Mọi tác vụ Frontend (bắt buộc) | `docs/FE-ARCHITECTURE.md` + `docs/FE-PROJECT-RULES.md` |
 | Tích hợp API, kiểu DTO, mã lỗi, SSE, VietQR | `../share-docs/API_SPEC.md` |
-| Kiểm tra màn hình, luồng người dùng, tiêu chí UI | `../../MO_TA_BAI_TOAN.md` (mục 3, 5, 10) |
+| Kiểm tra màn hình, luồng người dùng, tiêu chí UI | `../share-docs/MO_TA_BAI_TOAN.md` (mục 3, 5, 10) |
 | Sửa một feature đã có | `src/features/<feature>/CONTEXT.md` (nếu đã tạo) |
 
 ---
 
-## 3. Agent Skills cho Frontend (`../../agent-skills-main/`)
+## 3. Agent Skills cho Frontend (`../.local/agent-skills-main/`)
 
 | Tình huống | Skill cần đọc trước khi làm |
 |------------|-----------------------------|

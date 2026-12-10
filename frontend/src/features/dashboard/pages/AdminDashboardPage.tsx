@@ -1,32 +1,42 @@
-import { useQuery } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  Building2,
-  ClipboardList,
-  Wallet,
-} from 'lucide-react';
-import { Badge, Spinner } from '@/shared/components/ui';
-import { formatDate, formatVnd } from '@/shared/utils';
-import { dashboardService } from '../services/dashboard.service';
+import { Link } from "react-router";
+import { ROUTES } from "@/routes/routes";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, Building2, ClipboardList, Wallet } from "lucide-react";
+import { Badge, Button, EmptyState, Spinner } from "@/shared/components/ui";
+import { formatDate, formatVnd } from "@/shared/utils";
+import { dashboardService } from "../services/dashboard.service";
 
 export const AdminDashboardPage = () => {
   const year = new Date().getFullYear();
 
-  const { data: summary, isLoading } = useQuery({
-    queryKey: ['admin-dashboard', 'summary'],
+  const {
+    data: summary,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["admin-dashboard", "summary"],
     queryFn: async () => (await dashboardService.getSummary()).data.data,
   });
 
   const { data: revenue = [] } = useQuery({
-    queryKey: ['admin-dashboard', 'revenue', year],
+    queryKey: ["admin-dashboard", "revenue", year],
     queryFn: async () => (await dashboardService.getRevenue(year)).data.data,
   });
 
   const { data: debts = [] } = useQuery({
-    queryKey: ['admin-dashboard', 'debts'],
+    queryKey: ["admin-dashboard", "debts"],
     queryFn: async () => (await dashboardService.getDebts()).data.data,
   });
 
+  if (isError)
+    return (
+      <EmptyState
+        title="Chưa tải được tổng quan"
+        description="Kiểm tra kết nối và thử lại."
+        action={<Button onClick={() => void refetch()}>Thử lại</Button>}
+      />
+    );
   if (isLoading || !summary) {
     return (
       <div className="flex justify-center py-12">
@@ -49,6 +59,21 @@ export const AdminDashboardPage = () => {
         </p>
       </div>
 
+      <div className="flex flex-wrap gap-3">
+        {[
+          { to: ROUTES.ADMIN_REQUESTS, label: "Xử lý yêu cầu thuê" },
+          { to: ROUTES.ADMIN_METER_READINGS, label: "Nhập chỉ số điện" },
+          { to: ROUTES.ADMIN_INVOICES, label: "Lập và thu hóa đơn" },
+        ].map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-blue-700 hover:border-blue-300"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
@@ -59,7 +84,7 @@ export const AdminDashboardPage = () => {
             {Math.round(summary.rooms.occupancyRate * 100)}%
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {summary.rooms.occupied}/{summary.rooms.total} phòng đang thuê •{' '}
+            {summary.rooms.occupied}/{summary.rooms.total} phòng đang thuê •{" "}
             {summary.rooms.available} trống
           </p>
         </div>
@@ -86,7 +111,7 @@ export const AdminDashboardPage = () => {
             {formatVnd(summary.debts.totalRemaining)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {summary.debts.count} hóa đơn chưa đủ ({summary.debts.overdueCount}{' '}
+            {summary.debts.count} hóa đơn chưa đủ ({summary.debts.overdueCount}{" "}
             quá hạn)
           </p>
         </div>
@@ -111,7 +136,10 @@ export const AdminDashboardPage = () => {
         </h2>
         <div className="grid grid-cols-12 items-end gap-2 h-44 pt-4">
           {revenue.map((point) => {
-            const pct = Math.max(4, Math.round((point.revenue / maxRevenue) * 100));
+            const pct = Math.max(
+              0,
+              Math.round((point.revenue / maxRevenue) * 100),
+            );
             return (
               <div
                 key={point.month}
@@ -151,11 +179,22 @@ export const AdminDashboardPage = () => {
               <tbody className="divide-y">
                 {debts.map((d) => (
                   <tr key={d.id}>
-                    <td className="px-3 py-2 font-medium">{d.code}</td>
+                    <td className="px-3 py-2 font-medium">
+                      <Link
+                        className="text-blue-700 hover:underline"
+                        to={
+                          ROUTES.ADMIN_INVOICES +
+                          "?keyword=" +
+                          encodeURIComponent(d.code)
+                        }
+                      >
+                        {d.code}
+                      </Link>
+                    </td>
                     <td className="px-3 py-2">{d.roomCode}</td>
                     <td className="px-3 py-2">
-                      {formatDate(d.dueDate)}{' '}
-                      {d.status === 'overdue' && (
+                      {formatDate(d.dueDate)}{" "}
+                      {d.status === "overdue" && (
                         <Badge variant="danger">Quá hạn</Badge>
                       )}
                     </td>

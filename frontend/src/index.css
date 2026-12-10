@@ -1,7 +1,91 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --color-blue-50: #eff8f4;
+  --color-blue-100: #d9eee4;
+  --color-blue-200: #b4ddcb;
+  --color-blue-300: #81c4a9;
+  --color-blue-400: #4ba786;
+  --color-blue-500: #278668;
+  --color-blue-600: #186b52;
+  --color-blue-700: #155843;
+  --color-blue-800: #154637;
+  --color-blue-900: #113a2e;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply m-0 bg-slate-50 font-sans text-slate-900 antialiased;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #278668;
+    outline-offset: 3px;
+  }
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    white-space: nowrap;
+  }
+  td {
+    vertical-align: middle;
+  }
+  ::selection {
+    background: #d9eee4;
+    color: #113a2e;
+  }
+}
+
+@layer components {
+  .page-intro {
+    @apply mb-8 space-y-3;
+  }
+  .page-intro h1 {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+  .page-intro p {
+    @apply max-w-2xl text-sm leading-7 text-slate-500 sm:text-base;
+  }
+  .section-label {
+    @apply text-xs font-semibold tracking-widest text-blue-700 uppercase;
+  }
+  .surface {
+    @apply rounded-2xl border border-slate-200 bg-white;
+  }
+  .site-shell {
+    @apply mx-auto max-w-7xl px-4 sm:px-8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

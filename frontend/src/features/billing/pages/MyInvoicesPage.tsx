@@ -18,7 +18,7 @@ export const MyInvoicesPage = () => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { download, isDownloading } = useBlobDownload();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['my-invoices'],
     queryFn: async () => (await billingService.getMyInvoices({ limit: 20 })).data,
   });
@@ -43,6 +43,8 @@ export const MyInvoicesPage = () => {
         <div className="flex justify-center py-12">
           <Spinner />
         </div>
+      ) : isError ? (
+        <EmptyState title="Chưa tải được dữ liệu" description="Kiểm tra kết nối và thử lại." action={<Button onClick={() => void refetch()}>Thử lại</Button>} />
       ) : !data?.data.length ? (
         <EmptyState title="Bạn chưa có hóa đơn nào" />
       ) : (
