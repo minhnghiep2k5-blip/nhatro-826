@@ -111,7 +111,7 @@ flowchart TD
 - [ ] Task 19: Dashboard & Cron Jobs — KPI, biểu đồ doanh thu/công nợ, cảnh báo HĐ sắp hết hạn & Scheduler jobs (BE + FE)
 
 ### Checkpoint 5: UC4 Complete
-- [ ] Nhập điện nước → sinh hóa đơn đúng công thức (mục 7.5) → phát hành → thanh toán nhiều lần + VietQR → Dashboard cập nhật chính xác; thay đổi đơn giá không ảnh hưởng hóa đơn cũ
+- [ ] Nhập chỉ số điện → sinh hóa đơn đúng công thức (mục 7.5) → phát hành → thanh toán nhiều lần + VietQR → Dashboard cập nhật chính xác; thay đổi đơn giá không ảnh hưởng hóa đơn cũ
 
 ### Phase 6: UC5 — AI Chatbot tư vấn thuê phòng
 - [ ] Task 20: Chatbot Core Backend — `LlmProvider` (Gemini/OpenAI), `PromptBuilder` (Guardrails), Function Calling Tools & Knowledge Base RAG (`ngram`)
@@ -152,6 +152,6 @@ flowchart TD
 ## Open Questions (Xác nhận trước khi code phần nghiệp vụ liên quan)
 
 1. **LLM Provider mặc định:** Dùng **Gemini API** (free tier) hay **OpenAI** làm mặc định cho môi trường dev/demo?
-2. **Tính tiền nước & tháng lẻ ngày (BR-09):** Xác nhận cách tính mặc định (nước theo m³ hay theo người; tháng đầu/cuối tính theo ngày thực tế) theo quy định thực tế của Nhà trọ 826.
+2. **Tính tiền nước & tháng lẻ ngày (BR-09):** Xác nhận cách tính mặc định (nước cố định 15.000 đồng/phòng/tháng; tiền thuê tháng đầu/cuối tính theo ngày thực tế) theo quy định thực tế của Nhà trọ 826.
 3. **Email SMTP:** Giai đoạn dev có dùng mock/console log cho tính năng Quên mật khẩu trước khi gắn SMTP thật khi deploy không?
 4. **Hạ tầng triển khai (Task 24):** Dự kiến deploy lên VPS (Docker + Nginx + Let's Encrypt) hay PaaS (Render/Railway + Vercel + Managed MySQL)?

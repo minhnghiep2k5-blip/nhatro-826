@@ -192,7 +192,7 @@
 | payment_due_days | TINYINT | NOT NULL, DEFAULT 5 | Số ngày được nợ sau khi phát hành HĐ |
 | electric_start_reading | INT | NOT NULL, DEFAULT 0 | Chỉ số điện khi nhận phòng |
 | water_start_reading | INT | NOT NULL, DEFAULT 0 | Chỉ số nước khi nhận phòng |
-| occupants | TINYINT | NOT NULL, DEFAULT 1 | Số người ở (tính nước/DV theo người) |
+| occupants | TINYINT | NOT NULL, DEFAULT 1 | Số người ở (tính dịch vụ theo người) |
 | terms | TEXT | NULLABLE | Điều khoản bổ sung |
 | status | VARCHAR(20) | NOT NULL, DEFAULT `active` | ENUM: active/ended/terminated |
 | terminated_at | DATE | NULLABLE | Ngày thanh lý thực tế |
@@ -226,7 +226,7 @@ UNIQUE: `uq_contract_tenants_contract_tenant (contract_id, tenant_id)`
 |--------|------|-------------|-------------|
 | id | BIGINT | PK, AUTO_INCREMENT | |
 | type | VARCHAR(20) | NOT NULL | ENUM: electric/water |
-| pricing_method | VARCHAR(20) | NOT NULL | ENUM: per_unit (kWh/m³) / per_person |
+| pricing_method | VARCHAR(20) | NOT NULL | ENUM: per_unit (điện, kWh) / per_room (nước, 15.000 đ/phòng/tháng); per_person dùng cho lịch sử |
 | unit_price | DECIMAL(12,0) | NOT NULL | |
 | effective_from | DATE | NOT NULL | Áp dụng từ ngày |
 | note | VARCHAR(255) | NULLABLE | |
@@ -258,7 +258,7 @@ UNIQUE: `uq_utility_prices_type_effective (type, effective_from)` — giá hiệ
 
 UNIQUE: `uq_contract_services_contract_service (contract_id, service_id)`
 
-**meter_readings** — chỉ số điện nước theo phòng – kỳ
+**meter_readings** — chỉ số điện theo phòng – kỳ
 | Column | Type | Constraints | Description |
 |--------|------|-------------|-------------|
 | id | BIGINT | PK, AUTO_INCREMENT | |
@@ -312,7 +312,7 @@ UNIQUE: `uq_invoices_contract_period_type (contract_id, period, type, active_fla
 | description | VARCHAR(255) | NOT NULL | "Tiền điện (1250 → 1340)" |
 | old_reading | INT | NULLABLE | Snapshot (điện/nước) |
 | new_reading | INT | NULLABLE | Snapshot |
-| quantity | DECIMAL(10,2) | NOT NULL, DEFAULT 1 | kWh, m³, số người, số ngày/tháng… |
+| quantity | DECIMAL(10,2) | NOT NULL, DEFAULT 1 | kWh, số phòng, số người, số ngày/tháng… |
 | unit_price | DECIMAL(12,0) | NOT NULL | Snapshot đơn giá |
 | amount | DECIMAL(12,0) | NOT NULL | = quantity × unit_price (làm tròn); dòng `discount` lưu số dương |
 | sort_order | INT | DEFAULT 0 | |
@@ -493,7 +493,7 @@ Khi sinh hóa đơn tháng cho hợp đồng `C`, kỳ `P` (trong 1 transaction)
 |-----------|----------|------------|
 | `rent` | 1 (hoặc `số ngày ở / số ngày trong tháng` nếu tháng lẻ) | `contracts.monthly_rent` |
 | `electric` | `electric_new − electric_old` | `utility_prices` (electric) hiệu lực tại ngày lập |
-| `water` | `water_new − water_old` **hoặc** `contracts.occupants` (per_person) | `utility_prices` (water) |
+| `water` | 1 phòng mỗi kỳ tháng | `utility_prices` (water, per_room), 15.000 đồng |
 | `service` | `contract_services.quantity` | `COALESCE(contract_services.unit_price, services.unit_price)` |
 | `extra` | Admin nhập | Admin nhập |
 | `discount` | Admin nhập | Admin nhập (giá trị dương, trừ vào tổng) |
@@ -594,7 +594,7 @@ CREATE INDEX idx_notifications_user_read ON notifications(user_id, is_read, crea
 | amenities | ~10 | Điều hòa, nóng lạnh, gác xép, WC riêng, ban công, tủ lạnh, máy giặt, wifi… |
 | rooms | 10 | Đủ 4 trạng thái, giá 1.2–3 triệu |
 | services | 4–5 | Wifi, rác, gửi xe, máy giặt chung |
-| utility_prices | 2+ | Điện 3.500đ/kWh, nước 25.000đ/m³ (ví dụ – xác nhận với chủ trọ) |
+| utility_prices | 2+ | Điện 3.500đ/kWh, nước 15.000đ/phòng/tháng |
 | tenants | 20 | |
 | contracts | 20 | Gồm active, ended, terminated, sắp hết hạn |
 | meter_readings | theo kỳ | 2–3 tháng gần nhất cho phòng đang thuê |

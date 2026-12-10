@@ -1,0 +1,111 @@
+# Sắp xếp repository ngày 10/12/2026
+
+Repository gốc là fullstack-docs. Mô tả bài toán đã chuyển vào share-docs/MO_TA_BAI_TOAN.md. Báo cáo chia thành chapters, weekly, deliverables, images, scripts và sources. Công cụ hỗ trợ cục bộ nằm trong .local/agent-skills-main, không đưa lên Git. Đường dẫn và công cụ xuất báo cáo đã cập nhật theo cấu trúc mới. .env, dữ liệu riêng tư, H01 PDF và Excel khảo sát gốc giữ cục bộ. Các đường dẫn trong phần lịch sử có thể phản ánh cấu trúc cũ, dùng README ở gốc để tra cứu hiện hành.
+
+Lệnh dọn thư mục .tmp-h01-tools bị chính sách thực thi chặn, chưa xóa thư mục này. Không xóa node_modules, uploads hay dữ liệu MySQL đang sử dụng.
+
+# Trạng thái hiện hành ngày 10 tháng 12 năm 2026
+
+Phần này cập nhật trạng thái mới nhất. Nội dung phía dưới giữ làm lịch sử, bao gồm kết quả kiểm thử và hosting của phiên trước.
+
+## Nguồn và quy tắc
+
+- H01 là căn cứ 5 UC và các PI. Nguồn H01, kế hoạch bổ sung và Excel được lưu tại report/sources. Bảng hợp nhất nằm trong DOI_CHIEU_H01_VA_KHAO_SAT.md.
+- Excel gồm 18 dòng, 15 dòng ghi GIẢ LẬP, 3 dòng chưa xác minh. Không coi là 18 người khảo sát thực tế.
+- Người dùng xác nhận nước 15.000 đồng/phòng/tháng. Không nhân số người hoặc m³. Nguồn được giữ nguyên để truy vết, quy tắc hiện hành ưu tiên xác nhận này. Hóa đơn cũ giữ snapshot.
+- Tuần 1 có Word đã sửa tiền nước. Tuần 2 có FR/NFR, 5 UC và Word tiến độ. PI 2.1/2.2 thuộc thiết kế tuần 4, PI 2.3 thuộc tuần 5.
+
+## Bản web hiện hành
+
+Giao diện xanh đậm, nền sáng, trang chủ mới, lọc phòng theo URL, tính chi phí từ API, cải thiện đăng nhập và khu quản trị. Các trang hợp đồng, hóa đơn, khách thuê tải theo nhu cầu. Chatbot sửa thẻ phòng SSE, hủy phản hồi, xuống dòng, bộ lọc tiện ích/tầng, hỏi thêm khi thiếu dữ liệu tính tổng tiền và không tự hứa giữ phòng. Kiểm tra chủ sở hữu phiên chat trước khi nhận tin nhắn mới.
+
+PDF hợp đồng/hóa đơn dùng PDFKit và Noto Sans theo OFL, hỗ trợ tiếng Việt, nhiều trang. Docker chứa phông chữ. Backend nâng các gói NestJS và xử lý ảnh.
+
+## Kiểm chứng và việc còn lại
+
+Chi tiết nằm trong tasks/acceptance-report.md. Frontend build/lint thành công. Backend build/unit test được kiểm tra. Browser kiểm tra đăng nhập quản trị, phòng, yêu cầu, hợp đồng, hóa đơn, đơn giá, kho AI và màn hình 360px. Đây chưa phải nghiệm thu toàn bộ E2E.
+
+Bản mới chạy http://localhost:5173, API http://localhost:3000/api/v1, chưa triển khai bản mới lên hosting. Audit runtime còn 3 cảnh báo moderate từ TypeORM/glob/minimatch, không còn high/critical ở lần kiểm tra. Bộ công cụ dev còn cảnh báo cần xử lý trước phát hành.
+
+Cần xác nhận khảo sát, nội quy, liên hệ, tiện ích và ảnh với chủ trọ. Dữ liệu demo có phòng ghi điều hòa trong tên nhưng chưa gắn tiện ích, nên lọc theo bảng tiện ích có thể không trả phòng đó. Không tự gán như đã xác minh. Cần nghiệm thu các luồng ghi dữ liệu, nhà cung cấp LLM và hosting trước khi chốt PI 4.1/4.2.
+
+## Dọn thư mục
+
+Đã bỏ tài nguyên Vite không dùng App.css, icons.svg, react.svg, vite.svg, hero.png và hai chương gộp CHUONG_1_2_TONG_QUAN_VA_PHAN_TICH.md, CHUONG_3_4_TRIEN_KHAI_VA_KIEM_THU.md đã có bốn chương thay thế. Word tuần 1 cập nhật đã hợp nhất vào tên chính. Giữ nguồn, migration, uploads và dữ liệu đang sử dụng.
+
+---
+
+## Lịch sử bàn giao
+
+# HANDOFF NGỮ CẢNH ĐỒ ÁN TỐT NGHIỆP — NHÀ TRỌ 826
+
+> **Mục đích:** File tổng hợp trạng thái dự án để bất kỳ phiên chat mới nào cũng nắm được ngay toàn bộ bối cảnh, những gì đã làm xong và việc cần làm tiếp theo mà không bị mất trí nhớ ngữ cảnh.
+> **Phiên trước:** [Hội thoại trước](conversation://438b2868-8b5c-4225-bf73-828401cc85d9)
+> **Log đầy đủ của phiên trước (nếu cần tra cứu chi tiết):** `C:\Users\Admin\.gemini\antigravity\brain\438b2868-8b5c-4225-bf73-828401cc85d9\.system_generated\logs\transcript.jsonl`
+
+---
+
+## 0. Bản đồ toàn bộ thư mục `d:\ĐATN Phòng trọ\`
+- `d:\ĐATN Phòng trọ\MO_TA_BAI_TOAN.md` — Đặc tả bài toán gốc, 5 UC, FR/NFR, BR-01..BR-13, công thức hóa đơn, 10 câu hỏi test AI.
+- `d:\ĐATN Phòng trọ\agent-skills-main\` — Bộ 25 engineering skills, checklists và reviewer personas.
+- `d:\ĐATN Phòng trọ\fullstack-docs\CLAUDE.md` — Tài liệu ngữ cảnh gốc và quy tắc bất biến (`Non-Negotiable Rules`).
+- `d:\ĐATN Phòng trọ\fullstack-docs\share-docs\` — `DATABASE.md` & `API_SPEC.md`.
+- `d:\ĐATN Phòng trọ\fullstack-docs\backend\` — NestJS v11 + TypeORM + MySQL 8.0 (`BE-ARCHITECTURE.md`, `BE-PROJECT-RULES.md`, 9 feature modules, 24-table migration `1764000000000_init_schema.ts`, seeds `base.seed.ts` & `demo-pi42.seed.ts`, 3 ảnh WebP tại `uploads/public/rooms/`).
+- `d:\ĐATN Phòng trọ\fullstack-docs\frontend\` — React 19 + Vite + TypeScript + Tailwind CSS v4 (`FE-ARCHITECTURE.md`, `FE-PROJECT-RULES.md`, 10 feature modules, `vercel.json`).
+- `d:\ĐATN Phòng trọ\fullstack-docs\deploy\` — `DEPLOY_GUIDE.md`, `nginx.conf`, `backup-db.sh`, `docker-compose.yml`.
+- `d:\ĐATN Phòng trọ\fullstack-docs\tasks\` — `plan.md`, `todo.md`, `acceptance-report.md` (đã test live 5 UC; chấm lại bộ câu hỏi AI ngày 28/11 được 9/10 do điều kiện ngân sách).
+- `d:\ĐATN Phòng trọ\fullstack-docs\report\` — Hồ sơ Báo cáo ĐATN chuẩn Mục 8 Đề cương H01 (`CHUONG_1..4`, `TUAN_1..4`, `images/bpmn_1..3.png`, `images/uc_1..2.png`, `images/uml_1..3.png`, `images/erd_24_bang_mysql.png`, `SLIDE_BAO_VE_DO_AN.md`, `Bao_Cao_DATN_Nha_Tro_826.docx`, `Slide_Bao_Ve_DATN_Nha_Tro_826.pptx`, `export-docx.py`).
+
+## 0b. Yêu cầu chi tiết PI theo Đề cương ĐATN H01 (Mục 6 & Mục 7 PDF đã đọc)
+- **PI 1.1 (Tuần 1):** Khảo sát quy trình Nhà trọ 826; thu thập biểu mẫu hợp đồng, hóa đơn, thông tin phòng; vẽ sơ đồ BPMN + mô tả chi tiết quy trình.
+- **PI 1.2 (Tuần 2):** Bảng FR Website & AI Chatbot; Bảng NFR (bảo mật, hiệu năng, tính dễ sử dụng).
+- **PI 1.3 (Tuần 2–3):** Sơ đồ UC tổng quát (5 UC chính) + Đặc tả chi tiết các Use Case.
+- **PI 2.1 (Tuần 4):** Sơ đồ lớp thực thể; Thiết kế CSDL và mối quan hệ giữa các bảng.
+- **PI 2.2 (Tuần 4):** Kiến trúc hệ thống bằng UML theo hướng dịch vụ (SOA: Web, Web API, DB, AI).
+- **PI 2.3 (Tuần 5):** Thiết kế UI/UX (Figma/mockup/wireframe các trang chính: danh sách, chi tiết, đăng ký thuê, hợp đồng, hóa đơn, AI Chatbot).
+- **PI 3.1 – 3.4 (Tuần 6–8):** Thi công MySQL 24 bảng, Web API + Web Responsive (PC & Mobile), đủ 5 UC, tích hợp AI Chatbot (chống sai lệch, bảo mật, phân quyền).
+- **PI 4.1 – 4.2 (Tuần 9–10):** Triển khai ngoài localhost (Vercel + Render + Aiven MySQL SSL + cấu hình bảo mật); bộ dữ liệu thử nghiệm (10 phòng, 20 khách thuê, 20 HĐ, 20 hóa đơn, 10 câu hỏi kiểm thử AI) & báo cáo 4 chương.
+
+---
+
+## 1. Thông tin Đề tài & Đề cương H01 (ICTU)
+- **Đề tài:** Xây dựng hệ thống quản lý và hỗ trợ tư vấn thuê phòng trọ tích hợp Chatbot AI cho nhà trọ 826, phường Phan Đình Phùng, Thành phố Thái Nguyên.
+- **Sinh viên:** Nguyễn Văn Nghiệp — MSSV: `DTC235180135` — Lớp: `KTPM K22B` — SĐT: `0369695642` — Email: `dtc235180135@ictu.edu.vn`.
+- **GVHD:** PGS.TS Nguyễn Văn Núi — Bộ môn Công nghệ phần mềm — SĐT: `0964719929` — Email: `nvnui@ictu.edu.vn`.
+- **Thời gian:** 10 tuần (`12/11/2026` → `21/01/2027`).
+- **Cấu trúc bắt buộc của quyển báo cáo (Mục 8 Đề cương H01):**
+  1. **Chương 1. Cơ sở lý thuyết** *(Những công nghệ chính sử dụng trong đồ án)* → `report/chapters/CHUONG_1_CO_SO_LY_THUYET.md`
+  2. **Chương 2. Khảo sát và phân tích hệ thống** *(PI 1.1, 1.2, 1.3)* → `report/chapters/CHUONG_2_KHAO_SAT_VA_PHAN_TICH.md`
+  3. **Chương 3. Thiết kế hệ thống** *(PI 2.1, 2.2, 2.3)* → `report/chapters/CHUONG_3_THIET_KE_HE_THONG.md`
+  4. **Chương 4. Triển khai** *(Cách cài đặt, bảo vệ, hoạt động thử nghiệm, tài liệu hướng dẫn — PI 3.1..3.4 & 4.1..4.2)* → `report/chapters/CHUONG_4_TRIEN_KHAI.md`
+
+---
+
+## 2. Hạ tầng & Mã nguồn Fullstack hiện tại
+- **Codebase:** `d:\ĐATN Phòng trọ\fullstack-docs\` (NestJS v11 + TypeORM + MySQL 8.0 + React 19 + Vite + Tailwind CSS v4 + AI Chatbot Function Calling & RAG).
+- **CSDL thực tế:** 24 bảng InnoDB (`InitSchema1764000000000`), seed 10 phòng `P101–P302` (mỗi phòng có ảnh WebP), 20 khách thuê, 20 hợp đồng, 20 hóa đơn, 15 bài KB.
+- **Triển khai trực tuyến (PI 4.1):**
+  - GitHub: `https://github.com/minhnghiep2k5-blip/nhatro-826`
+  - Frontend (Vercel): `https://nhatro-826.vercel.app`
+  - Backend (Render): `https://nhatro-826-api.onrender.com/api/v1`
+  - MySQL Cloud (Aiven SSL): đã migrate & seed PI 4.2.
+- **Script xuất Word báo cáo:** `python "d:\ĐATN Phòng trọ\fullstack-docs\report\scripts\export-docx.py"` → tạo `report/deliverables/Bao_Cao_DATN_Nha_Tro_826.docx` (tự động nhúng ảnh PNG từ `report/images/`).
+
+---
+
+## 3. Tiến độ làm việc theo từng tuần (Mục 9 Đề cương H01)
+
+| Tuần | Mục H01 | Trạng thái | Sản phẩm đã hoàn thiện |
+|---|---|---|---|
+| **Tuần 1** | Khảo sát thực tế (PI 1.1) | **Có hồ sơ mô phỏng; chờ minh chứng thực địa** | `TUAN_1_KHAO_SAT_VA_BPMN.md`, `Bao_Cao_Tien_Do_Tuan_1_Nha_Tro_826.docx`, biểu mẫu phòng – hợp đồng – hóa đơn, 3 sơ đồ và mục 2.1 Chương 2. PI 1.2 và 1.3 có đầu vào để phát triển ở Tuần 2–3. |
+| **Tuần 2** | Phân tích yêu cầu & Sơ đồ UC (`PI 1.2` + sơ đồ `PI 1.3`) | **ĐÃ XONG** | `report/weekly/TUAN_2_PHAN_TICH_YEU_CAU_VA_USE_CASE.md`, Bảng `FR-01..FR-57` & `NFR-01..NFR-10`, 2 ảnh UML Use Case (`images/uc_1_tong_quat.png`, `uc_2_phan_ra_5_uc.png`), cập nhật Mục `2.2` & `2.3.1–2.3.2` Chương 2. *(Đã rà soát đối chiếu Mục 7 & 9 Đề cương H01: ĐẠT 100%.)* |
+| **Tuần 3** | Phân tích đặc tả các UseCase chính (`PI 1.3` phần còn lại) | **ĐÃ XONG** | `report/weekly/TUAN_3_DAC_TA_USE_CASE.md`, ma trận truy vết UC–Actor–FR–BR, bảng đặc tả chi tiết UC1–UC5 (Tác nhân, Tiền/Hậu điều kiện, Main Flow, Alternative/Exception Flow + mã lỗi `API_SPEC.md`, BR/NFR) & tóm tắt UC0/UC6/UC7; tích hợp vào Mục `2.3.3` Chương 2 + cập nhật `export-docx.py` hỗ trợ xuống dòng `<br>` trong bảng & xuất lại `Bao_Cao_DATN_Nha_Tro_826.docx`. |
+| **Tuần 4** | Thiết kế kiến trúc, CSDL & phương án AI (`PI 2.1`, `PI 2.2`) | **ĐÃ XONG** | `report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md`, 4 ảnh UML/ERD chất lượng cao (`images/uml_1_class_diagram.png`, `erd_24_bang_mysql.png`, `uml_2_kien_truc_soa.png`, `uml_3_sequence_ai_chatbot.png`), bảng đặc tả đầy đủ 24 bảng khớp migration `1764000000000_init_schema.ts`, kiến trúc SOA 4 tầng & phương án AI Hybrid Grounding; cập nhật Mục `3.1` & `3.2` Chương 3 + đồng bộ `CLAUDE.md` (`24 bảng`) + xuất lại `Bao_Cao_DATN_Nha_Tro_826.docx`. |
+| **Tuần 5** | Thiết kế UI/UX (`PI 2.3`) | **ĐÃ LÀM** | `report/weekly/TUAN_5_MOCKUP.html`, `report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md`, sáu hình giao diện ở Mục 3.3. Bản cục bộ đã sửa điều hướng, luồng chat → đăng ký và điều kiện ngân sách. Chưa triển khai phiên bản này lên hosting. |
+| **Tuần 6–10** | Rà soát & nâng cấp Code, PDF tiếng Việt, AI, Kiểm thử, Triển khai, Báo cáo (`PI 3.x`, `4.x`) | **CẦN RÀ SOÁT** | Lưu ý kỹ thuật cần nâng cấp ở Tuần 7: `backend/src/core/pdf/pdf.service.ts` đang dùng `toAsciiSafe()` bỏ dấu tiếng Việt → cần nâng cấp xuất PDF tiếng Việt có dấu đúng mẫu Nhà trọ 826; chèn ảnh chụp UI thực tế vào Chương 4 và cập nhật lại Slide `.pptx` theo nguồn Markdown đã đính chính câu hỏi AI số 2 (9/10 ở lần chạy ngày 28/11). |
+
+---
+
+## 4. Quy tắc làm việc thống nhất với người dùng
+- Đóng vai chuyên gia phần mềm 15 năm kinh nghiệm: rà soát từng tuần / từng nội dung, chỉ rõ cái gì **Giữ nguyên**, **Sửa/Tối ưu**, **Bổ sung**, rồi triển khai trực tiếp và kiểm chứng (`read_file` ảnh, chạy script/test/build).
+- Bám sát 100% cấu trúc 4 chương (Mục 8) và bảng PI (Mục 6, 7) của Đề cương ĐATN H01.

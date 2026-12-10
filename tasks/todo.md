@@ -1,7 +1,7 @@
 # Task Breakdown: Hệ thống quản lý & tư vấn thuê phòng trọ — Nhà trọ 826
 
 > **Quy tắc làm việc (theo `CLAUDE.md`):**
-> - Trước mỗi task, đọc đúng tài liệu quy định trong `CLAUDE.md` (mục 4) và kích hoạt đúng skill trong `../agent-skills-main/skills/` (mục 5).
+> - Trước mỗi task, đọc đúng tài liệu quy định trong `CLAUDE.md` (mục 4) và kích hoạt đúng skill trong `../.local/agent-skills-main/skills/` (mục 5).
 > - Không đánh dấu `[x]` nếu chưa chạy xong các lệnh kiểm chứng (`npm run build`, `npm run lint`, `npm test` và kiểm tra thực tế).
 
 ---
@@ -445,15 +445,15 @@
 
 ## Phase 5: UC4 — Quản lý hóa đơn, thanh toán & Dashboard
 
-### Task 16: Pricing & Bulk Meter Readings — Đơn giá & Nhập chỉ số điện nước hàng loạt (BE + FE)
+### Task 16: Pricing & Bulk Meter Readings — Đơn giá & Nhập chỉ số điện hàng loạt (BE + FE)
 **Skill gợi ý:** `incremental-implementation/SKILL.md`, `test-driven-development/SKILL.md`
 **Tài liệu đọc trước:** `share-docs/DATABASE.md` (`utility_prices`, `services`, `meter_readings`), `share-docs/API_SPEC.md` (Pricing & Meter Readings), `MO_TA_BAI_TOAN.md` (FR-40, FR-41)
 
-**Description:** Xây dựng phần Pricing & Meter Readings của `features/billing/`: quản lý lịch sử đơn giá điện/nước (hỗ trợ nước theo m³ hoặc theo người) và danh mục dịch vụ (`AdminPricingPage`, `GET /pricing` công khai), cùng màn hình nhập chỉ số điện nước hàng loạt theo kỳ `YYYY-MM` (`AdminMeterReadingsPage` + `MeterReadingGrid`, tự lấy chỉ số cũ từ kỳ trước hoặc chỉ số đầu kỳ HĐ, validate chỉ số mới ≥ chỉ số cũ) và `/my/meter-readings` cho khách thuê.
+**Description:** Xây dựng phần Pricing & Meter Readings của `features/billing/`: quản lý lịch sử đơn giá điện/nước (nước cố định 15.000 đồng/phòng/tháng) và danh mục dịch vụ (`AdminPricingPage`, `GET /pricing` công khai), cùng màn hình nhập chỉ số điện hàng loạt theo kỳ `YYYY-MM` (`AdminMeterReadingsPage` + `MeterReadingGrid`, tự lấy chỉ số cũ từ kỳ trước hoặc chỉ số đầu kỳ HĐ, validate chỉ số mới ≥ chỉ số cũ) và `/my/meter-readings` cho khách thuê.
 
 **Acceptance criteria:**
 - [x] Thay đổi đơn giá tạo bản ghi lịch sử mới theo ngày hiệu lực, không ghi đè bản ghi cũ.
-- [x] Màn hình nhập điện nước hàng loạt tự điền chỉ số cũ cho toàn bộ phòng đang thuê, tính ngay số tiêu thụ và validate `new >= old`.
+- [x] Màn hình nhập chỉ số điện hàng loạt tự điền chỉ số cũ cho toàn bộ phòng đang thuê, tính ngay số tiêu thụ và validate `new >= old`.
 - [x] `GET /pricing` cung cấp bảng giá hiện hành cho `RoomDetailPage` và Chatbot.
 
 **Verification:**
@@ -559,7 +559,7 @@
 
 ### Checkpoint 5: UC4 Complete
 - [x] Toàn bộ unit test `billing` & `dashboard` pass; BE & FE build/lint sạch
-- [ ] Luồng Nhập điện nước → Sinh hóa đơn → Phát hành → Thanh toán nhiều lần + VietQR → Dashboard hoạt động E2E
+- [ ] Luồng Nhập chỉ số điện → Sinh hóa đơn → Phát hành → Thanh toán nhiều lần + VietQR → Dashboard hoạt động E2E
 - [ ] Đổi đơn giá không làm thay đổi hóa đơn cũ (BR-10)
 
 ---
@@ -682,7 +682,7 @@
 
 ### Task 24: Security Audit, Tối ưu hiệu năng & Triển khai Production (PI 4.1)
 **Skill gợi ý:** `security-and-hardening/SKILL.md`, `performance-optimization/SKILL.md`, `shipping-and-launch/SKILL.md`
-**Tài liệu đọc trước:** `MO_TA_BAI_TOAN.md` (NFR-01..NFR-12), `../agent-skills-main/references/security-checklist.md`
+**Tài liệu đọc trước:** `MO_TA_BAI_TOAN.md` (NFR-01..NFR-12), `../.local/agent-skills-main/references/security-checklist.md`
 
 **Description:** Rà soát bảo mật theo `security-checklist.md` (JWT, cookie flags, CORS, rate limit, private files, AI guardrails, tắt Swagger ở production), kiểm tra hiệu năng (index DB, nén ảnh, tốc độ tải < 2s), chuẩn bị cấu hình triển khai (`Dockerfile` / `docker-compose.yml` hoặc cấu hình Nginx reverse proxy + HTTPS Let's Encrypt + script sao lưu MySQL định kỳ) và kiểm tra smoke test trên môi trường online.
 

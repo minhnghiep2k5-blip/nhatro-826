@@ -379,7 +379,7 @@ Validation error (`SYS_002`) trả `details` dạng `{ "field": ["message", ...]
 | GET | `/my/invoices` | Hóa đơn của tôi (`status`, `period`) — không trả `draft`/`cancelled` | Tenant |
 | GET | `/my/invoices/:id` | Chi tiết + items + payments + VietQR | Tenant |
 | GET | `/my/invoices/:id/pdf` | Tải hóa đơn PDF | Tenant |
-| GET | `/my/meter-readings` | Lịch sử chỉ số điện nước phòng tôi | Tenant |
+| GET | `/my/meter-readings` | Lịch sử chỉ số điện phòng tôi | Tenant |
 
 **Admin Endpoints — Price config:**
 
@@ -601,7 +601,7 @@ GET /rooms?min_price=1500000&max_price=2500000&occupants=2&amenity_ids=1,3&sort=
     "amenities": [ { "id": 1, "name": "Điều hòa", "icon": "snowflake" } ],
     "pricing": {
       "electric": { "pricingMethod": "per_unit", "unitPrice": 3500 },
-      "water": { "pricingMethod": "per_unit", "unitPrice": 25000 },
+      "water": { "pricingMethod": "per_room", "unitPrice": 15000 },
       "services": [
         { "id": 1, "name": "Wifi", "unitType": "per_room", "unitPrice": 100000 },
         { "id": 2, "name": "Gửi xe", "unitType": "per_vehicle", "unitPrice": 50000 }
@@ -793,7 +793,7 @@ Cho phép từ `pending`, `scheduled`, `approved`. Gửi notification `rental_re
   "data": {
     "period": "2026-12",
     "electricPrice": 3500,
-    "waterPrice": 25000,
+    "waterPrice": 15000,
     "rows": [
       {
         "roomId": 3,
@@ -811,6 +811,8 @@ Cho phép từ `pending`, `scheduled`, `approved`. Gửi notification `rental_re
 }
 ```
 
+Phí nước cố định 15.000 đồng/phòng/tháng. Các trường chỉ số nước phục vụ tra cứu lịch sử và có thể bỏ qua khi ghi chỉ số điện.
+
 `electricOld/waterOld` = chỉ số mới của kỳ liền trước, nếu chưa có thì lấy `contracts.*_start_reading`.
 
 ### PUT /admin/meter-readings/bulk
@@ -821,8 +823,8 @@ Cho phép từ `pending`, `scheduled`, `approved`. Gửi notification `rental_re
   "period": "2026-12",
   "readingDate": "2027-01-05",
   "items": [
-    { "roomId": 3, "electricNew": 1340, "waterNew": 352 },
-    { "roomId": 4, "electricNew": 980, "waterNew": 211 }
+    { "roomId": 3, "electricOld": 1250, "electricNew": 1340 },
+    { "roomId": 4, "electricOld": 940, "electricNew": 980 }
   ]
 }
 
@@ -854,11 +856,11 @@ Lỗi từng dòng trả trong `errors` (`{ roomId, code, message }`), các dòn
   "data": {
     "created": 9,
     "skipped": [
-      { "contractId": 18, "roomCode": "P105", "code": "INV_003", "reason": "Chưa nhập chỉ số điện nước" },
+      { "contractId": 18, "roomCode": "P105", "code": "INV_003", "reason": "Chưa nhập chỉ số điện" },
       { "contractId": 12, "roomCode": "P102", "code": "INV_002", "reason": "Đã có hóa đơn kỳ này" }
     ],
     "invoices": [
-      { "id": 120, "code": "HDN-2026-12-P201", "roomCode": "P201", "totalAmount": 2765000, "status": "draft" }
+      { "id": 120, "code": "HDN-2026-12-P201", "roomCode": "P201", "totalAmount": 2480000, "status": "draft" }
     ]
   }
 }
@@ -890,16 +892,16 @@ Lỗi từng dòng trả trong `errors` (`{ roomId, code, message }`), các dòn
     "items": [
       { "itemType": "rent", "description": "Tiền phòng tháng 12/2026", "quantity": 1, "unitPrice": 2000000, "amount": 2000000 },
       { "itemType": "electric", "description": "Tiền điện", "oldReading": 1250, "newReading": 1340, "quantity": 90, "unitPrice": 3500, "amount": 315000 },
-      { "itemType": "water", "description": "Tiền nước", "oldReading": 340, "newReading": 352, "quantity": 12, "unitPrice": 25000, "amount": 300000 },
+      { "itemType": "water", "description": "Tiền nước (1 phòng/tháng)", "oldReading": null, "newReading": null, "quantity": 1, "unitPrice": 15000, "amount": 15000 },
       { "itemType": "service", "description": "Wifi", "quantity": 1, "unitPrice": 100000, "amount": 100000 },
       { "itemType": "service", "description": "Gửi xe", "quantity": 2, "unitPrice": 40000, "amount": 80000 },
-      { "itemType": "discount", "description": "Giảm trừ mất nước 2 ngày", "quantity": 1, "unitPrice": 30000, "amount": 30000 }
+      { "itemType": "discount", "description": "Giảm trừ theo thỏa thuận", "quantity": 1, "unitPrice": 30000, "amount": 30000 }
     ],
-    "subtotal": 2795000,
+    "subtotal": 2510000,
     "discountAmount": 30000,
-    "totalAmount": 2765000,
+    "totalAmount": 2480000,
     "paidAmount": 1000000,
-    "remainingAmount": 1765000,
+    "remainingAmount": 1480000,
     "payments": [
       { "id": 77, "amount": 1000000, "method": "cash", "paidAt": "2027-01-06T18:00:00+07:00" }
     ],
@@ -907,9 +909,9 @@ Lỗi từng dòng trả trong `errors` (`{ roomId, code, message }`), các dòn
       "bankBin": "970436",
       "accountNo": "0123456789",
       "accountName": "NGUYEN VAN X",
-      "amount": 1765000,
+      "amount": 1480000,
       "content": "HDN202612P201",
-      "qrImageUrl": "https://img.vietqr.io/image/970436-0123456789-compact2.png?amount=1765000&addInfo=HDN202612P201"
+      "qrImageUrl": "https://img.vietqr.io/image/970436-0123456789-compact2.png?amount=1480000&addInfo=HDN202612P201"
     }
   }
 }
@@ -924,7 +926,7 @@ Ownership: tenant hiện tại phải thuộc `contract_tenants` của hóa đơ
 ```json
 // Request (JSON hoặc multipart với field `proof`)
 {
-  "amount": 1765000,
+  "amount": 1480000,
   "method": "bank_transfer",
   "paidAt": "2027-01-08T20:15:00+07:00",
   "referenceCode": "FT27008123456",
@@ -935,8 +937,8 @@ Ownership: tenant hiện tại phải thuộc `contract_tenants` của hóa đơ
 {
   "success": true,
   "data": {
-    "payment": { "id": 78, "amount": 1765000, "method": "bank_transfer", "paidAt": "2027-01-08T20:15:00+07:00" },
-    "invoice": { "id": 120, "totalAmount": 2765000, "paidAmount": 2765000, "remainingAmount": 0, "status": "paid" }
+    "payment": { "id": 78, "amount": 1480000, "method": "bank_transfer", "paidAt": "2027-01-08T20:15:00+07:00" },
+    "invoice": { "id": 120, "totalAmount": 2480000, "paidAmount": 2480000, "remainingAmount": 0, "status": "paid" }
   }
 }
 ```
@@ -963,7 +965,7 @@ Ownership: tenant hiện tại phải thuộc `contract_tenants` của hóa đơ
   "success": true,
   "data": {
     "messageId": 512,
-    "reply": "Hiện nhà trọ 826 còn 2 phòng phù hợp với bạn: P201 (2.000.000đ/tháng, 22.5m², có gác xép, tối đa 3 người) và P204 (1.800.000đ/tháng, 20m², có gác xép). Điện 3.500đ/kWh, nước 25.000đ/m³. Bạn có thể bấm vào phòng để xem chi tiết và gửi yêu cầu thuê nhé!",
+    "reply": "Hiện nhà trọ 826 còn 2 phòng phù hợp với bạn: P201 (2.000.000đ/tháng, 22.5m², có gác xép, tối đa 3 người) và P204 (1.800.000đ/tháng, 20m², có gác xép). Điện 3.500đ/kWh, nước 15.000đ/phòng/tháng. Bạn có thể bấm vào phòng để xem chi tiết và gửi yêu cầu thuê nhé!",
     "suggestedRooms": [
       { "id": 3, "code": "P201", "name": "Phòng 201 - Có gác xép", "slug": "phong-201-co-gac-xep", "price": 2000000, "area": 22.5, "thumbnailUrl": "/uploads/rooms/p201/thumb.webp" },
       { "id": 6, "code": "P204", "name": "Phòng 204", "slug": "phong-204", "price": 1800000, "area": 20, "thumbnailUrl": "/uploads/rooms/p204/thumb.webp" }
