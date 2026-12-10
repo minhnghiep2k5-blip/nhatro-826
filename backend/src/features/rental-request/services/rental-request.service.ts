@@ -227,6 +227,27 @@ export class RentalRequestService {
       );
     }
 
+    // Re-read the active room: its availability may have changed since submission.
+    const room = await this.roomService.findEntityById(Number(req.roomId));
+    if (!room) {
+      throw new AppException(
+        ERROR_CODES.ROOM_001,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy phòng',
+      );
+    }
+    if (
+      room.status !== RoomStatus.AVAILABLE &&
+      room.status !== RoomStatus.RESERVED
+    ) {
+      throw new AppException(
+        ERROR_CODES.ROOM_003,
+        HttpStatus.BAD_REQUEST,
+        'Phòng đã có người thuê hoặc đang bảo trì, không thể duyệt yêu cầu',
+      );
+    }
+    req.room = room;
+
     req.status = RentalRequestStatus.APPROVED;
     if (dto.adminNote !== undefined) req.adminNote = dto.adminNote;
     req.handledBy = adminId;

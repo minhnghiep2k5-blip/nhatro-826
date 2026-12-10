@@ -138,4 +138,75 @@ describe('RentalRequestService', () => {
       status: HttpStatus.NOT_FOUND,
     });
   });
+  describe('approval availability (UC2-E04)', () => {
+    function pendingRequest() {
+      const request = {
+        id: 99,
+        userId: 21,
+        roomId: 3,
+        status: RentalRequestStatus.PENDING,
+        room: { ...sampleRoom },
+      } as RentalRequestEntity;
+      requestRepo.findById.mockResolvedValue(request);
+      return request;
+    }
+
+    it.each([RoomStatus.OCCUPIED, RoomStatus.MAINTENANCE])(
+      'rejects approval when the latest room status is %s without writes or notification',
+      async (status) => {
+        const request = pendingRequest();
+        roomService.findEntityById.mockResolvedValue({ ...sampleRoom, status });
+        await expect(service.approve(99, 1, {})).rejects.toMatchObject({
+          code: ERROR_CODES.ROOM_003,
+          status: HttpStatus.BAD_REQUEST,
+        });
+        expect(request.status).toBe(RentalRequestStatus.PENDING);
+        expect(requestRepo.save.mock.calls).toHaveLength(0);
+        expect(roomService.updateStatus.mock.calls).toHaveLength(0);
+        expect(emitMock).not.toHaveBeenCalled();
+      },
+    );
+
+    it('rejects approval after the room has been removed', async () => {
+      pendingRequest();
+      roomService.findEntityById.mockResolvedValue(null);
+      await expect(service.approve(99, 1, {})).rejects.toMatchObject({
+        code: ERROR_CODES.ROOM_001,
+        status: HttpStatus.NOT_FOUND,
+      });
+      expect(requestRepo.save.mock.calls).toHaveLength(0);
+      expect(emitMock).not.toHaveBeenCalled();
+    });
+
+    it.each([RoomStatus.AVAILABLE, RoomStatus.RESERVED])(
+      'approves a valid request for a %s room without creating a contract',
+      async (status) => {
+        pendingRequest();
+        roomService.findEntityById.mockResolvedValue({ ...sampleRoom, status });
+        const result = await service.approve(99, 1, {});
+        expect(result.status).toBe(RentalRequestStatus.APPROVED);
+        expect(result.room?.status).toBe(status);
+        expect(roomService.updateStatus.mock.calls).toHaveLength(0);
+        expect(emitMock).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('allows only the owner to read request details', async () => {
+      pendingRequest();
+      await expect(service.findMyDetail(50, 99)).rejects.toMatchObject({
+        code: ERROR_CODES.REQ_001,
+        status: HttpStatus.NOT_FOUND,
+      });
+    });
+
+    it('does not allow a customer to cancel an approved request', async () => {
+      const request = pendingRequest();
+      request.status = RentalRequestStatus.APPROVED;
+      await expect(service.cancel(21, 99)).rejects.toMatchObject({
+        code: ERROR_CODES.REQ_003,
+        status: HttpStatus.BAD_REQUEST,
+      });
+      expect(requestRepo.save.mock.calls).toHaveLength(0);
+    });
+  });
 });
