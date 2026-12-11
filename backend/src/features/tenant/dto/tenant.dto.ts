@@ -93,7 +93,7 @@ export class UpdateTenantDto {
 
   @IsOptional()
   @IsEmail()
-  email?: string;
+  email?: string | null;
 
   @IsOptional()
   @IsString()

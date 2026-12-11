@@ -1,3 +1,11 @@
+## Cập nhật tuần 6 ngày 11/12/2026
+
+Thực hiện sớm tuần 6 theo lịch H01 17–23/12. Đã dựng schema MySQL riêng từ rỗng, 24 bảng nghiệp vụ + 2 kỹ thuật, 34 FK/8 CHECK; seed mới 10 phòng/20 khách/20 hợp đồng/20 hóa đơn, 30 liên kết tiện ích. Seed demo có transaction và chặn chạy trên DB đã có dữ liệu/production; không reset DB đang dùng hoặc hosting.
+
+Đã sửa JWT kiểm tài khoản hiện tại để khóa có hiệu lực với token cũ; chỉ liên kết hồ sơ tới customer hoạt động; isTenant theo hồ sơ liên kết active. React bổ sung sửa khách thuê và xóa email tùy chọn. 13/13 E2E MySQL, 54/54 unit hồi quy, build hai phía và lint phần sửa đạt. Chrome kiểm 8 nhóm với API thật: phòng/khách/tài khoản, tải lại, công khai, mobile và chặn customer vào quản trị; không pageerror. Bằng chứng tasks/week6-*.json, report/images/week6-browser; báo cáo report/weekly/TUAN_6_CSDL_VA_CHUC_NANG_CO_BAN.md.
+
+TD-05 hoàn thành demo mới, dữ liệu cũ/hosting và nguồn R98620 còn chờ xác minh. TD-06 đã kiểm quyền tài khoản/phòng/khách/ảnh riêng, chưa đóng toàn bộ chat/audit/storage. TD-02/03/04/11 tiếp tục tuần 7; TD-07 p95 tuần 8–9; TD-08 SMTP/LLM/backup còn mở. Không coi TK-01..06 hoặc toàn bộ PI 3.3/3.4 đã triển khai/nghiệm thu. Khảo sát/phỏng vấn vẫn mô phỏng; nước 15.000 đồng/phòng/tháng.
+
 ## Hoàn tất kiểm trình duyệt tuần 5 ngày 11/12/2026
 
 Người dùng đã cho phép dùng Playwright sau khi CUA không kết nối. Đã chạy Chrome 158.0.8127.109 trong profile kiểm thử riêng. Sáu mockup × ba độ rộng 360/768/1280px đều không tràn ngang, mỗi màn hình có một h1 và ảnh tải đủ. Bảy nhóm kịch bản trình duyệt đạt: ngân sách, native validation (tên/điện thoại/ngày/sức chứa), khách chưa đăng nhập và gửi/hẹn xem cùng yêu cầu, tải/lỗi/rỗng, trạng thái hợp đồng/hóa đơn, AI lỗi/fallback và Tab/Enter. Không có pageerror.

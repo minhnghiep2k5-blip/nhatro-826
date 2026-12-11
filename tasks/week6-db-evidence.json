@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-11",
+  "database": "nhatro826_w6_1796989842080",
+  "isolated": true,
+  "steps": [
+    "migration:run",
+    "src/core/database/seeds/base.seed.ts",
+    "src/core/database/seeds/demo-pi42.seed.ts"
+  ],
+  "tableCount": 26,
+  "counts": {
+    "rooms": 10,
+    "users": 21,
+    "tenants": 20,
+    "contracts": 20,
+    "invoices": 20,
+    "invoice_items": 100,
+    "payments": 8,
+    "room_amenities": 30,
+    "knowledge_base": 15
+  },
+  "status": "passed",
+  "constraints": {
+    "UNIQUE": 20,
+    "PRIMARY KEY": 25,
+    "FOREIGN KEY": 34,
+    "CHECK": 8
+  },
+  "reseedGuard": "passed, rejects populated database and preserves room count",
+  "paymentDates": "No payment later than actual report date 2026-12-11"
+}

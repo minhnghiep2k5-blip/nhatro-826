@@ -77,6 +77,7 @@ export class TenantService {
     }
 
     if (dto.userId) {
+      await this.assertLinkableAccount(dto.userId);
       const existingLink = await this.tenantRepo.findByUserId(dto.userId);
       if (existingLink) {
         throw new AppException(
@@ -136,7 +137,8 @@ export class TenantService {
     if (dto.dateOfBirth !== undefined) tenant.dateOfBirth = dto.dateOfBirth;
     if (dto.gender !== undefined) tenant.gender = dto.gender;
     if (dto.phone !== undefined) tenant.phone = dto.phone.trim();
-    if (dto.email !== undefined) tenant.email = dto.email.trim().toLowerCase();
+    if (dto.email !== undefined)
+      tenant.email = dto.email?.trim().toLowerCase() || null;
     if (dto.idCardIssuedDate !== undefined)
       tenant.idCardIssuedDate = dto.idCardIssuedDate;
     if (dto.idCardIssuedPlace !== undefined)
@@ -261,6 +263,7 @@ export class TenantService {
       );
     }
 
+    await this.assertLinkableAccount(userId);
     const existing = await this.tenantRepo.findByUserId(userId);
     if (existing && Number(existing.id) !== Number(id)) {
       throw new AppException(
@@ -287,6 +290,24 @@ export class TenantService {
     tenant.userId = null;
     const saved = await this.tenantRepo.save(tenant);
     return this.toResponse(saved);
+  }
+
+  private async assertLinkableAccount(userId: number) {
+    const account = await this.tenantRepo.findAccountForLink(userId);
+    if (!account) {
+      throw new AppException(
+        ERROR_CODES.USER_001,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy tài khoản người dùng tương ứng',
+      );
+    }
+    if (account.role !== 'customer' || !account.isActive) {
+      throw new AppException(
+        ERROR_CODES.SYS_002,
+        HttpStatus.BAD_REQUEST,
+        'Chỉ liên kết tài khoản khách hàng đang hoạt động',
+      );
+    }
   }
 
   private toResponse(t: TenantEntity) {

@@ -1,16 +1,32 @@
 import 'dotenv/config';
 import * as bcrypt from 'bcrypt';
 import { AppDataSource } from '../data-source';
+import type { QueryRunner } from 'typeorm';
+let runner: QueryRunner;
 
 async function queryRows<T>(sql: string, params?: unknown[]): Promise<T[]> {
-  const raw: unknown = await AppDataSource.query(sql, params);
+  const raw: unknown = await runner.query(sql, params);
   return raw as T[];
 }
 
 async function runDemoPi42Seed(): Promise<void> {
+  if (
+    process.env.NODE_ENV === 'production' ||
+    process.env.ALLOW_DEMO_SEED !== 'true'
+  )
+    throw new Error('Demo seed cần ALLOW_DEMO_SEED=true và CSDL thử rỗng.');
   await AppDataSource.initialize();
+  runner = AppDataSource.createQueryRunner();
+  await runner.connect();
 
   try {
+    await runner.startTransaction();
+    const [existing] = await queryRows<{ n: string }>(`SELECT
+      (SELECT COUNT(*) FROM rooms) + (SELECT COUNT(*) FROM tenants) +
+      (SELECT COUNT(*) FROM contracts) + (SELECT COUNT(*) FROM invoices) +
+      (SELECT COUNT(*) FROM users WHERE email <> 'admin@nhatro826.vn') AS n`);
+    if (Number(existing.n) > 0)
+      throw new Error('Từ chối seed demo: CSDL đã có dữ liệu nghiệp vụ.');
     const [admin] = await queryRows<{ id: number }>(
       `SELECT id FROM users WHERE email = 'admin@nhatro826.vn' LIMIT 1`,
     );
@@ -30,7 +46,7 @@ async function runDemoPi42Seed(): Promise<void> {
     for (let i = 1; i <= 20; i++) {
       const email = `khach${i}@nhatro826.vn`;
       const phone = `0988000${String(i).padStart(3, '0')}`;
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT INTO users (role_id, email, phone, password_hash, full_name, is_active)
         VALUES (?, ?, ?, ?, ?, TRUE)
@@ -149,6 +165,18 @@ async function runDemoPi42Seed(): Promise<void> {
       ],
     ] as const;
 
+    const demoAmenities: Record<string, string[]> = {
+      P101: ['WC riêng', 'Wifi tốc độ cao'],
+      P102: ['WC riêng', 'Wifi tốc độ cao'],
+      P103: ['WC riêng', 'Wifi tốc độ cao', 'Điều hòa'],
+      P104: ['WC riêng', 'Chỗ để xe máy'],
+      P201: ['WC riêng', 'Wifi tốc độ cao', 'Gác xép', 'Điều hòa'],
+      P202: ['WC riêng', 'Wifi tốc độ cao', 'Ban công'],
+      P203: ['WC riêng', 'Wifi tốc độ cao', 'Điều hòa', 'Nóng lạnh', 'Tủ lạnh'],
+      P204: ['WC riêng', 'Wifi tốc độ cao', 'Gác xép'],
+      P301: ['WC riêng', 'Wifi tốc độ cao'],
+      P302: ['WC riêng', 'Wifi tốc độ cao', 'Điều hòa', 'Nóng lạnh'],
+    };
     const roomIds: number[] = [];
     for (const [
       code,
@@ -161,7 +189,7 @@ async function runDemoPi42Seed(): Promise<void> {
       status,
     ] of roomsSpec) {
       const slug = `${code.toLowerCase()}-nha-tro-826`;
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT INTO rooms (code, name, slug, floor, area, price, deposit, max_occupants, description, status, is_visible, is_active)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, TRUE)
@@ -176,7 +204,7 @@ async function runDemoPi42Seed(): Promise<void> {
           price,
           deposit,
           maxOcc,
-          `${name} tại Nhà trọ 826, gần ĐH CNTT&TT Thái Nguyên.`,
+          `${name}. Dữ liệu và ảnh mô phỏng cho đồ án, chưa xác nhận thực địa.`,
           status,
         ],
       );
@@ -186,6 +214,13 @@ async function runDemoPi42Seed(): Promise<void> {
       );
       const roomId = Number(r.id);
       roomIds.push(roomId);
+      for (const amenity of demoAmenities[code]) {
+        await runner.query(
+          `INSERT INTO room_amenities (room_id, amenity_id)
+          SELECT ?, id FROM amenities WHERE name = ?`,
+          [roomId, amenity],
+        );
+      }
 
       // Attach WebP room photos (thumbnail + 3 gallery photos)
       const label = `${code} ${name}`.toLowerCase();
@@ -211,17 +246,17 @@ async function runDemoPi42Seed(): Promise<void> {
                 '/uploads/rooms/room-mezzanine-ac.webp',
                 '/uploads/rooms/room-balcony-bright.webp',
               ];
-      await AppDataSource.query(
-        `UPDATE rooms SET thumbnail_url = ? WHERE id = ?`,
-        [gallery[0], roomId],
-      );
+      await runner.query(`UPDATE rooms SET thumbnail_url = ? WHERE id = ?`, [
+        gallery[0],
+        roomId,
+      ]);
       const existingImgs = await queryRows<{ cnt: number }>(
         `SELECT COUNT(*) AS cnt FROM room_images WHERE room_id = ?`,
         [roomId],
       );
       if (Number(existingImgs[0]?.cnt ?? 0) === 0) {
         for (let idx = 0; idx < gallery.length; idx++) {
-          await AppDataSource.query(
+          await runner.query(
             `INSERT INTO room_images (room_id, image_url, sort_order) VALUES (?, ?, ?)`,
             [roomId, gallery[idx], idx],
           );
@@ -230,7 +265,7 @@ async function runDemoPi42Seed(): Promise<void> {
     }
 
     // 3. Seed utility_prices & 4 services
-    await AppDataSource.query(
+    await runner.query(
       `
       INSERT INTO utility_prices (type, pricing_method, unit_price, effective_from, note, created_by)
       VALUES
@@ -248,11 +283,11 @@ async function runDemoPi42Seed(): Promise<void> {
       ['Máy giặt chung', 'per_person', 50000],
     ] as const;
     for (const [name, unitType, unitPrice] of services) {
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT INTO services (name, unit_type, unit_price, is_active)
         VALUES (?, ?, ?, TRUE)
-        ON DUPLICATE KEY UPDATE pricing_method = VALUES(pricing_method), unit_price = VALUES(unit_price), note = VALUES(note)
+        ON DUPLICATE KEY UPDATE unit_type = VALUES(unit_type), unit_price = VALUES(unit_price)
         `,
         [name, unitType, unitPrice],
       );
@@ -262,7 +297,7 @@ async function runDemoPi42Seed(): Promise<void> {
     const tenantIds: number[] = [];
     for (let i = 1; i <= 20; i++) {
       const idCard = `01920000${String(i).padStart(4, '0')}`;
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT INTO tenants (user_id, full_name, phone, email, id_card_number, permanent_address, occupation, is_active)
         VALUES (?, ?, ?, ?, ?, 'Thái Nguyên', 'Sinh viên ICTU', TRUE)
@@ -294,25 +329,53 @@ async function runDemoPi42Seed(): Promise<void> {
         ? roomIds[occupiedRoomIndices[i]]
         : roomIds[i % roomIds.length];
       const status = isActive ? 'active' : i % 3 === 0 ? 'terminated' : 'ended';
-      const startDate = isActive ? '2026-09-01' : '2025-09-01';
-      const endDate =
-        i === 0 ? '2026-12-15' : isActive ? '2027-03-01' : '2026-08-31';
+      const year = i < 15 ? 2024 : 2025;
+      const startDate = isActive ? '2026-08-01' : `${year}-01-01`;
+      const endDate = isActive ? '2027-03-01' : `${year}-12-31`;
+      const spec = roomsSpec[roomIds.indexOf(roomId)];
+      const rent = spec[4];
+      const occupants = Math.min(2, spec[6]);
 
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT INTO contracts (code, room_id, start_date, end_date, monthly_rent, deposit, billing_day, payment_due_days, electric_start_reading, water_start_reading, occupants, status, created_by)
-        VALUES (?, ?, ?, ?, 2000000, 2000000, 5, 5, 100, 20, 2, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, 5, 5, 120, 0, ?, ?, ?)
         ON DUPLICATE KEY UPDATE status = VALUES(status)
         `,
-        [code, roomId, startDate, endDate, status, admin.id],
+        [
+          code,
+          roomId,
+          startDate,
+          endDate,
+          rent,
+          rent,
+          occupants,
+          status,
+          admin.id,
+        ],
       );
       const [c] = await queryRows<{ id: number }>(
         `SELECT id FROM contracts WHERE code = ?`,
         [code],
       );
       contractIds.push(Number(c.id));
+      if (status === 'terminated')
+        await runner.query('UPDATE contracts SET terminated_at=? WHERE id=?', [
+          endDate,
+          c.id,
+        ]);
+      for (const [name, quantity] of [
+        ['Wifi tốc độ cao', 1],
+        ['Vệ sinh / Rác thải', occupants],
+      ] as const) {
+        await runner.query(
+          `INSERT INTO contract_services (contract_id, service_id, quantity, unit_price)
+          SELECT ?, id, ?, unit_price FROM services WHERE name=?`,
+          [c.id, quantity, name],
+        );
+      }
 
-      await AppDataSource.query(
+      await runner.query(
         `
         INSERT IGNORE INTO contract_tenants (contract_id, tenant_id, is_representative, joined_at)
         VALUES (?, ?, TRUE, ?)
@@ -321,9 +384,8 @@ async function runDemoPi42Seed(): Promise<void> {
       );
     }
 
-    // 6. Seed 20 invoices across all statuses (draft/unpaid/partially_paid/paid/overdue)
+    // Four full months per active contract, with exact item and payment sums.
     const statuses = [
-      'paid',
       'paid',
       'unpaid',
       'partially_paid',
@@ -331,129 +393,204 @@ async function runDemoPi42Seed(): Promise<void> {
       'draft',
     ] as const;
     for (let i = 0; i < 20; i++) {
-      const invCode = `HDN-2026-${String(i + 1).padStart(3, '0')}`;
-      const contractId = contractIds[i % 5];
-      const roomId = roomIds[occupiedRoomIndices[i % 5]];
-      const period = `2026-${String((i % 12) + 1).padStart(2, '0')}`;
-      const status = statuses[i % statuses.length];
-      const totalAmount = 2350000;
-      const paidAmount =
-        status === 'paid'
-          ? totalAmount
-          : status === 'partially_paid'
-            ? 1000000
-            : 0;
-
-      await AppDataSource.query(
-        `
-        INSERT IGNORE INTO invoices (code, contract_id, room_id, period, type, subtotal, discount_amount, total_amount, paid_amount, status, due_date, created_by)
-        VALUES (?, ?, ?, ?, 'monthly', ?, 0, ?, ?, ?, '2026-12-10', ?)
-        `,
+      const index = i % 5,
+        month = 8 + Math.floor(i / 5);
+      const contractId = contractIds[index],
+        roomId = roomIds[occupiedRoomIndices[index]];
+      const rent = roomsSpec[occupiedRoomIndices[index]][4];
+      const period = `2026-${String(month).padStart(2, '0')}`;
+      const nextPeriod =
+        month === 12 ? '2027-01' : `2026-${String(month + 1).padStart(2, '0')}`;
+      const status = statuses[(i + Math.floor(i / 5)) % statuses.length];
+      const total = rent + 140000 + 15000 + 100000 + 40000;
+      const paid =
+        status === 'paid' ? total : status === 'partially_paid' ? 1500000 : 0;
+      const oldReading = 120 + Math.floor(i / 5) * 40;
+      const readingDate = `${period}-${month === 9 || month === 11 ? '30' : '31'}`;
+      const meter: unknown = await runner.query(
+        `INSERT INTO meter_readings
+        (room_id, contract_id, period, electric_old, electric_new, water_old, water_new, reading_date, recorded_by)
+        VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?)`,
         [
-          invCode,
-          contractId,
           roomId,
+          contractId,
           period,
-          totalAmount,
-          totalAmount,
-          paidAmount,
-          status,
+          oldReading,
+          oldReading + 40,
+          readingDate,
           admin.id,
         ],
       );
+      const invoice: unknown = await runner.query(
+        `INSERT INTO invoices
+        (code, contract_id, room_id, meter_reading_id, period, type, subtotal, total_amount, paid_amount, status, issued_at, due_date, note, created_by)
+        VALUES (?, ?, ?, ?, ?, 'monthly', ?, ?, ?, ?, ?, ?, 'Dữ liệu mô phỏng PI 4.2', ?)`,
+        [
+          `HDN-2026-${String(i + 1).padStart(3, '0')}`,
+          contractId,
+          roomId,
+          (meter as { insertId: number }).insertId,
+          period,
+          total,
+          total,
+          paid,
+          status,
+          status === 'draft' ? null : `${nextPeriod}-05 08:00:00`,
+          `${nextPeriod}-10`,
+          admin.id,
+        ],
+      );
+      for (const [
+        type,
+        description,
+        quantity,
+        unitPrice,
+        amount,
+        old,
+        next,
+      ] of [
+        ['rent', 'Tiền phòng', 1, rent, rent, null, null],
+        [
+          'electric',
+          'Điện 40 kWh',
+          40,
+          3500,
+          140000,
+          oldReading,
+          oldReading + 40,
+        ],
+        ['water', 'Nước 1 phòng/tháng', 1, 15000, 15000, null, null],
+        ['service', 'Wifi tốc độ cao', 1, 100000, 100000, null, null],
+        ['service', 'Vệ sinh / Rác thải', 2, 20000, 40000, null, null],
+      ] as const) {
+        const [service] =
+          type === 'service'
+            ? await queryRows<{ id: number }>(
+                'SELECT id FROM services WHERE name=?',
+                [description],
+              )
+            : [];
+        await runner.query(
+          `INSERT INTO invoice_items
+          (invoice_id, item_type, service_id, description, old_reading, new_reading, quantity, unit_price, amount)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            (invoice as { insertId: number }).insertId,
+            type,
+            service?.id ?? null,
+            description,
+            old,
+            next,
+            quantity,
+            unitPrice,
+            amount,
+          ],
+        );
+      }
+      if (paid > 0)
+        await runner.query(
+          `INSERT INTO payments
+        (invoice_id, amount, method, paid_at, note, recorded_by) VALUES (?, ?, 'cash', ?, 'Thu tiền mô phỏng', ?)`,
+          [
+            (invoice as { insertId: number }).insertId,
+            paid,
+            `${nextPeriod}-06 09:00:00`,
+            admin.id,
+          ],
+        );
     }
 
     // 7. Seed 15 knowledge_base entries for AI Chatbot (UC5)
     const kbEntries = [
       [
         'location',
-        'Địa chỉ Nhà trọ 826 và khoảng cách đến ĐH CNTT&TT (ICTU)',
-        'Nhà trọ 826 nằm tại số 826, phường Phan Đình Phùng, TP. Thái Nguyên, cách trường ĐH CNTT&TT (ICTU) khoảng 3 km (5–8 phút đi xe máy), gần chợ và bến xe buýt.',
-        'dia chi, vi tri, gan truong, ictu, dh cntt',
+        'Địa chỉ và khoảng cách đến ICTU',
+        'Địa chỉ theo đề tài: Nhà trọ 826, phường Phan Đình Phùng, TP. Thái Nguyên. Khoảng cách đến ICTU chưa xác minh; không cam kết thời gian di chuyển.',
+        'dia chi, ictu',
       ],
       [
         'house_rule',
-        'Giờ đóng cổng nhà trọ',
-        'Nhà trọ 826 đóng cổng lúc 23:00 hằng ngày. Trường hợp về muộn đột xuất cần báo trước cho chủ trọ để hỗ trợ mở cổng.',
-        'gio dong cong, gio giac, ve muon',
+        'Giờ đóng cổng',
+        'Giờ đóng cổng chưa được chủ trọ xác nhận. Vui lòng liên hệ trước khi thuê.',
+        'gio dong cong',
       ],
       [
         'pricing',
-        'Tiền cọc và thời hạn thuê tối thiểu',
-        'Tiền đặt cọc bằng 01 tháng tiền phòng (từ 1.300.000₫ – 2.900.000₫ tùy phòng). Thời hạn hợp đồng tối thiểu 06 tháng. Khi hết hạn hợp đồng báo trước 30 ngày sẽ được hoàn đủ cọc.',
-        'tien coc, dat coc, thoi han thue, toi thieu may thang',
+        'Tiền cọc và thời hạn',
+        'Ví dụ mô phỏng dùng cọc một tháng; thời hạn và cọc theo từng hợp đồng. Không bắt buộc thuê tối thiểu sáu tháng.',
+        'tien coc, thoi han',
       ],
       [
         'house_rule',
-        'Chỗ để xe máy và chi phí gửi xe',
-        'Nhà trọ có sân để xe máy rộng rãi có mái che và camera an ninh 24/7. Phí gửi xe máy là 50.000₫/xe/tháng.',
-        'gui xe, cho de xe may, camera, phi gui xe',
+        'Chỗ để xe',
+        'Tiện ích lấy từ cấu hình từng phòng. Chưa xác minh mái che hoặc camera 24/7. Phí gửi xe lấy từ bảng giá hiện hành.',
+        'gui xe, camera',
       ],
       [
         'procedure',
-        'Thủ tục đăng ký thuê phòng',
-        'Bước 1: Xem phòng trống trên website và bấm Đăng ký thuê phòng. Bước 2: Chủ trọ liên hệ hẹn xem phòng. Bước 3: Đặt cọc, cung cấp CCCD để lập hợp đồng và đăng ký tạm trú.',
-        'thu tuc thue phong, dang ky thue, cccd, tam tru',
+        'Thủ tục đăng ký thuê',
+        'Khách đăng nhập và gửi yêu cầu, chủ trọ hẹn xem hoặc duyệt. Duyệt chưa tự lập hợp đồng hoặc chứng minh đã nhận cọc.',
+        'dang ky',
       ],
       [
         'pricing',
-        'Cách tính tiền điện, nước và dịch vụ',
-        'Điện 3.500₫/kWh, nước 15.000₫/phòng/tháng, Wifi 100.000₫/phòng, rác thải 20.000₫/người, gửi xe 50.000₫/xe.',
-        'gia dien, gia nuoc, wifi, rac, dich vu',
+        'Cách tính điện nước dịch vụ',
+        'Nước 15.000 đồng/phòng/tháng, không theo người hoặc công tơ. Điện theo kWh và giá có hiệu lực; chỉ thu dịch vụ đăng ký. Giá khác trong bộ thử là mô phỏng.',
+        'dien, nuoc, dich vu',
       ],
       [
         'house_rule',
-        'Quy định nuôi thú cưng',
-        'Để đảm bảo vệ sinh chung và yên tĩnh cho sinh viên, Nhà trọ 826 không nhận nuôi chó mèo trong phòng.',
-        'thu cung, cho meo, nuoi pet',
+        'Thú cưng',
+        'Chưa xác minh quy định nuôi thú cưng; cần hỏi chủ trọ.',
+        'thu cung',
       ],
       [
         'house_rule',
-        'Quy định khách đến chơi và ngủ qua đêm',
-        'Khách đến chơi phải gửi xe gọn gàng và ra về trước 22:30. Trường hợp người thân ngủ qua đêm cần báo trước cho chủ trọ để khai báo tạm trú.',
-        'khach den choi, ngu qua dem, tam tru',
+        'Khách đến chơi',
+        'Chưa xác minh giờ khách ra về hoặc ngủ qua đêm; cần trao đổi với chủ trọ.',
+        'khach, ngu qua dem',
       ],
       [
         'house_rule',
-        'Quy định nấu ăn trong phòng',
-        'Các phòng đều được phép nấu ăn bằng bếp từ hoặc bếp điện, hạn chế dùng bếp gas bình lớn để đảm bảo an toàn PCCC.',
-        'nau an, bep tu, pccc',
+        'Nấu ăn',
+        'Chưa có xác nhận loại bếp được phép dùng; không tự khẳng định quy định PCCC của cơ sở.',
+        'nau an, pccc',
       ],
       [
         'faq',
-        'Phương thức thanh toán tiền phòng hằng tháng',
-        'Khách thuê có thể thanh toán bằng tiền mặt hoặc chuyển khoản nhanh qua mã VietQR hiển thị ngay trên hóa đơn online.',
-        'thanh toan, chuyen khoan, vietqr, tien mat',
+        'Phương thức thanh toán',
+        'Hỗ trợ tiền mặt/chuyển khoản, chủ trọ ghi nhận sau đối chiếu. Quét VietQR không tự xác nhận thanh toán.',
+        'thanh toan, vietqr',
       ],
       [
         'faq',
-        'Ngày chốt điện nước và hạn đóng tiền',
-        'Chủ trọ chốt chỉ số điện vào ngày 05 hằng tháng và gửi hóa đơn online. Hạn thanh toán trong vòng 05 ngày kể từ ngày phát hành hóa đơn.',
-        'ngay chot dien nuoc, han dong tien, hoa don',
+        'Ngày chốt và hạn trả',
+        'Theo cấu hình hợp đồng; ngày 05 và hạn 5 ngày là ví dụ mô phỏng.',
+        'ngay chot, han tra',
       ],
       [
         'general',
-        'An ninh và phòng cháy chữa cháy tại Nhà trọ 826',
-        'Khu trọ lắp đặt hệ thống camera 24/7 ở cổng và hành lang, trang bị bình chữa cháy đầy đủ ở mỗi tầng và khóa cổng vân tay.',
-        'an ninh, camera, pccc, khoa van tay',
+        'An ninh PCCC',
+        'Chưa có chứng cứ khóa vân tay, camera 24/7 hoặc thiết bị PCCC. Cần xác minh thực địa.',
+        'an ninh, pccc',
       ],
       [
         'faq',
-        'Có được ở ghép hoặc thêm người ở cùng không?',
-        'Mỗi phòng có quy định số người tối đa (1–3 người tùy diện tích). Khi thêm người ở cùng cần báo chủ trọ để bổ sung vào hợp đồng và đăng ký tạm trú.',
-        'o ghep, them nguoi, so nguoi toi da',
+        'Ở ghép',
+        'Không vượt sức chứa phòng; thêm người phải được chủ trọ ghi nhận trong hợp đồng.',
+        'o ghep',
       ],
       [
         'procedure',
-        'Quy trình gia hạn và thanh lý hợp đồng',
-        'Trước khi hết hạn 30 ngày, hệ thống sẽ nhắc gia hạn. Khi thanh lý, chủ trọ chốt chỉ số điện cuối, quyết toán và hoàn tiền cọc theo hợp đồng.',
-        'gia han, thanh ly, tra phong, hoan coc',
+        'Gia hạn và thanh lý',
+        'Cần đối chiếu ngày, điện, công nợ và cọc. Quyết toán và phân bổ nước đổi khách đang theo lộ trình tuần 7; không khẳng định đã hoàn tất chỉ từ trạng thái phòng.',
+        'gia han, thanh ly',
       ],
       [
         'general',
-        'Thông tin liên hệ chủ trọ Nhà trọ 826',
-        'Liên hệ chủ trọ Nhà trọ 826 qua SĐT/Zalo 0912345678 để đặt lịch xem phòng trực tiếp.',
-        'lien he, chu tro, zalo, sdt',
+        'Liên hệ chủ trọ',
+        'Thông tin liên hệ trong bộ thử là mô phỏng, chưa xác nhận số điện thoại chủ trọ thật.',
+        'lien he',
       ],
     ] as const;
 
@@ -463,7 +600,7 @@ async function runDemoPi42Seed(): Promise<void> {
         [title],
       );
       if (existing.length === 0) {
-        await AppDataSource.query(
+        await runner.query(
           `
           INSERT INTO knowledge_base (category, title, content, keywords, is_active, created_by)
           VALUES (?, ?, ?, ?, TRUE, ?)
@@ -473,10 +610,15 @@ async function runDemoPi42Seed(): Promise<void> {
       }
     }
 
+    await runner.commitTransaction();
     console.log(
       'Demo PI 4.2 seed completed: 10 rooms, 20 customers, 20 tenants, 20 contracts, 20 invoices, 15 KB entries.',
     );
+  } catch (error) {
+    if (runner.isTransactionActive) await runner.rollbackTransaction();
+    throw error;
   } finally {
+    await runner.release();
     await AppDataSource.destroy();
   }
 }

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { IdCard, Link2, Plus, Trash2 } from 'lucide-react';
+import { IdCard, Link2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PrivateImage } from '@/shared/components/media/PrivateImage';
 import {
@@ -34,6 +34,7 @@ type TenantFormValues = z.infer<typeof tenantSchema>;
 export const AdminTenantsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+  const [editingTenant, setEditingTenant] = useState<TenantItem | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [idCardTenant, setIdCardTenant] = useState<TenantItem | null>(null);
   const [linkTenant, setLinkTenant] = useState<TenantItem | null>(null);
@@ -63,12 +64,15 @@ export const AdminTenantsPage = () => {
 
   const createMutation = useMutation({
     mutationFn: (v: TenantFormValues) =>
-      tenantService.create({ ...v, email: v.email || undefined }),
+      editingTenant
+        ? tenantService.update(editingTenant.id, { ...v, email: v.email || null })
+        : tenantService.create({ ...v, email: v.email || undefined }),
     onSuccess: () => {
       invalidate();
       form.reset();
       setCreateOpen(false);
-      toast.success('Đã tạo hồ sơ khách thuê');
+      toast.success(editingTenant ? 'Đã cập nhật hồ sơ khách thuê' : 'Đã tạo hồ sơ khách thuê');
+      setEditingTenant(null);
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -88,7 +92,7 @@ export const AdminTenantsPage = () => {
     onSuccess: (res) => {
       invalidate();
       setIdCardTenant(res.data.data);
-      toast.success('Đã cập nhật ảnh CCCD (bảo mật private)');
+      toast.success('Đã cập nhật ảnh CCCD');
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -121,10 +125,10 @@ export const AdminTenantsPage = () => {
             Quản lý khách thuê
           </h1>
           <p className="text-sm text-slate-500">
-            Hồ sơ tạm trú, ảnh CCCD bảo mật private và liên kết tài khoản
+            Quản lý hồ sơ, ảnh giấy tờ được bảo vệ và tài khoản liên kết
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
+        <Button onClick={() => { setEditingTenant(null); form.reset({ fullName: '', phone: '', idCardNumber: '', email: '', permanentAddress: '', occupation: '', vehiclePlate: '' }); setCreateOpen(true); }}>
           <Plus className="h-4 w-4" />
           Thêm khách thuê
         </Button>
@@ -179,6 +183,13 @@ export const AdminTenantsPage = () => {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
+                      <Button size="sm" variant="ghost" aria-label="Sửa hồ sơ" onClick={() => {
+                        setEditingTenant(t);
+                        form.reset({ fullName: t.fullName, phone: t.phone, idCardNumber: t.idCardNumber,
+                          email: t.email ?? '', permanentAddress: t.permanentAddress ?? '',
+                          occupation: t.occupation ?? '', vehiclePlate: t.vehiclePlate ?? '' });
+                        setCreateOpen(true);
+                      }}><Pencil className="h-4 w-4" /></Button>
                       <Button
                         size="sm"
                         variant="ghost"
@@ -230,7 +241,7 @@ export const AdminTenantsPage = () => {
       <Modal
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Thêm hồ sơ khách thuê"
+        title={editingTenant ? 'Sửa hồ sơ khách thuê' : 'Thêm hồ sơ khách thuê'}
       >
         <form
           onSubmit={form.handleSubmit((v) => createMutation.mutate(v))}
@@ -285,7 +296,7 @@ export const AdminTenantsPage = () => {
       <Modal
         isOpen={Boolean(idCardTenant)}
         onClose={() => setIdCardTenant(null)}
-        title={`Ảnh CCCD (Private) — ${idCardTenant?.fullName ?? ''}`}
+        title={`Ảnh CCCD được bảo vệ — ${idCardTenant?.fullName ?? ''}`}
         maxWidthClass="max-w-2xl"
       >
         {idCardTenant && (

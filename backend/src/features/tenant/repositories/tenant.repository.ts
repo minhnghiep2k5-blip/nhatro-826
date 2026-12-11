@@ -69,6 +69,17 @@ export class TenantRepository {
     );
   }
 
+  async findAccountForLink(id: number) {
+    const rows: unknown = await this.repo.manager.query(
+      `SELECT u.id, u.is_active AS isActive, r.name AS role
+       FROM users u INNER JOIN roles r ON r.id = u.role_id WHERE u.id = ? LIMIT 1`,
+      [id],
+    );
+    return (
+      (rows as Array<{ id: number; isActive: number; role: string }>)[0] ?? null
+    );
+  }
+
   async findUserIdByEmail(email: string): Promise<number | null> {
     const rows: unknown = await this.repo.manager.query(
       `SELECT id FROM users WHERE email = ? LIMIT 1`,

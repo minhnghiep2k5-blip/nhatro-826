@@ -255,3 +255,12 @@ Còn mở: TD-02 gia hạn/chỉ số điện/ngày; TD-03 quyết toán, tháng
 InvoiceService.cancel đã dùng transaction và pessimistic_write trên invoices, cùng cơ chế khóa của recordPayment. Chỉ hóa đơn draft/unpaid chưa nhận tiền được hủy; lý do trim không được rỗng. Bộ 9 ca mới chứng minh các nhánh ở cấp unit test; toàn bộ 54/54 ca thuộc 9 suite đạt, backend build và lint hai tệp sửa đạt. Kiểm tranh chấp hai kết nối MySQL và các endpoint sửa/phát hành/hoàn tác tiếp tục TD-04.
 
 Thiết kế tuần 4 chốt sáu TK và 13 ca thiết kế, chưa thay schema 24 bảng hoặc triển khai planned/closing/quỹ nước. Các phần thiết kế đích được ghi trong Chương 3. Không suy nghiệm thu PI 3.x từ việc đã có hình và tài liệu. Hosting còn cần xác nhận migration/giá nước; bản sửa tuần 4 chưa được xác nhận trên hosting.
+
+
+## Cập nhật tuần 6 ngày 11/12/2026
+
+Thực hiện sớm tuần 6 theo lịch H01 17–23/12. Đã dựng schema MySQL riêng từ rỗng, 24 bảng nghiệp vụ + 2 kỹ thuật, 34 FK/8 CHECK; seed mới 10 phòng/20 khách/20 hợp đồng/20 hóa đơn, 30 liên kết tiện ích. Seed demo có transaction và chặn chạy trên DB đã có dữ liệu/production; không reset DB đang dùng hoặc hosting.
+
+Đã sửa JWT kiểm tài khoản hiện tại để khóa có hiệu lực với token cũ; chỉ liên kết hồ sơ tới customer hoạt động; isTenant theo hồ sơ liên kết active. React bổ sung sửa khách thuê và xóa email tùy chọn. 13/13 E2E MySQL, 54/54 unit hồi quy, build hai phía và lint phần sửa đạt. Chrome kiểm 8 nhóm với API thật: phòng/khách/tài khoản, tải lại, công khai, mobile và chặn customer vào quản trị; không pageerror. Bằng chứng tasks/week6-*.json, report/images/week6-browser; báo cáo report/weekly/TUAN_6_CSDL_VA_CHUC_NANG_CO_BAN.md.
+
+TD-05 hoàn thành demo mới, dữ liệu cũ/hosting và nguồn R98620 còn chờ xác minh. TD-06 đã kiểm quyền tài khoản/phòng/khách/ảnh riêng, chưa đóng toàn bộ chat/audit/storage. TD-02/03/04/11 tiếp tục tuần 7; TD-07 p95 tuần 8–9; TD-08 SMTP/LLM/backup còn mở. Không coi TK-01..06 hoặc toàn bộ PI 3.3/3.4 đã triển khai/nghiệm thu. Khảo sát/phỏng vấn vẫn mô phỏng; nước 15.000 đồng/phòng/tháng.

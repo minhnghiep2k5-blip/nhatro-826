@@ -1,3 +1,9 @@
+## Cập nhật tuần 6 ngày 11/12/2026
+
+JWT được đối chiếu tài khoản còn hoạt động và vai trò hiện tại mỗi request; khóa tài khoản làm access token cũ bị từ chối 401. isTenant trong đăng nhập/refresh/me là có hồ sơ khách thuê is_active được liên kết; không yêu cầu hợp đồng active. Quyền đọc hợp đồng/hóa đơn vẫn kiểm từng tài nguyên.
+
+POST /admin/tenants và PATCH /admin/tenants/:id/link-user chỉ liên kết customer còn hoạt động: thiếu tài khoản trả USER_001/404; admin/khóa trả SYS_002/400; đã liên kết hồ sơ khác trả TEN_003/409. PATCH /admin/tenants/:id nhận email=null để xóa email hồ sơ; không thay tài khoản liên kết. Bằng chứng 13 E2E tại backend/test/week6-foundation.e2e-spec.ts.
+
 # API Specification
 
 > Hệ thống quản lý và hỗ trợ tư vấn thuê phòng trọ tích hợp Chatbot AI — Nhà trọ 826.

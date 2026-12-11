@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-11",
+  "environment": "React + real API :3006 + isolated MySQL",
+  "checks": [
+    "Admin login through UI",
+    "Create/edit room and price persists after reload",
+    "Public detail reflects saved room price",
+    "Room visibility toggled via UI",
+    "Create/edit tenant through new UI, persisted after reload",
+    "Lock/unlock customer account via UI, state persists after reload",
+    "Mobile tenant form and user list do not overflow viewport",
+    "Customer redirected away from admin tenant screen"
+  ],
+  "errors": [],
+  "status": "passed"
+}

@@ -3,6 +3,10 @@ import * as bcrypt from 'bcrypt';
 import { AppDataSource } from '../data-source';
 
 async function runBaseSeed(): Promise<void> {
+  if (process.env.NODE_ENV === 'production')
+    throw new Error(
+      'Base seed tạo tài khoản demo; không chạy trong production.',
+    );
   await AppDataSource.initialize();
 
   try {
@@ -72,7 +76,7 @@ async function runBaseSeed(): Promise<void> {
       ],
       ['owner_phone', '0912345678', 'Số điện thoại chủ trọ'],
       ['owner_zalo', '0912345678', 'Zalo liên hệ chủ trọ'],
-      ['gate_close_time', '23:00', 'Giờ đóng cổng'],
+      ['gate_close_time', '', 'Chưa xác minh giờ đóng cổng'],
       ['bank_bin', '970422', 'Mã BIN ngân hàng (MB Bank mặc định)'],
       [
         'bank_account_no',

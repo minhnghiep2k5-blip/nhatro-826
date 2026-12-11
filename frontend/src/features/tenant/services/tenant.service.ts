@@ -36,7 +36,7 @@ export const tenantService = {
   create: (payload: CreateTenantPayload) =>
     axiosClient.post<ApiResponse<TenantItem>>('/admin/tenants', payload),
 
-  update: (id: number, payload: Partial<CreateTenantPayload>) =>
+  update: (id: number, payload: Partial<Omit<CreateTenantPayload, 'email'>> & { email?: string | null }) =>
     axiosClient.patch<ApiResponse<TenantItem>>(`/admin/tenants/${id}`, payload),
 
   delete: (id: number) =>

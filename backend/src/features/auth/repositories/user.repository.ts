@@ -71,15 +71,7 @@ export class UserRepository {
   async getTenantStatusForUser(userId: number): Promise<UserTenantSummary> {
     const rows: unknown = await this.repo.manager.query(
       `
-      SELECT t.id AS tenantId,
-             EXISTS (
-               SELECT 1
-               FROM contract_tenants ct
-               INNER JOIN contracts c ON c.id = ct.contract_id
-               WHERE ct.tenant_id = t.id
-                 AND ct.left_at IS NULL
-                 AND c.status = 'active'
-             ) AS hasActiveContract
+      SELECT t.id AS tenantId
       FROM tenants t
       WHERE t.user_id = ? AND t.is_active = TRUE
       LIMIT 1
@@ -87,14 +79,12 @@ export class UserRepository {
       [userId],
     );
 
-    const match = (
-      rows as Array<{ tenantId: number | string; hasActiveContract: number }>
-    )[0];
+    const match = (rows as Array<{ tenantId: number | string }>)[0];
     if (!match) {
       return { isTenant: false, tenantId: null };
     }
     return {
-      isTenant: Boolean(Number(match.hasActiveContract)),
+      isTenant: true,
       tenantId: Number(match.tenantId),
     };
   }

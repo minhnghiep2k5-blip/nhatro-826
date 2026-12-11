@@ -41,12 +41,7 @@ git commit -m "Complete Nha tro 826 fullstack app with AI Chatbot"
    - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự)
    - `COOKIE_SECURE=true`
    - `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `LLM_API_KEY=<key-cua-ban>`
-4. Sau khi deploy xong, mở Shell trên Render (hoặc trỏ `DB_*` từ máy local sang Aiven) chạy 1 lần:
-   ```bash
-   npm run migration:run
-   npm run seed:base
-   npm run seed:demo
-   ```
+4. Với DB hosting đang dùng: không chạy seed. Kiểm migration cần áp dụng và sao lưu trước thay đổi schema. Seed base/demo hiện từ chối NODE_ENV=production và demo chỉ chạy khi ALLOW_DEMO_SEED=true trên DB thử mới. Chuẩn bị dữ liệu thử bằng backend/test/prepare-week6.cjs trên MySQL cục bộ; không đổi NODE_ENV của hosting để vượt chặn seed. Cấp tài khoản quản trị và dữ liệu thực qua quy trình vận hành riêng, không dùng mật khẩu mẫu làm cấu hình production.
 
 ### Bước 4: Deploy Frontend lên Vercel
 1. Vào https://vercel.com → **Add New Project** → chọn repo GitHub.
@@ -74,10 +69,8 @@ cp backend/.env.example .env
 # 4. Build & khởi chạy toàn bộ stack (MySQL + Backend + Frontend + Nginx)
 docker compose up -d --build
 
-# 5. Chạy migration & seed dữ liệu mẫu PI 4.2
-docker compose exec backend npm run migration:run
-docker compose exec backend npm run seed:base
-docker compose exec backend npm run seed:demo
+# 5. Áp dụng migration đã rà soát bằng môi trường có source và devDependencies.
+# Không chạy seed trong container production; tạo bộ demo ở DB cục bộ riêng.
 
 # 6. Bật HTTPS miễn phí bằng Certbot (Let's Encrypt) hoặc Cloudflare Proxy
 # 7. Bật backup MySQL tự động 02:00 hằng ngày:

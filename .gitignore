@@ -42,3 +42,4 @@ __pycache__/
 report/sources/*
 !report/sources/README.md
 !report/sources/Ke-hoach-H01.md
+/backend/uploads/private-week6/
