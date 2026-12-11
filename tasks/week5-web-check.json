@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-11",
+  "online": [
+    {
+      "width": 360,
+      "rooms": "pass",
+      "detailWater": "Nước · 1 phòng/tháng\n15.000 ₫",
+      "chatFocusEscape": "pass"
+    },
+    {
+      "width": 768,
+      "rooms": "pass",
+      "detailWater": "Nước · 1 phòng/tháng\n15.000 ₫",
+      "chatFocusEscape": "pass"
+    },
+    {
+      "width": 1280,
+      "rooms": "pass",
+      "detailWater": "Nước · 1 phòng/tháng\n15.000 ₫",
+      "chatFocusEscape": "pass"
+    }
+  ],
+  "mockedAdmin": [
+    {
+      "width": 360,
+      "overflow": "none",
+      "paidCancelHidden": true,
+      "focusTrapEscapeRestore": true
+    },
+    {
+      "width": 768,
+      "overflow": "none",
+      "paidCancelHidden": true,
+      "focusTrapEscapeRestore": true
+    },
+    {
+      "width": 1280,
+      "overflow": "none",
+      "paidCancelHidden": true,
+      "focusTrapEscapeRestore": true
+    }
+  ],
+  "errors": [],
+  "unexpectedApi": [],
+  "browser": "158.0.8127.109",
+  "cancelMutation": "Mock API: trim, preserve reason on error, retry succeeds",
+  "status": "passed"
+}

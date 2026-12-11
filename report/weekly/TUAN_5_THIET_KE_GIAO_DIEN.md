@@ -4,7 +4,7 @@ Lịch kế hoạch 10–16/12/2026; cập nhật thực tế 11/12/2026. Phạm
 
 ## 1 Căn cứ và quyết định giao diện
 
-Đối chiếu H01, kế hoạch bổ sung, 5 UC tuần 3, TK-01..06 tuần 4 và GT-01..14. Dùng tông xanh đậm, nền kem sáng theo website hiện hành, giá tiền nổi bật, nút chính gần thông tin cần quyết định. Mỗi màn hình có một tiêu đề chính; nhãn trạng thái bằng chữ, không phụ thuộc màu. Bố cục hai cột chuyển một cột dưới 650px; điều khiển tối thiểu 44px, focus rõ, có liên kết bỏ qua điều hướng. Đây là quy định thiết kế; chưa ghi đạt kiểm trình duyệt thực tế cho bản sửa ngày 11/12.
+Đối chiếu H01, kế hoạch bổ sung, 5 UC tuần 3, TK-01..06 tuần 4 và GT-01..14. Dùng tông xanh đậm, nền kem sáng theo website hiện hành, giá tiền nổi bật, nút chính gần thông tin cần quyết định. Mỗi màn hình có một tiêu đề chính; nhãn trạng thái bằng chữ, không phụ thuộc màu. Bố cục hai cột chuyển một cột dưới 650px; điều khiển tối thiểu 44px, focus rõ, có liên kết bỏ qua điều hướng. Đã kiểm trình duyệt ngày 11/12 sau khi người dùng cho phép Playwright; xem phần kết quả và minh chứng.
 
 Tất cả dữ liệu prototype là mô phỏng, lưu trong bộ nhớ trang. Không gọi API, không gửi dữ liệu cá nhân, không giữ phòng hoặc thu tiền. Bảng thử trạng thái là công cụ duyệt thiết kế, không phải điều khiển của sản phẩm thực. Nước luôn 15.000 đồng/phòng/tháng; điện và dịch vụ khác là số liệu demo. Nội quy chưa xác minh không được viết thành quy định nhà trọ.
 
@@ -45,14 +45,14 @@ Bổ sung nhãn truy cập cho bộ lọc kỳ, trạng thái và phương thứ
 | Frontend npm run lint | Đạt |
 | node report/scripts/check-week5-mockup.cjs | 13 kiểm tra logic đạt: 6 màn hình, ảnh tồn tại, ngân sách chặt/bao gồm, sức chứa, retry, quyền khách, chia sẻ yêu cầu, số dư, QR, nước chưa chốt, trạng thái đề xuất và AI lỗi |
 | Phương pháp kiểm mockup | Node VM với DOM stub, kiểm syntax và logic. Không phải E2E, không chứng minh HTML validation native hoặc layout |
-| Trình duyệt và ảnh mới | Chưa kiểm: công cụ báo native pipe/browser host unavailable. Chưa có ảnh chụp bản 11/12; ảnh ui_1..6 cũ là tư liệu lịch sử, không dùng chứng minh bản mới |
+| Trình duyệt và ảnh mới | Đạt Chrome qua Playwright: 18 tổ hợp màn hình/kích thước, 7 nhóm kịch bản; online public và React fixture đạt. Ảnh mới trong images/week5-browser; ảnh ui_1..6 cũ giữ lịch sử |
 | GitHub/hosting tuần 4 | Commit 667f68d đã push, Vercel status success; frontend HTTP 200. Đợt kiểm đầu water=null; đã sửa dữ liệu và ngày qua bản 58afd48, xem mục cập nhật cuối báo cáo |
 
 Đợt 08/12 đã từng ghi kiểm trình duyệt và 27 unit test; đó là bằng chứng bản cũ, không thay kiểm bản này. Backend 54/54 thuộc tuần 4, không dùng để chứng minh các nhánh UI mới.
 
 ## 6 Theo dõi liên tuần
 
-TD-09 đã có đủ sáu thiết kế tương tác và nối góc nhìn chủ trọ; còn nghiệm thu trực quan, ảnh và người thử tự hoàn thành. TD-07 chưa đóng: cần 360/768/1280px, Tab/Enter/Escape, validation native và dialog thật khi công cụ trình duyệt hoạt động; kiểm lại tuần 6 và 8. TD-04 đã đồng bộ UI hủy với server, còn cạnh tranh thu/hủy và lập lại ở tuần 7–8. TD-08 đã sửa dữ liệu giá nước online; còn cấu hình SMTP/LLM, quyền lưu trữ và phục hồi backup.
+TD-09 đã đủ sáu thiết kế, luồng hai phía và kiểm trực quan nội bộ; chưa có nghiệm thu GVHD hoặc nghiên cứu người dùng cuối. TD-07 đã kiểm 360/768/1280px, native validation, Tab/Enter và dialog Tab/Shift+Tab/Escape; còn hiệu năng và kiểm sâu tuần 8–9. TD-04 đã đồng bộ UI hủy với server, còn cạnh tranh thu/hủy và lập lại ở tuần 7–8. TD-08 đã sửa dữ liệu giá nước online; còn cấu hình SMTP/LLM, quyền lưu trữ và phục hồi backup.
 
 Tuần 6 ưu tiên migration/dữ liệu phòng, tài khoản và phân quyền, kiểm đủ luồng phòng–yêu cầu với MySQL. Giữ TD-02/03/11 để triển khai tuần 6–7 theo TK, không bổ sung nhãn đã hoàn tất khi mới có mockup. Khảo sát chủ trọ vẫn mô phỏng, không có chữ ký hoặc xác nhận thực địa.
 
@@ -63,3 +63,13 @@ Tuần 6 ưu tiên migration/dữ liệu phòng, tài khoản và phân quyền,
 Phát hiện tiếp GET trả ngày 2026-12-10 dù POST nhận 2026-12-11. Tái hiện MySQL tại TZ=UTC: mysql2 đọc DATE thành Date ở +07:00, TypeORM lấy ngày địa phương UTC nên lùi một ngày. Sửa cả cấu hình Nest và CLI bằng dateStrings=['DATE']; DATETIME vẫn là Date. Kiểm read-only bốn ngày (thông thường, đầu/cuối năm, năm nhuận) ở UTC và Asia/Ho_Chi_Minh đều đạt. Script backend/test/calendar-date.integration.cjs dùng MySQL cấu hình hiện hành, chỉ SELECT; deploy/check-public-pricing.cjs kiểm public pricing và chi tiết phòng, có EXPECTED_WATER_DATE để kiểm ngày sau deploy.
 
 Trực quan vẫn chưa kiểm: cua.getState và mở trình duyệt tích hợp đều báo browser host unavailable; đã đề nghị người dùng mở lại ứng dụng/trình duyệt. Không coi kiểm HTTP hoặc unit test là kiểm layout/bàn phím. TD-07/09 vẫn mở. TD-08 đã xử lý dữ liệu nước; SMTP, provider, storage và backup vẫn cần kiểm riêng. Bản sửa ngày đã push ở commit 58afd48. Backend đạt 54/54 unit test, build và lint hai tệp cấu hình; kiểm MySQL read-only tám trường hợp qua hai múi giờ đạt. Đã xác minh backend online nhận bản sửa: GET /pricing trả nước per_room=15000, effectiveFrom=2026-12-11; chi tiết phòng trả cùng phương thức/đơn giá (không có trường ngày hiệu lực trong DTO); script kiểm với EXPECTED_WATER_DATE đạt. Lỗi dữ liệu nước và lệch ngày đã xử lý; kiểm trực quan vẫn chờ kết nối trình duyệt.
+
+## Hoàn tất kiểm trình duyệt tuần 5 ngày 11/12/2026
+
+Người dùng đã cho phép dùng Playwright sau khi CUA không kết nối. Đã chạy Chrome 158.0.8127.109 trong profile kiểm thử riêng. Sáu mockup × ba độ rộng 360/768/1280px đều không tràn ngang, mỗi màn hình có một h1 và ảnh tải đủ. Bảy nhóm kịch bản trình duyệt đạt: ngân sách, native validation (tên/điện thoại/ngày/sức chứa), khách chưa đăng nhập và gửi/hẹn xem cùng yêu cầu, tải/lỗi/rỗng, trạng thái hợp đồng/hóa đơn, AI lỗi/fallback và Tab/Enter. Không có pageerror.
+
+Website online: danh sách/chi tiết phòng và mở/đóng chatbot đạt ở ba độ rộng; bảng chi phí hiện 15.000 đồng/phòng/tháng. Phiên online chỉ cho GET/HEAD; refresh bị chặn trong bài kiểm để giữ khách vãng lai, không gửi chat/yêu cầu thuê hoặc thanh toán thật. React cục bộ dùng API fixture: ẩn hủy với hóa đơn đã thu, lý do trắng bị chặn, trim khi gửi, giữ lý do khi API lỗi và retry thành công. Đã bổ sung vòng focus Tab/Shift+Tab cho Modal; cả ba độ rộng đạt Escape và trả focus về nút mở. Build/lint frontend đạt. Bảng quản trị cuộn ngang trong vùng bảng trên mobile, trang không tràn ngang.
+
+Bằng chứng máy đọc: tasks/week5-browser-check.json và tasks/week5-web-check.json; scripts tái chạy tại report/scripts/check-week5-browser.cjs và check-week5-web.cjs, cần PLAYWRIGHT_MODULE_PATH trỏ playwright-core có sẵn; script web cần Vite ở 127.0.0.1:5173. Ảnh mới ở report/images/week5-browser, phân biệt mockup, online và React fixture trong README. Các ảnh đã được xem để kiểm bố cục; không coi các phép kiểm này là chứng nhận WCAG, p95 hoặc kiểm provider AI.
+
+TD-09 hoàn thành bộ đầu ra thiết kế và kiểm nội bộ PI 2.3; chưa có xác nhận nghiệm thu của GVHD/người dùng cuối. TD-07 hoàn thành phần responsive/bàn phím tuần 5 trong phạm vi trên; vẫn mở đo hiệu năng và kiểm sâu tuần 8–9. TD-04 còn kiểm cạnh tranh MySQL và lập lại hóa đơn. TD-08 đã sửa nước/ngày online; còn SMTP, LLM, storage và phục hồi backup. Không thay các trạng thái TK đề xuất thành chức năng đã triển khai.

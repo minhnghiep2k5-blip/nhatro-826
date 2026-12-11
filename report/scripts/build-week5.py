@@ -59,7 +59,7 @@ def build():
     h('1 Kết quả thực hiện')
     p('Đã cập nhật prototype HTML tương tác gồm sáu màn hình theo H01, nối tìm phòng, xem chi tiết, gửi yêu cầu và góc nhìn chủ trọ xử lý yêu cầu mẫu. Màu xanh đậm, nền kem sáng và bảng chi phí thống nhất website. HTML là công cụ thiết kế tương đương, không có tệp Figma mới.')
     p('Đã bổ sung trạng thái tải, rỗng, lỗi, quyền, gửi thành công và các trạng thái hợp đồng, hóa đơn đề xuất từ tuần 4. Website thực sửa hộp thoại hủy hóa đơn, nhãn bộ lọc và điều kiện số tiền thu. Frontend build/lint và 13 kiểm tra logic prototype đạt.')
-    p('Chưa nghiệm thu đầy đủ PI 2.3: công cụ trình duyệt không kết nối được, còn kiểm trực quan, bàn phím, validation native và ảnh bản mới. Không dùng ảnh cũ hoặc kiểm logic thay cho bằng chứng chạy trên trình duyệt.')
+    p('Đã kiểm Chrome qua Playwright với sự đồng ý của người dùng: sáu màn hình ở 360/768/1280px, native validation và bảy nhóm kịch bản đạt. Có ảnh minh chứng mới. Hoàn thành đầu ra thiết kế nội bộ PI 2.3; chưa có nghiệm thu GVHD/người dùng cuối.')
     h('2 Căn cứ và dữ liệu')
     p('Căn cứ H01, Ke-hoach-H01.md, đặc tả 5 UC tuần 3, TK-01..06 tuần 4 và GT-01..14. Phỏng vấn chủ trọ là mô phỏng, không có xác nhận thực địa. Nước 15.000 đồng/phòng/tháng theo người dùng; điện và các dịch vụ khác là số liệu minh họa.')
     p('Prototype không gọi API, không gửi thông tin cá nhân, không giữ chỗ hoặc thu tiền. Dữ liệu yêu cầu chỉ tồn tại trong bộ nhớ trang. Các trạng thái planned, closing và chờ chốt nước có nhãn đề xuất chưa có API.')
@@ -83,13 +83,20 @@ def build():
     table(['Kiểm tra', 'Kết quả và giới hạn'], [
         ('Build và lint frontend', 'Đạt TypeScript/Vite và ESLint. Vite cảnh báo thời gian plugin Babel, không phải lỗi build.'),
         ('13 kiểm logic prototype', 'Đạt bằng Node VM/DOM stub: màn hình, ảnh, lọc, trạng thái, chia sẻ yêu cầu, số dư, QR và AI. Không phải kiểm trình duyệt.'),
-        ('Trực quan và bàn phím', 'Chưa kiểm bản mới do native pipe/browser host unavailable. Còn 360/768/1280px, Tab/Enter/Escape và native validation; chưa có ảnh mới.'),
+        ('Trực quan và bàn phím', '18 tổ hợp màn hình/kích thước và 7 nhóm kịch bản đạt. Online public và React fixture đạt; Modal được bổ sung vòng Tab/Shift+Tab, Escape trả focus. Không có lỗi JavaScript.'),
         ('Hosting cập nhật 11/12', 'Đã sửa giá nước qua API quản trị và đọc DATE trên UTC (58afd48). Pricing/chi tiết phòng online trả per_room=15000, ngày 2026-12-11. Backend 54/54 test, build/lint và kiểm ngày ở hai múi giờ đạt.'),
     ], [4,12.5])
     h('6 Công việc tiếp theo')
-    p('TD-07/09: kiểm trực quan, chụp ảnh và thử luồng với người dùng khi trình duyệt hoạt động, rà lại tuần 6/8. TD-04: còn kiểm cạnh tranh thu/hủy, lập lại hóa đơn tuần 7–8. TD-02/03/11: triển khai gia hạn, quyết toán, phân bổ nước và giữ chỗ nguyên tử tuần 6–7.')
+    p('TD-09 hoàn thành thiết kế và kiểm nội bộ; còn nghiệm thu với GVHD/người dùng cuối. TD-07 còn đo hiệu năng và kiểm sâu tuần 8–9. TD-04: còn kiểm cạnh tranh thu/hủy, lập lại hóa đơn tuần 7–8. TD-02/03/11: triển khai gia hạn, quyết toán, phân bổ nước và giữ chỗ nguyên tử tuần 6–7.')
     p('Tuần 6 tập trung MySQL, dữ liệu phòng, tài khoản và quyền; kiểm luồng dùng API thật. TD-08 đã sửa giá nước hosting; còn SMTP, LLM và phục hồi backup. Không seed/reset CSDL đang dùng.')
     p('Hồ sơ: report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md, TUAN_5_MOCKUP.html; Chương 3 mục 3.3; tasks/theo-doi-cap-nhat-theo-tuan.md; tasks/acceptance-report.md. Kiểm logic bằng node report/scripts/check-week5-mockup.cjs.')
+    doc.add_page_break()
+    h('7 Minh chứng giao diện trên trình duyệt')
+    p('Ảnh prototype dữ liệu mô phỏng ở 1280px. Đủ sáu màn hình và các bản 360/768px lưu tại report/images/week5-browser; Chương 3 mục 3.3.5 có đủ sáu hình.')
+    doc.add_picture(str(R/'images/week5-browser/phong-1280.png'), width=Cm(14))
+    p('Danh sách phòng với giá, sức chứa và bộ lọc ngân sách.')
+    doc.add_picture(str(R/'images/week5-browser/chat-1280.png'), width=Cm(14))
+    p('Trợ lý trong prototype gợi ý phòng theo ngân sách; không phải bằng chứng gọi nhà cung cấp AI thật.')
     out = R/'deliverables/Bao_Cao_Tien_Do_Tuan_5_Nha_Tro_826.docx'
     doc.save(out)
     print(out)

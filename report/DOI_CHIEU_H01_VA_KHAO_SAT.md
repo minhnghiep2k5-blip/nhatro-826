@@ -1,3 +1,7 @@
+# Kết quả kiểm giao diện PI 2.3 ngày 11/12/2026
+
+Đã dùng Playwright theo đồng ý của người dùng để kiểm sáu mockup ở 360/768/1280px (18 tổ hợp), native validation và bảy nhóm luồng. Ảnh mới ở report/images/week5-browser. Website online public kiểm danh sách/chi tiết/chat; React cục bộ với API fixture kiểm hủy hóa đơn và bàn phím. Không có pageerror. Đã bổ sung vòng focus Modal, build/lint đạt; Vercel triển khai thành công commit 70665cc. PI 2.3 hoàn thành đầu ra thiết kế nội bộ; TD-07 còn hiệu năng, TD-04 còn tranh chấp MySQL và các phần nghiệp vụ chưa triển khai vẫn theo lịch tuần 6–8. Không coi đây là nghiệm thu GVHD hoặc kiểm LLM thật. Các mục dưới giữ lịch sử.
+
 # Cập nhật PI 2.3 tuần 5 ngày 11/12/2026
 
 Đã bổ sung sáu mockup HTML theo H01, bảng trạng thái và luồng khách gửi/chủ trọ hẹn xem mẫu theo Ke-hoach-H01. Chương 3 mục 3.3 và báo cáo tuần 5 đồng bộ. Frontend build/lint, 13 kiểm logic đạt; chưa nghiệm thu trực quan, bàn phím và ảnh bản mới do công cụ trình duyệt không kết nối. Không dùng ảnh cũ chứng minh bản mới. planned/closing/chốt nước là thiết kế chưa có API; nước 15.000 đồng/phòng/tháng. Chi tiết report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md. Phần dưới giữ lịch sử đối chiếu.

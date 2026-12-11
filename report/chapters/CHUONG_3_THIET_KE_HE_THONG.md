@@ -227,6 +227,22 @@ UI-06 có tải, kết quả, không kết quả, lỗi và fallback minh họa.
 
 ### 3.3.4 Kiểm chứng và phần cần bổ sung
 
-Frontend build/lint đạt; 13 kiểm logic prototype qua Node VM/DOM stub đạt, không thay kiểm trình duyệt. Công cụ trình duyệt ngày 11/12 không kết nối được nên chưa kiểm trực quan sáu màn hình, bàn phím hoặc validation native và chưa chụp ảnh bản mới. Các ảnh ui_1..6 trong kho là tư liệu bản trước, không dùng làm bằng chứng giao diện hiện hành.
+Frontend build/lint và 13 kiểm logic đạt. Sau khi người dùng cho phép Playwright, đã kiểm Chrome 158 ở 360/768/1280px: 18 tổ hợp sáu màn hình không tràn, ảnh tải đủ; 7 nhóm kịch bản gồm native validation, gửi/hẹn xem, ngân sách, trạng thái và bàn phím đạt. Website online kiểm danh sách, chi tiết hiển thị nước và chat mở/đóng. React cục bộ với API fixture kiểm hủy hóa đơn và vòng focus Modal; không thay đổi dữ liệu online. Không có lỗi JavaScript trong các lượt kiểm.
 
-Đặc tả màn hình, kịch bản và bằng chứng ở report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md. TD-07/09 còn bước kiểm 360/768/1280px và chụp ảnh khi trình duyệt hoạt động; không ghi PI 2.3 đã nghiệm thu đầy đủ. TD-02/03/11 triển khai tiếp 6–7; TD-04 kiểm cạnh tranh tuần 7–8. Cập nhật sau triển khai ngày 11/12: đã thêm bản giá nước qua API quản trị và sửa đọc DATE trên host UTC. /pricing online trả per_room=15000, effectiveFrom=2026-12-11; chi tiết phòng trả cùng phương thức và đơn giá; giữ lịch sử giá cũ và snapshot hóa đơn. Kiểm MySQL read-only ở hai múi giờ đạt; backend 54/54 test, build/lint đạt.
+Ảnh mới ở report/images/week5-browser; bằng chứng JSON ở tasks/week5-browser-check.json và week5-web-check.json. TD-09 hoàn thành đầu ra thiết kế nội bộ, chưa có nghiệm thu GVHD/người dùng cuối. TD-07 còn đo p95 và kiểm sâu tuần 8–9; TD-02/03/11 triển khai tiếp 6–7; TD-04 kiểm cạnh tranh MySQL 7–8. Cập nhật sau triển khai ngày 11/12: đã thêm bản giá nước qua API quản trị và sửa đọc DATE trên host UTC. /pricing online trả per_room=15000, effectiveFrom=2026-12-11; chi tiết phòng trả cùng phương thức và đơn giá; giữ lịch sử giá cũ và snapshot hóa đơn. Kiểm MySQL read-only ở hai múi giờ đạt; backend 54/54 test, build/lint đạt.
+
+### 3.3.5 Minh chứng sáu mockup hiện hành
+
+Các ảnh dưới chụp từ prototype dữ liệu mô phỏng, không phải sáu luồng production đã nghiệm thu. Bản 360/768px và ảnh website online lưu riêng trong thư mục minh chứng.
+
+![Danh sách phòng trong prototype tuần 5 ở 1280px](../images/week5-browser/phong-1280.png)
+
+![Chi tiết phòng trong prototype tuần 5 ở 1280px](../images/week5-browser/chi-tiet-1280.png)
+
+![Đăng ký thuê trong prototype tuần 5 ở 1280px](../images/week5-browser/dang-ky-1280.png)
+
+![Hợp đồng trong prototype tuần 5 ở 1280px](../images/week5-browser/hop-dong-1280.png)
+
+![Hóa đơn trong prototype tuần 5 ở 1280px](../images/week5-browser/hoa-don-1280.png)
+
+![Trợ lý AI trong prototype tuần 5 ở 1280px](../images/week5-browser/chat-1280.png)

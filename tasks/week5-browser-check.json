@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-11",
+  "method": "Isolated Chrome via Playwright; prototype data only",
+  "layouts": [
+    {
+      "screen": "phong",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "chi-tiet",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "dang-ky",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "hop-dong",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "hoa-don",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "chat",
+      "width": 360,
+      "content": 360
+    },
+    {
+      "screen": "phong",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "chi-tiet",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "dang-ky",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "hop-dong",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "hoa-don",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "chat",
+      "width": 768,
+      "content": 768
+    },
+    {
+      "screen": "phong",
+      "width": 1280,
+      "content": 1280
+    },
+    {
+      "screen": "chi-tiet",
+      "width": 1280,
+      "content": 1280
+    },
+    {
+      "screen": "dang-ky",
+      "width": 1280,
+      "content": 1280
+    },
+    {
+      "screen": "hop-dong",
+      "width": 1280,
+      "content": 1280
+    },
+    {
+      "screen": "hoa-don",
+      "width": 1280,
+      "content": 1280
+    },
+    {
+      "screen": "chat",
+      "width": 1280,
+      "content": 1280
+    }
+  ],
+  "checks": [
+    "Strict/inclusive budget and selected room navigation",
+    "Native validation rejects missing name, invalid phone, past date and excess capacity",
+    "Guest blocked; successful request shared with landlord and scheduled once",
+    "Loading, error/retry and empty list",
+    "Contract proposals, paid/partial and unfinalized water",
+    "AI failure clears cards; fallback remains labelled",
+    "Keyboard Tab/Enter navigation moves focus to active heading"
+  ],
+  "errors": [],
+  "browser": "158.0.8127.109",
+  "status": "passed"
+}
