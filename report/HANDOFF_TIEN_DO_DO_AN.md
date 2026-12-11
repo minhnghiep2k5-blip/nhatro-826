@@ -1,3 +1,7 @@
+### Xác minh GitHub và hosting tuần 6
+
+Commit mã nguồn 9765865 đã push main. Vercel báo success, bundle online có thao tác Sửa hồ sơ. Backend online chuyển isTenant của tài khoản demo có hồ sơ liên kết từ false trước deploy sang true sau deploy; đã đăng xuất phiên kiểm. Kiểm công khai /pricing và chi tiết phòng đạt nước per_room=15000, ngày hiệu lực 2026-12-11. Không seed hoặc sửa dữ liệu phòng/khách/hợp đồng trên hosting. Bằng chứng tasks/week6-hosting-check.json; đây là smoke check, không thay kiểm SMTP/LLM/storage/backup hoặc toàn bộ E2E production.
+
 ## Cập nhật tuần 6 ngày 11/12/2026
 
 Thực hiện sớm tuần 6 theo lịch H01 17–23/12. Đã dựng schema MySQL riêng từ rỗng, 24 bảng nghiệp vụ + 2 kỹ thuật, 34 FK/8 CHECK; seed mới 10 phòng/20 khách/20 hợp đồng/20 hóa đơn, 30 liên kết tiện ích. Seed demo có transaction và chặn chạy trên DB đã có dữ liệu/production; không reset DB đang dùng hoặc hosting.

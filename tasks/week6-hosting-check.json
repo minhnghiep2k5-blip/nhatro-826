@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-11",
+  "commit": "9765865",
+  "backend": "isTenant=true for linked historical demo customer",
+  "businessDataMutations": false,
+  "status": "passed",
+  "frontend": "Vercel status success for 9765865; hosted tenant bundle contains edit-profile UI",
+  "backendBeforeDeploy": {
+    "isTenant": false,
+    "hasLinkedTenant": true
+  },
+  "backendAfterDeploy": {
+    "isTenant": true,
+    "hasLinkedTenant": true
+  },
+  "pricing": {
+    "water": 15000,
+    "method": "per_room",
+    "effectiveFrom": "2026-12-11"
+  },
+  "authSession": "Demo customer login, GET /auth/me, logout; no account/profile/room mutations",
+  "scope": "Smoke verification, not full production E2E"
+}

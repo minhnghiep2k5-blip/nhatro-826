@@ -58,3 +58,7 @@ TD-02/03/04/11 tiếp tục tuần 7: gia hạn đúng ngày/chỉ số, tiền 
 Trong backend: node test/prepare-week6.cjs tạo schema mới; node test/audit-week6.cjs kiểm schema được ghi trong evidence. Đặt DB_NAME theo evidence và NODE_ENV=test, UPLOAD_PRIVATE_DIR trỏ thư mục kiểm riêng không công khai rồi chạy npx jest --config test/jest-e2e.json --runInBand --testPathPatterns week6-foundation.
 
 Kiểm UI cần backend dùng đúng schema thử ở cổng 3006, CORS_ORIGIN=http://127.0.0.1:5176; Vite cổng 5176 với VITE_API_BASE_URL=http://127.0.0.1:3006/api/v1. Đặt WEEK6_DATABASE bằng schema trong evidence và PLAYWRIGHT_MODULE_PATH trỏ playwright-core rồi chạy node report/scripts/check-week6-web.cjs. Không trỏ các bài kiểm ghi dữ liệu vào hosting.
+
+### Xác minh GitHub và hosting tuần 6
+
+Commit mã nguồn 9765865 đã push main. Vercel báo success, bundle online có thao tác Sửa hồ sơ. Backend online chuyển isTenant của tài khoản demo có hồ sơ liên kết từ false trước deploy sang true sau deploy; đã đăng xuất phiên kiểm. Kiểm công khai /pricing và chi tiết phòng đạt nước per_room=15000, ngày hiệu lực 2026-12-11. Không seed hoặc sửa dữ liệu phòng/khách/hợp đồng trên hosting. Bằng chứng tasks/week6-hosting-check.json; đây là smoke check, không thay kiểm SMTP/LLM/storage/backup hoặc toàn bộ E2E production.

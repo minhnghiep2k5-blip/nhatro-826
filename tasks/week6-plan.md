@@ -15,4 +15,6 @@ TD-05 xử lý bộ demo và nguồn tiện ích; dữ liệu cũ R98620 chỉ k
 - [x] W6-01 Migration/seed mới và dữ liệu có bằng chứng.
 - [x] W6-02 API tài khoản, phòng, khách và quyền được kiểm với MySQL.
 - [x] W6-03 Giao diện kết nối API thật được kiểm.
-- [ ] W6-04 Báo cáo/tiến độ/triển khai cập nhật đúng kết quả.
+- [x] W6-04 Báo cáo/tiến độ/triển khai cập nhật đúng kết quả.
+
+Đã xuất báo cáo tuần 6 bốn trang và cập nhật báo cáo tổng hợp 66 trang; kiểm hình các trang thay đổi. Mã nguồn 9765865 đã push và xác minh Vercel/backend online; xem week6-hosting-check.json. Các TD còn mở được ghi trong báo cáo, không đóng nhầm theo kết quả CRUD.
