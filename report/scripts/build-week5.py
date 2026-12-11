@@ -84,11 +84,11 @@ def build():
         ('Build và lint frontend', 'Đạt TypeScript/Vite và ESLint. Vite cảnh báo thời gian plugin Babel, không phải lỗi build.'),
         ('13 kiểm logic prototype', 'Đạt bằng Node VM/DOM stub: màn hình, ảnh, lọc, trạng thái, chia sẻ yêu cầu, số dư, QR và AI. Không phải kiểm trình duyệt.'),
         ('Trực quan và bàn phím', 'Chưa kiểm bản mới do native pipe/browser host unavailable. Còn 360/768/1280px, Tab/Enter/Escape và native validation; chưa có ảnh mới.'),
-        ('GitHub và hosting tuần 4', 'Đã push 667f68d; Vercel báo success, frontend HTTP 200. API pricing HTTP 200 nhưng water=null; dữ liệu online chưa đạt nghiệp vụ nước.'),
+        ('Hosting cập nhật 11/12', 'Đã sửa giá nước qua API quản trị và đọc DATE trên UTC (58afd48). Pricing/chi tiết phòng online trả per_room=15000, ngày 2026-12-11. Backend 54/54 test, build/lint và kiểm ngày ở hai múi giờ đạt.'),
     ], [4,12.5])
     h('6 Công việc tiếp theo')
     p('TD-07/09: kiểm trực quan, chụp ảnh và thử luồng với người dùng khi trình duyệt hoạt động, rà lại tuần 6/8. TD-04: còn kiểm cạnh tranh thu/hủy, lập lại hóa đơn tuần 7–8. TD-02/03/11: triển khai gia hạn, quyết toán, phân bổ nước và giữ chỗ nguyên tử tuần 6–7.')
-    p('Tuần 6 tập trung MySQL, dữ liệu phòng, tài khoản và quyền; kiểm luồng dùng API thật. TD-08 còn sửa dữ liệu giá nước hosting, SMTP, LLM và phục hồi backup. Không seed/reset CSDL đang dùng.')
+    p('Tuần 6 tập trung MySQL, dữ liệu phòng, tài khoản và quyền; kiểm luồng dùng API thật. TD-08 đã sửa giá nước hosting; còn SMTP, LLM và phục hồi backup. Không seed/reset CSDL đang dùng.')
     p('Hồ sơ: report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md, TUAN_5_MOCKUP.html; Chương 3 mục 3.3; tasks/theo-doi-cap-nhat-theo-tuan.md; tasks/acceptance-report.md. Kiểm logic bằng node report/scripts/check-week5-mockup.cjs.')
     out = R/'deliverables/Bao_Cao_Tien_Do_Tuan_5_Nha_Tro_826.docx'
     doc.save(out)

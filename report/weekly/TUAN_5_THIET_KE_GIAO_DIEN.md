@@ -46,13 +46,13 @@ Bổ sung nhãn truy cập cho bộ lọc kỳ, trạng thái và phương thứ
 | node report/scripts/check-week5-mockup.cjs | 13 kiểm tra logic đạt: 6 màn hình, ảnh tồn tại, ngân sách chặt/bao gồm, sức chứa, retry, quyền khách, chia sẻ yêu cầu, số dư, QR, nước chưa chốt, trạng thái đề xuất và AI lỗi |
 | Phương pháp kiểm mockup | Node VM với DOM stub, kiểm syntax và logic. Không phải E2E, không chứng minh HTML validation native hoặc layout |
 | Trình duyệt và ảnh mới | Chưa kiểm: công cụ báo native pipe/browser host unavailable. Chưa có ảnh chụp bản 11/12; ảnh ui_1..6 cũ là tư liệu lịch sử, không dùng chứng minh bản mới |
-| GitHub/hosting tuần 4 | Commit 667f68d đã push, Vercel status success; frontend HTTP 200. API pricing HTTP 200 nhưng water=null, chưa đạt nghiệp vụ nước online |
+| GitHub/hosting tuần 4 | Commit 667f68d đã push, Vercel status success; frontend HTTP 200. Đợt kiểm đầu water=null; đã sửa dữ liệu và ngày qua bản 58afd48, xem mục cập nhật cuối báo cáo |
 
 Đợt 08/12 đã từng ghi kiểm trình duyệt và 27 unit test; đó là bằng chứng bản cũ, không thay kiểm bản này. Backend 54/54 thuộc tuần 4, không dùng để chứng minh các nhánh UI mới.
 
 ## 6 Theo dõi liên tuần
 
-TD-09 đã có đủ sáu thiết kế tương tác và nối góc nhìn chủ trọ; còn nghiệm thu trực quan, ảnh và người thử tự hoàn thành. TD-07 chưa đóng: cần 360/768/1280px, Tab/Enter/Escape, validation native và dialog thật khi công cụ trình duyệt hoạt động; kiểm lại tuần 6 và 8. TD-04 đã đồng bộ UI hủy với server, còn cạnh tranh thu/hủy và lập lại ở tuần 7–8. TD-08 còn dữ liệu giá nước online, cấu hình SMTP/LLM, quyền lưu trữ và phục hồi backup.
+TD-09 đã có đủ sáu thiết kế tương tác và nối góc nhìn chủ trọ; còn nghiệm thu trực quan, ảnh và người thử tự hoàn thành. TD-07 chưa đóng: cần 360/768/1280px, Tab/Enter/Escape, validation native và dialog thật khi công cụ trình duyệt hoạt động; kiểm lại tuần 6 và 8. TD-04 đã đồng bộ UI hủy với server, còn cạnh tranh thu/hủy và lập lại ở tuần 7–8. TD-08 đã sửa dữ liệu giá nước online; còn cấu hình SMTP/LLM, quyền lưu trữ và phục hồi backup.
 
 Tuần 6 ưu tiên migration/dữ liệu phòng, tài khoản và phân quyền, kiểm đủ luồng phòng–yêu cầu với MySQL. Giữ TD-02/03/11 để triển khai tuần 6–7 theo TK, không bổ sung nhãn đã hoàn tất khi mới có mockup. Khảo sát chủ trọ vẫn mô phỏng, không có chữ ký hoặc xác nhận thực địa.
 
@@ -62,5 +62,4 @@ Tuần 6 ưu tiên migration/dữ liệu phòng, tài khoản và phân quyền,
 
 Phát hiện tiếp GET trả ngày 2026-12-10 dù POST nhận 2026-12-11. Tái hiện MySQL tại TZ=UTC: mysql2 đọc DATE thành Date ở +07:00, TypeORM lấy ngày địa phương UTC nên lùi một ngày. Sửa cả cấu hình Nest và CLI bằng dateStrings=['DATE']; DATETIME vẫn là Date. Kiểm read-only bốn ngày (thông thường, đầu/cuối năm, năm nhuận) ở UTC và Asia/Ho_Chi_Minh đều đạt. Script backend/test/calendar-date.integration.cjs dùng MySQL cấu hình hiện hành, chỉ SELECT; deploy/check-public-pricing.cjs kiểm public pricing và chi tiết phòng, có EXPECTED_WATER_DATE để kiểm ngày sau deploy.
 
-Trực quan vẫn chưa kiểm: cua.getState và mở trình duyệt tích hợp đều báo browser host unavailable; đã đề nghị người dùng mở lại ứng dụng/trình duyệt. Không coi kiểm HTTP hoặc unit test là kiểm layout/bàn phím. TD-07/09 vẫn mở. TD-08 đã xử lý dữ liệu nước; SMTP, provider, storage và backup vẫn cần kiểm riêng. Trạng thái triển khai bản sửa ngày sẽ được cập nhật sau kiểm online.
-
+Trực quan vẫn chưa kiểm: cua.getState và mở trình duyệt tích hợp đều báo browser host unavailable; đã đề nghị người dùng mở lại ứng dụng/trình duyệt. Không coi kiểm HTTP hoặc unit test là kiểm layout/bàn phím. TD-07/09 vẫn mở. TD-08 đã xử lý dữ liệu nước; SMTP, provider, storage và backup vẫn cần kiểm riêng. Bản sửa ngày đã push ở commit 58afd48. Backend đạt 54/54 unit test, build và lint hai tệp cấu hình; kiểm MySQL read-only tám trường hợp qua hai múi giờ đạt. Đã xác minh backend online nhận bản sửa: GET /pricing trả nước per_room=15000, effectiveFrom=2026-12-11; chi tiết phòng trả cùng phương thức/đơn giá (không có trường ngày hiệu lực trong DTO); script kiểm với EXPECTED_WATER_DATE đạt. Lỗi dữ liệu nước và lệch ngày đã xử lý; kiểm trực quan vẫn chờ kết nối trình duyệt.

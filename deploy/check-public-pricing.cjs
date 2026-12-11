@@ -8,16 +8,16 @@ async function get(path) {
   assert.equal(json.success, true);
   return json.data;
 }
-function checkWater(water) {
+function checkWater(water, checkDate = false) {
   assert.ok(water, 'Missing effective water tariff');
   assert.equal(water.pricingMethod, 'per_room');
   assert.equal(Number(water.unitPrice), 15000);
-  if (process.env.EXPECTED_WATER_DATE) {
+  if (checkDate && process.env.EXPECTED_WATER_DATE) {
     assert.equal(water.effectiveFrom, process.env.EXPECTED_WATER_DATE);
   }
 }
 (async () => {
-  checkWater((await get('/pricing')).water);
+  checkWater((await get('/pricing')).water, true);
   const rooms = await get('/rooms?limit=1');
   assert.ok(rooms.length > 0, 'No public room available for detail verification');
   checkWater((await get('/rooms/' + encodeURIComponent(rooms[0].slug))).pricing.water);
