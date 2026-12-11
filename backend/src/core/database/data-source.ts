@@ -9,6 +9,7 @@ export const AppDataSource = new DataSource({
   password: process.env.DB_PASSWORD ?? '',
   database: process.env.DB_NAME ?? 'nhatro_826',
   timezone: process.env.DB_TIMEZONE ?? '+07:00',
+  dateStrings: ['DATE'],
   charset: 'utf8mb4',
   ssl:
     process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,

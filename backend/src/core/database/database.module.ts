@@ -14,6 +14,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         password: config.get<string>('database.password', ''),
         database: config.get<string>('database.name', 'nhatro_826'),
         timezone: config.get<string>('database.timezone', '+07:00'),
+        // Calendar dates must not become instants and shift on UTC hosts.
+        dateStrings: ['DATE'],
         charset: 'utf8mb4',
         ssl: config.get<boolean>('database.ssl', false)
           ? { rejectUnauthorized: false }

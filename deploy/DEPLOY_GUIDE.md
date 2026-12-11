@@ -1,3 +1,11 @@
+## Kiểm tra bảng giá sau triển khai
+
+Chạy từ gốc repository: `node deploy/check-public-pricing.cjs`. Có thể đặt `API_BASE_URL` để kiểm môi trường khác, `EXPECTED_WATER_DATE=2026-12-11` để kiểm ngày hiệu lực của bản giá đã thêm ngày 11/12/2026. Script chỉ GET, phải đạt nước 15.000 đồng/phòng/tháng ở /pricing và chi tiết phòng.
+
+Nếu nước null, đăng nhập quản trị, kiểm lịch sử đơn giá rồi thêm giá nước per_room 15.000 với ngày hiệu lực đã thống nhất. Không chèn giá giả ở frontend để che lỗi dữ liệu, không seed lại DB đang dùng. Trước ngày hiệu lực API vẫn có thể trả null nếu chưa có bản giá per_room cũ. Giữ snapshot hóa đơn và lịch sử giá.
+
+Lưu ý vận hành: các lệnh seed bên dưới chỉ dành cho CSDL demo mới. Docker production chỉ chứa dist và dependencies production; lệnh migration/seed TypeScript cần môi trường có source và devDependencies, không mặc định chạy được trong Render runtime. Không chạy toàn bộ migration chỉ để chữa một bản giá thiếu khi API quản trị đã hỗ trợ cập nhật.
+
 # Hướng dẫn Triển khai Online (PI 4.1) — Nhà trọ 826
 
 Tài liệu này cung cấp **2 phương án** triển khai hệ thống lên mạng có HTTPS để demo bảo vệ Đồ án Tốt nghiệp.

@@ -35,3 +35,12 @@ PI 2.1/2.2 đã cập nhật thiết kế; TK-01..06 và TK-T01..13 là đầu v
 ## Kết quả tuần 5 ngày 11/12/2026
 
 Đã cập nhật sáu mockup PI 2.3, thêm góc nhìn chủ trọ đọc yêu cầu cùng phiên, các trạng thái lỗi/tải/rỗng/quyền và TK-01/03/04 dạng đề xuất. Website thực sửa modal hủy hóa đơn, nhãn bộ lọc và điều kiện thu tiền. Build/lint frontend và 13 kiểm logic prototype đạt. TD-04 đồng bộ UI nhưng chưa đóng kiểm cạnh tranh. TD-07/09 còn kiểm trình duyệt 360/768/1280px, bàn phím, validation và ảnh: native pipe/browser host đang unavailable, kiểm lại tuần 6/8. TD-08: tuần 4 đã push 667f68d, Vercel success nhưng API online water=null. Không coi dữ liệu hosting đã đúng. Chi tiết báo cáo tuần 5 và HANDOFF.
+
+## Khắc phục bảng giá online ngày 11/12/2026
+
+Đã xác minh qua API quản trị: hosting chỉ có giá nước cũ per_unit 25.000, trong khi PricingService chọn per_room; vì vậy /pricing trả water=null. Đã thêm bản giá id=3, per_room, 15.000 đồng/phòng/tháng, ngày hiệu lực gửi lên 2026-12-11 bằng POST /admin/utility-prices. Giữ nguyên bản cũ id=2; không seed, reset, chạy migration hàng loạt hoặc sửa snapshot hóa đơn. /pricing và chi tiết phòng công khai đều trả mức nước đúng.
+
+Phát hiện tiếp GET trả ngày 2026-12-10 dù POST nhận 2026-12-11. Tái hiện MySQL tại TZ=UTC: mysql2 đọc DATE thành Date ở +07:00, TypeORM lấy ngày địa phương UTC nên lùi một ngày. Sửa cả cấu hình Nest và CLI bằng dateStrings=['DATE']; DATETIME vẫn là Date. Kiểm read-only bốn ngày (thông thường, đầu/cuối năm, năm nhuận) ở UTC và Asia/Ho_Chi_Minh đều đạt. Script backend/test/calendar-date.integration.cjs dùng MySQL cấu hình hiện hành, chỉ SELECT; deploy/check-public-pricing.cjs kiểm public pricing và chi tiết phòng, có EXPECTED_WATER_DATE để kiểm ngày sau deploy.
+
+Trực quan vẫn chưa kiểm: cua.getState và mở trình duyệt tích hợp đều báo browser host unavailable; đã đề nghị người dùng mở lại ứng dụng/trình duyệt. Không coi kiểm HTTP hoặc unit test là kiểm layout/bàn phím. TD-07/09 vẫn mở. TD-08 đã xử lý dữ liệu nước; SMTP, provider, storage và backup vẫn cần kiểm riêng. Trạng thái triển khai bản sửa ngày sẽ được cập nhật sau kiểm online.
+

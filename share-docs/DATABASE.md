@@ -9,6 +9,7 @@
 - **ORM**: TypeORM (NestJS integration)
 - **Architecture**: Feature-based organization
 - **Timezone**: Lưu `DATETIME` theo giờ Việt Nam (`+07:00`), cấu hình thống nhất ở TypeORM `timezone: '+07:00'`
+- **Ngày lịch**: Cột `DATE` được đọc nguyên chuỗi bằng `dateStrings: ['DATE']` trong Nest và CLI, tránh lệch ngày khi host chạy UTC. Cột `DATETIME` vẫn giữ kiểu thời điểm hiện hành.
 - **Money**: `DECIMAL(12,0)` — đơn vị VNĐ, không có phần thập phân
 
 ### Naming Conventions
@@ -520,6 +521,7 @@ status = paid            nếu paid_amount = total_amount
 - **Soft Delete**: `is_active` (users, rooms, tenants, services, amenities, knowledge_base), `is_revoked` (tokens), `status = 'cancelled'` (invoices)
 - **Timestamps**: `created_at`, `updated_at` (TypeORM auto-managed)
 - **Enums**: Stored as `VARCHAR` strings, định nghĩa TypeScript enum ở `common/enums`
+- **Ngày lịch**: Cột `DATE` được đọc nguyên chuỗi bằng `dateStrings: ['DATE']` trong Nest và CLI, tránh lệch ngày khi host chạy UTC. Cột `DATETIME` vẫn giữ kiểu thời điểm hiện hành.
 - **Money**: `DECIMAL(12,0)` VNĐ — map sang `number` qua transformer, không dùng `FLOAT`
 - **Snapshot**: dữ liệu tài chính (`contracts.monthly_rent`, `invoice_items.*`) và thông tin liên hệ (`rental_requests.full_name/phone`) lưu bản sao, không join ngược
 - **Token Storage**: Always hashed (`token_hash`), never plain text

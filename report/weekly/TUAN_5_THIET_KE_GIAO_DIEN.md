@@ -55,3 +55,12 @@ Bổ sung nhãn truy cập cho bộ lọc kỳ, trạng thái và phương thứ
 TD-09 đã có đủ sáu thiết kế tương tác và nối góc nhìn chủ trọ; còn nghiệm thu trực quan, ảnh và người thử tự hoàn thành. TD-07 chưa đóng: cần 360/768/1280px, Tab/Enter/Escape, validation native và dialog thật khi công cụ trình duyệt hoạt động; kiểm lại tuần 6 và 8. TD-04 đã đồng bộ UI hủy với server, còn cạnh tranh thu/hủy và lập lại ở tuần 7–8. TD-08 còn dữ liệu giá nước online, cấu hình SMTP/LLM, quyền lưu trữ và phục hồi backup.
 
 Tuần 6 ưu tiên migration/dữ liệu phòng, tài khoản và phân quyền, kiểm đủ luồng phòng–yêu cầu với MySQL. Giữ TD-02/03/11 để triển khai tuần 6–7 theo TK, không bổ sung nhãn đã hoàn tất khi mới có mockup. Khảo sát chủ trọ vẫn mô phỏng, không có chữ ký hoặc xác nhận thực địa.
+
+## Khắc phục bảng giá online ngày 11/12/2026
+
+Đã xác minh qua API quản trị: hosting chỉ có giá nước cũ per_unit 25.000, trong khi PricingService chọn per_room; vì vậy /pricing trả water=null. Đã thêm bản giá id=3, per_room, 15.000 đồng/phòng/tháng, ngày hiệu lực gửi lên 2026-12-11 bằng POST /admin/utility-prices. Giữ nguyên bản cũ id=2; không seed, reset, chạy migration hàng loạt hoặc sửa snapshot hóa đơn. /pricing và chi tiết phòng công khai đều trả mức nước đúng.
+
+Phát hiện tiếp GET trả ngày 2026-12-10 dù POST nhận 2026-12-11. Tái hiện MySQL tại TZ=UTC: mysql2 đọc DATE thành Date ở +07:00, TypeORM lấy ngày địa phương UTC nên lùi một ngày. Sửa cả cấu hình Nest và CLI bằng dateStrings=['DATE']; DATETIME vẫn là Date. Kiểm read-only bốn ngày (thông thường, đầu/cuối năm, năm nhuận) ở UTC và Asia/Ho_Chi_Minh đều đạt. Script backend/test/calendar-date.integration.cjs dùng MySQL cấu hình hiện hành, chỉ SELECT; deploy/check-public-pricing.cjs kiểm public pricing và chi tiết phòng, có EXPECTED_WATER_DATE để kiểm ngày sau deploy.
+
+Trực quan vẫn chưa kiểm: cua.getState và mở trình duyệt tích hợp đều báo browser host unavailable; đã đề nghị người dùng mở lại ứng dụng/trình duyệt. Không coi kiểm HTTP hoặc unit test là kiểm layout/bàn phím. TD-07/09 vẫn mở. TD-08 đã xử lý dữ liệu nước; SMTP, provider, storage và backup vẫn cần kiểm riêng. Trạng thái triển khai bản sửa ngày sẽ được cập nhật sau kiểm online.
+
