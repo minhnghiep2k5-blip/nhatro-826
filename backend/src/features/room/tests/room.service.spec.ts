@@ -1,3 +1,4 @@
+import { DataSource, EntityManager } from 'typeorm';
 import { HttpStatus } from '@nestjs/common';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { RoomStatus } from '../../../shared/enums';
@@ -41,7 +42,15 @@ describe('RoomService', () => {
       savePublicImage: jest.fn(),
     } as unknown as jest.Mocked<StorageService>;
 
-    service = new RoomService(roomRepo, amenityRepo, storageService);
+    const manager = {
+      findOne: (_entity: unknown, options: { where: { id: number } }) =>
+        roomRepo.findById(options.where.id),
+      save: (_entity: unknown, value: RoomEntity) => roomRepo.save(value),
+    } as unknown as EntityManager;
+    const ds = {
+      transaction: (work: (manager: EntityManager) => unknown) => work(manager),
+    } as unknown as DataSource;
+    service = new RoomService(roomRepo, amenityRepo, storageService, ds);
   });
 
   describe('updateStatus', () => {

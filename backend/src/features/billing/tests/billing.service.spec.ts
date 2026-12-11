@@ -3,9 +3,14 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource, Repository } from 'typeorm';
 import { StorageService } from '../../../core/storage/storage.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
-import { InvoiceStatus, PaymentMethod } from '../../../shared/enums';
+import {
+  InvoiceItemType,
+  InvoiceStatus,
+  PaymentMethod,
+} from '../../../shared/enums';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentEntity } from '../entities/payment.entity';
+import { MeterReadingEntity } from '../entities/meter-reading.entity';
 import { InvoiceItemEntity } from '../entities/invoice-item.entity';
 import {
   InvoiceService,
@@ -27,6 +32,27 @@ describe('Billing Business Rules', () => {
       expect(res.amount).toBe(1600000);
       expect(res.description).toContain('16/31');
     });
+  });
+
+  describe('rental interval boundaries TK-02', () => {
+    it.each([
+      ['2026-12', '2026-12-16', '2026-12-25', 3100000, 1000000],
+      ['2028-02', '2028-02-20', '2028-02-29', 2900000, 1000000],
+      ['2026-12', '2027-01-01', '2027-02-01', 3100000, 0],
+      ['2026-12', '2026-10-01', '2026-11-30', 3100000, 0],
+    ])(
+      'calculates inclusive intersection %s %s %s',
+      (period, start, end, rent, expected) => {
+        expect(
+          computeProratedRent(
+            Number(rent),
+            String(period),
+            String(start),
+            String(end),
+          ).amount,
+        ).toBe(expected);
+      },
+    );
   });
 
   describe('PaymentService (BR-08)', () => {
@@ -115,6 +141,19 @@ describe('Monthly water charge', () => {
         getOne: jest.fn().mockResolvedValue(null),
       };
       const manager = {
+        findOne: jest.fn((entity: unknown) =>
+          Promise.resolve(
+            entity === MeterReadingEntity
+              ? {
+                  id: 1,
+                  contractId: 1,
+                  electricOld: 120,
+                  electricNew: 160,
+                  ...values,
+                }
+              : null,
+          ),
+        ),
         create: jest.fn((_entity: unknown, data: unknown) => data),
         save: jest.fn((_entity: unknown, data: Record<string, unknown>) =>
           Promise.resolve({ ...data, id: 99 }),
@@ -124,14 +163,13 @@ describe('Monthly water charge', () => {
         { createQueryBuilder: () => query },
         {},
         {
-          findOne: jest
-            .fn()
-            .mockResolvedValue({
-              id: 1,
-              electricOld: 120,
-              electricNew: 160,
-              ...values,
-            }),
+          findOne: jest.fn().mockResolvedValue({
+            id: 1,
+            contractId: 1,
+            electricOld: 120,
+            electricNew: 160,
+            ...values,
+          }),
         },
         {
           find: jest.fn().mockResolvedValue([
@@ -145,7 +183,7 @@ describe('Monthly water charge', () => {
           ),
         },
         {
-          findActiveContracts: jest.fn().mockResolvedValue([
+          findBillableContracts: jest.fn().mockResolvedValue([
             {
               id: 1,
               roomId: 1,
@@ -174,7 +212,9 @@ describe('Monthly water charge', () => {
       const savedItems = manager.save.mock.calls.find(
         ([entity]) => entity === InvoiceItemEntity,
       )?.[1] as unknown as InvoiceItemEntity[];
-      const water = savedItems.filter((item) => item.itemType === 'water');
+      const water = savedItems.filter(
+        (item) => item.itemType === InvoiceItemType.WATER,
+      );
       expect(water).toHaveLength(1);
       expect(water[0]).toMatchObject({
         quantity: 1,

@@ -1,3 +1,4 @@
+import { DataSource, EntityManager } from 'typeorm';
 import { HttpStatus } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
@@ -53,16 +54,41 @@ describe('RentalRequestService', () => {
       findAdminUserIds: jest.fn().mockResolvedValue([1]),
     } as unknown as jest.Mocked<UserService>;
 
-    emitMock = jest.fn();
+    emitMock = jest.fn().mockResolvedValue([]);
+    roomService.findEntityById.mockResolvedValue({ ...sampleRoom });
     eventEmitter = {
-      emit: emitMock,
+      emitAsync: emitMock,
     } as unknown as jest.Mocked<EventEmitter2>;
 
+    const manager = {
+      findOne: (
+        entity: unknown,
+        options: { where: { id: number; userId?: number; roomId?: number } },
+      ) =>
+        entity === RoomEntity
+          ? roomService.findEntityById(options.where.id)
+          : options.where.userId
+            ? requestRepo.findOpenByUserAndRoom(
+                options.where.userId,
+                options.where.roomId!,
+              )
+            : requestRepo.findById(options.where.id),
+      create: (_entity: unknown, value: Partial<RentalRequestEntity>) =>
+        requestRepo.create(value),
+      save: (entity: unknown, value: RentalRequestEntity) =>
+        entity === RoomEntity
+          ? Promise.resolve(value)
+          : requestRepo.save(value),
+    } as unknown as EntityManager;
+    const ds = {
+      transaction: (work: (manager: EntityManager) => unknown) => work(manager),
+    } as unknown as DataSource;
     service = new RentalRequestService(
       requestRepo,
       roomService,
       userService,
       eventEmitter,
+      ds,
     );
   });
 
@@ -78,7 +104,7 @@ describe('RentalRequestService', () => {
         roomId: 3,
         fullName: 'Nguyen Van A',
         phone: '0901234567',
-        expectedMoveInDate: '2026-12-15',
+        expectedMoveInDate: '2099-12-15',
         occupants: 2,
       }),
     ).rejects.toMatchObject({
@@ -95,7 +121,7 @@ describe('RentalRequestService', () => {
         roomId: 3,
         fullName: 'Nguyen Van A',
         phone: '0901234567',
-        expectedMoveInDate: '2026-12-15',
+        expectedMoveInDate: '2099-12-15',
         occupants: 5,
       }),
     ).rejects.toMatchObject({
@@ -112,7 +138,7 @@ describe('RentalRequestService', () => {
       roomId: 3,
       fullName: 'Nguyen Van A',
       phone: '0901234567',
-      expectedMoveInDate: '2026-12-15',
+      expectedMoveInDate: '2099-12-15',
       occupants: 2,
     });
 
@@ -155,7 +181,11 @@ describe('RentalRequestService', () => {
       'rejects approval when the latest room status is %s without writes or notification',
       async (status) => {
         const request = pendingRequest();
-        roomService.findEntityById.mockResolvedValue({ ...sampleRoom, status });
+        roomService.findEntityById.mockResolvedValue({
+          ...sampleRoom,
+          status,
+          reservedRequestId: status === RoomStatus.RESERVED ? 99 : null,
+        });
         await expect(service.approve(99, 1, {})).rejects.toMatchObject({
           code: ERROR_CODES.ROOM_003,
           status: HttpStatus.BAD_REQUEST,
@@ -182,7 +212,11 @@ describe('RentalRequestService', () => {
       'approves a valid request for a %s room without creating a contract',
       async (status) => {
         pendingRequest();
-        roomService.findEntityById.mockResolvedValue({ ...sampleRoom, status });
+        roomService.findEntityById.mockResolvedValue({
+          ...sampleRoom,
+          status,
+          reservedRequestId: status === RoomStatus.RESERVED ? 99 : null,
+        });
         const result = await service.approve(99, 1, {});
         expect(result.status).toBe(RentalRequestStatus.APPROVED);
         expect(result.room?.status).toBe(status);

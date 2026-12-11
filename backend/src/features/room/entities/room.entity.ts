@@ -78,6 +78,17 @@ export class RoomEntity {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
+  @Column({ name: 'reserved_request_id', type: 'bigint', nullable: true })
+  reservedRequestId: number | null;
+
+  @Column({
+    name: 'reservation_note',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  reservationNote: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 

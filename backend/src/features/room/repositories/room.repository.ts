@@ -48,8 +48,20 @@ export class RoomRepository {
     return this.roomRepo.create(data);
   }
 
-  save(room: RoomEntity): Promise<RoomEntity> {
-    return this.roomRepo.save(room);
+  async save(room: RoomEntity): Promise<RoomEntity> {
+    if (!room.id) return this.roomRepo.save(room);
+    // General edits must not write a stale lifecycle/reservation snapshot.
+    await this.roomRepo.save({
+      ...room,
+      status: undefined,
+      reservedRequestId: undefined,
+      reservationNote: undefined,
+      isActive: undefined,
+    });
+    return this.roomRepo.findOneOrFail({
+      where: { id: room.id },
+      relations: ['images', 'amenities'],
+    });
   }
 
   async searchPublic(query: QueryRoomDto): Promise<[RoomEntity[], number]> {

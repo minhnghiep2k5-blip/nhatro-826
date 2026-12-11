@@ -1,7 +1,9 @@
+import { randomUUID } from 'node:crypto';
+import { RoomEntity } from '../../room/entities/room.entity';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, Not, Repository } from 'typeorm';
 import { PdfService } from '../../../core/pdf/pdf.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import {
@@ -31,30 +33,35 @@ export function computeProratedRent(
   monthlyRent: number,
   period: string,
   contractStartDate: string,
-): { quantity: number; amount: number; description: string } {
-  const [yearStr, monthStr] = period.split('-');
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  const daysInMonth = new Date(year, month, 0).getDate();
+  contractEndDate?: string,
+  terminatedAt?: string | null,
+): {
+  quantity: number;
+  amount: number;
+  description: string;
+  occupiedDays: number;
+} {
+  const [year, month] = period.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const periodStart = `${period}-01`;
   const periodEnd = `${period}-${String(daysInMonth).padStart(2, '0')}`;
-
-  if (contractStartDate > periodStart && contractStartDate <= periodEnd) {
-    const startDay = Number(contractStartDate.split('-')[2]);
-    const stayedDays = daysInMonth - startDay + 1;
-    const ratio = Number((stayedDays / daysInMonth).toFixed(2));
-    const amount = Math.round((monthlyRent / daysInMonth) * stayedDays);
-    return {
-      quantity: ratio,
-      amount,
-      description: `Tiền phòng kỳ ${period} (${stayedDays}/${daysInMonth} ngày)`,
-    };
-  }
-
+  const start =
+    contractStartDate > periodStart ? contractStartDate : periodStart;
+  const end = [periodEnd, contractEndDate, terminatedAt]
+    .filter((value): value is string => Boolean(value))
+    .sort()[0];
+  const occupiedDays =
+    start > end
+      ? 0
+      : Math.round(
+          (Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) /
+            86400000,
+        ) + 1;
   return {
-    quantity: 1,
-    amount: Math.round(monthlyRent),
-    description: `Tiền phòng kỳ ${period}`,
+    quantity: Number((occupiedDays / daysInMonth).toFixed(2)),
+    amount: Math.round((monthlyRent * occupiedDays) / daysInMonth),
+    description: `Tiền phòng kỳ ${period} (${occupiedDays}/${daysInMonth} ngày)`,
+    occupiedDays,
   };
 }
 
@@ -78,21 +85,11 @@ export class InvoiceService {
   ) {}
 
   async generateMonthly(adminId: number, dto: GenerateInvoicesDto) {
-    const today = new Date().toISOString().slice(0, 10);
-    const [electricPrice, waterPrice] = await Promise.all([
-      this.pricingService.getEffectiveUtilityPrice(UtilityType.ELECTRIC, today),
-      this.pricingService.getEffectiveUtilityPrice(UtilityType.WATER, today),
-    ]);
-
-    if (!electricPrice || !waterPrice) {
-      throw new AppException(
-        ERROR_CODES.INV_006,
-        HttpStatus.BAD_REQUEST,
-        'Chưa cấu hình đơn giá điện hoặc nước hiện hành',
-      );
-    }
-
-    const activeContracts = await this.contractService.findActiveContracts();
+    const [year, month] = dto.period.split('-').map(Number);
+    const periodEnd = `${dto.period}-${new Date(Date.UTC(year, month, 0)).getUTCDate()}`;
+    const activeContracts = await this.contractService.findBillableContracts(
+      dto.period,
+    );
     const targetContracts = dto.contractIds?.length
       ? activeContracts.filter((c) => dto.contractIds!.includes(Number(c.id)))
       : activeContracts;
@@ -113,6 +110,41 @@ export class InvoiceService {
     }> = [];
 
     for (const contract of targetContracts) {
+      const priceDate = [periodEnd, contract.endDate, contract.terminatedAt]
+        .filter((v): v is string => Boolean(v))
+        .sort()[0];
+      const [electricPrice, waterPrice] = await Promise.all([
+        this.pricingService.getEffectiveUtilityPrice(
+          UtilityType.ELECTRIC,
+          priceDate,
+        ),
+        this.pricingService.getEffectiveUtilityPrice(
+          UtilityType.WATER,
+          priceDate,
+        ),
+      ]);
+
+      if (!electricPrice || !waterPrice) {
+        throw new AppException(
+          ERROR_CODES.INV_006,
+          HttpStatus.BAD_REQUEST,
+          'Chưa cấu hình đơn giá điện hoặc nước hiện hành',
+        );
+      }
+
+      if (
+        activeContracts.filter(
+          (c) => Number(c.roomId) === Number(contract.roomId),
+        ).length > 1
+      ) {
+        skipped.push({
+          contractId: Number(contract.id),
+          roomCode: contract.room?.code ?? '',
+          reason:
+            'Cần chốt điện bàn giao và phân bổ nước khi nhiều hợp đồng cùng phòng/kỳ; chưa tự lập để tránh thu trùng',
+        });
+        continue;
+      }
       const existing = await this.invoiceRepo
         .createQueryBuilder('inv')
         .where('inv.contractId = :cid', { cid: contract.id })
@@ -132,10 +164,10 @@ export class InvoiceService {
         continue;
       }
 
-      const meter = await this.meterRepo.findOne({
+      let meter = await this.meterRepo.findOne({
         where: { roomId: contract.roomId, period: dto.period },
       });
-      if (!meter) {
+      if (!meter || Number(meter.contractId) !== Number(contract.id)) {
         skipped.push({
           contractId: Number(contract.id),
           roomCode: contract.room?.code ?? '',
@@ -145,6 +177,28 @@ export class InvoiceService {
       }
 
       const created = await this.dataSource.transaction(async (manager) => {
+        await manager.findOne(RoomEntity, {
+          where: { id: contract.roomId },
+          lock: { mode: 'pessimistic_write' },
+        });
+        const concurrent = await manager.findOne(InvoiceEntity, {
+          where: {
+            contractId: contract.id,
+            period: dto.period,
+            type: InvoiceType.MONTHLY,
+            status: Not(InvoiceStatus.CANCELLED),
+          },
+        });
+        if (concurrent) return null;
+        meter = await manager.findOne(MeterReadingEntity, {
+          where: { roomId: contract.roomId, period: dto.period },
+        });
+        if (!meter || Number(meter.contractId) !== Number(contract.id))
+          throw new AppException(
+            ERROR_CODES.INV_003,
+            HttpStatus.CONFLICT,
+            'Chỉ số điện của hợp đồng đã thay đổi, vui lòng tải lại',
+          );
         const items: Partial<InvoiceItemEntity>[] = [];
         let sortOrder = 0;
 
@@ -153,6 +207,8 @@ export class InvoiceService {
           Number(contract.monthlyRent),
           dto.period,
           contract.startDate,
+          contract.endDate,
+          contract.terminatedAt,
         );
         items.push({
           itemType: InvoiceItemType.RENT,
@@ -208,8 +264,7 @@ export class InvoiceService {
         }
 
         const subtotal = items.reduce((acc, i) => acc + (i.amount ?? 0), 0);
-        const roomCode = contract.room?.code ?? `R${contract.roomId}`;
-        const code = `HDN-${dto.period}-${roomCode}-${String(Date.now()).slice(-3)}`;
+        const code = `HDN-${dto.period}-${randomUUID().slice(0, 12)}`;
 
         const inv = manager.create(InvoiceEntity, {
           code,
@@ -237,6 +292,14 @@ export class InvoiceService {
         return savedInv;
       });
 
+      if (!created) {
+        skipped.push({
+          contractId: Number(contract.id),
+          roomCode: contract.room?.code ?? '',
+          reason: ERROR_CODES.INV_002,
+        });
+        continue;
+      }
       generated.push({
         id: Number(created.id),
         code: created.code,
@@ -302,115 +365,123 @@ export class InvoiceService {
   }
 
   async updateDraft(id: number, dto: UpdateDraftInvoiceDto) {
-    const inv = await this.invoiceRepo.findOne({
-      where: { id },
-      relations: ['items'],
-    });
-    if (!inv) {
-      throw new AppException(
-        ERROR_CODES.INV_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy hóa đơn',
-      );
-    }
-    if (inv.status !== InvoiceStatus.DRAFT) {
-      throw new AppException(
-        ERROR_CODES.INV_004,
-        HttpStatus.BAD_REQUEST,
-        'Chỉ được sửa hóa đơn ở trạng thái Nháp',
-      );
-    }
-
-    if (dto.dueDate !== undefined) inv.dueDate = dto.dueDate;
-    if (dto.note !== undefined) inv.note = dto.note;
-
-    if (dto.extraItems) {
-      await this.itemRepo
-        .createQueryBuilder()
-        .delete()
-        .where('invoice_id = :id', { id: inv.id })
-        .andWhere('item_type IN (:...types)', {
-          types: [InvoiceItemType.EXTRA, InvoiceItemType.DISCOUNT],
-        })
-        .execute();
-
-      const kept = (inv.items ?? []).filter(
-        (i) =>
-          i.itemType !== InvoiceItemType.EXTRA &&
-          i.itemType !== InvoiceItemType.DISCOUNT,
-      );
-
-      let sortOrder = kept.length;
-      const added = dto.extraItems.map((e) =>
-        this.itemRepo.create({
-          invoiceId: inv.id,
-          itemType:
-            e.itemType === InvoiceItemType.DISCOUNT
-              ? InvoiceItemType.DISCOUNT
-              : InvoiceItemType.EXTRA,
-          description: e.description,
-          quantity: e.quantity,
-          unitPrice: e.unitPrice,
-          amount: Math.round(e.quantity * e.unitPrice),
-          sortOrder: sortOrder++,
-        }),
-      );
-      if (added.length) {
-        await this.itemRepo.save(added);
+    await this.dataSource.transaction(async (manager) => {
+      const inv = await manager.findOne(InvoiceEntity, {
+        where: { id },
+        relations: ['items'],
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!inv) {
+        throw new AppException(
+          ERROR_CODES.INV_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy hóa đơn',
+        );
+      }
+      if (inv.status !== InvoiceStatus.DRAFT) {
+        throw new AppException(
+          ERROR_CODES.INV_004,
+          HttpStatus.BAD_REQUEST,
+          'Chỉ được sửa hóa đơn ở trạng thái Nháp',
+        );
       }
 
-      const allItems = [...kept, ...added];
-      const subtotal = allItems
-        .filter((i) => i.itemType !== InvoiceItemType.DISCOUNT)
-        .reduce((sum, i) => sum + Number(i.amount), 0);
-      const discountAmount = allItems
-        .filter((i) => i.itemType === InvoiceItemType.DISCOUNT)
-        .reduce((sum, i) => sum + Number(i.amount), 0);
+      if (dto.dueDate !== undefined) inv.dueDate = dto.dueDate;
+      if (dto.note !== undefined) inv.note = dto.note;
 
-      inv.subtotal = subtotal;
-      inv.discountAmount = discountAmount;
-      inv.totalAmount = Math.max(0, subtotal - discountAmount);
-    }
+      if (dto.extraItems) {
+        await manager
+          .getRepository(InvoiceItemEntity)
+          .createQueryBuilder()
+          .delete()
+          .where('invoice_id = :id', { id: inv.id })
+          .andWhere('item_type IN (:...types)', {
+            types: [InvoiceItemType.EXTRA, InvoiceItemType.DISCOUNT],
+          })
+          .execute();
 
-    await this.invoiceRepo.save(inv);
+        const kept = (inv.items ?? []).filter(
+          (i) =>
+            i.itemType !== InvoiceItemType.EXTRA &&
+            i.itemType !== InvoiceItemType.DISCOUNT,
+        );
+
+        let sortOrder = kept.length;
+        const added = dto.extraItems.map((e) =>
+          manager.create(InvoiceItemEntity, {
+            invoiceId: inv.id,
+            itemType:
+              e.itemType === InvoiceItemType.DISCOUNT
+                ? InvoiceItemType.DISCOUNT
+                : InvoiceItemType.EXTRA,
+            description: e.description,
+            quantity: e.quantity,
+            unitPrice: e.unitPrice,
+            amount: Math.round(e.quantity * e.unitPrice),
+            sortOrder: sortOrder++,
+          }),
+        );
+        if (added.length) {
+          await manager.save(InvoiceItemEntity, added);
+        }
+
+        const allItems = [...kept, ...added];
+        const subtotal = allItems
+          .filter((i) => i.itemType !== InvoiceItemType.DISCOUNT)
+          .reduce((sum, i) => sum + Number(i.amount), 0);
+        const discountAmount = allItems
+          .filter((i) => i.itemType === InvoiceItemType.DISCOUNT)
+          .reduce((sum, i) => sum + Number(i.amount), 0);
+
+        inv.subtotal = subtotal;
+        inv.discountAmount = discountAmount;
+        inv.totalAmount = Math.max(0, subtotal - discountAmount);
+      }
+
+      await manager.save(InvoiceEntity, inv);
+    });
     return this.findOneAdmin(id);
   }
 
   async issue(id: number) {
-    const inv = await this.invoiceRepo.findOne({
-      where: { id },
-      relations: [
-        'room',
-        'contract',
-        'contract.contractTenants',
-        'contract.contractTenants.tenant',
-      ],
+    const inv = await this.dataSource.transaction(async (manager) => {
+      const inv = await manager.findOne(InvoiceEntity, {
+        lock: { mode: 'pessimistic_write' },
+        where: { id },
+        relations: [
+          'room',
+          'contract',
+          'contract.contractTenants',
+          'contract.contractTenants.tenant',
+        ],
+      });
+      if (!inv) {
+        throw new AppException(
+          ERROR_CODES.INV_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy hóa đơn',
+        );
+      }
+      if (inv.status !== InvoiceStatus.DRAFT) {
+        throw new AppException(
+          ERROR_CODES.INV_005,
+          HttpStatus.BAD_REQUEST,
+          'Chỉ có thể phát hành hóa đơn đang ở trạng thái Nháp',
+        );
+      }
+
+      const now = new Date();
+      const dueDays = inv.contract?.paymentDueDays ?? 5;
+      const dueDate = new Date(now.getTime() + dueDays * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+
+      inv.status = InvoiceStatus.UNPAID;
+      inv.issuedAt = now;
+      inv.dueDate = inv.dueDate ?? dueDate;
+      await manager.save(InvoiceEntity, inv);
+      return inv;
     });
-    if (!inv) {
-      throw new AppException(
-        ERROR_CODES.INV_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy hóa đơn',
-      );
-    }
-    if (inv.status !== InvoiceStatus.DRAFT) {
-      throw new AppException(
-        ERROR_CODES.INV_005,
-        HttpStatus.BAD_REQUEST,
-        'Chỉ có thể phát hành hóa đơn đang ở trạng thái Nháp',
-      );
-    }
-
-    const now = new Date();
-    const dueDays = inv.contract?.paymentDueDays ?? 5;
-    const dueDate = new Date(now.getTime() + dueDays * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10);
-
-    inv.status = InvoiceStatus.UNPAID;
-    inv.issuedAt = now;
-    inv.dueDate = inv.dueDate ?? dueDate;
-    await this.invoiceRepo.save(inv);
 
     const tenantUserIds = (inv.contract?.contractTenants ?? [])
       .map((ct) => (ct.tenant?.userId ? Number(ct.tenant.userId) : null))
@@ -607,7 +678,10 @@ export class InvoiceService {
       discountAmount: Number(inv.discountAmount),
       totalAmount,
       paidAmount,
-      remainingAmount: Math.max(0, totalAmount - paidAmount),
+      remainingAmount:
+        inv.status === InvoiceStatus.CANCELLED
+          ? 0
+          : Math.max(0, totalAmount - paidAmount),
       status: inv.status,
       issuedAt: inv.issuedAt,
       dueDate: inv.dueDate,

@@ -1,0 +1,14 @@
+# Nâng cấp tuần 7
+
+Trạng thái ngày 11/12/2026: kiểm cục bộ đạt; chưa áp dụng hosting. Bản mới đọc cột rooms.reserved_request_id và reservation_note, vì vậy không triển khai backend trước schema.
+
+1. Xác định đúng DB hosting và revision backend; sao lưu và xác minh bản sao lưu. Giữ thông tin kết nối ngoài Git. Tạm dừng thao tác ghi trong thời gian kiểm/nâng schema để tránh phát sinh yêu cầu trùng giữa preflight và DDL.
+2. Từ backend với biến kết nối do môi trường hosting cấp, chạy `node test/week7-preflight.cjs`. Script chỉ SELECT, không chạy seed/migration; mã 2 khi có yêu cầu mở trùng. Xem migrationPreflight và backendSchemaReady riêng: preflight passed không có nghĩa đã nâng schema.
+3. Nếu trùng, đối chiếu từng yêu cầu theo ID và xử lý nghiệp vụ có căn cứ. Không tự xóa yêu cầu hay tự suy ai sở hữu phòng giữ chỗ. Kiểm lại trước DDL.
+4. Đối chiếu bảng migrations với lịch sử triển khai. Chỉ áp dụng migration ReservationOwnership1796992000000 đã rà soát; không chạy toàn bộ migration đang pending khi chưa xem tác động, vì migration cũ có thể ghi dữ liệu giá/kiến thức. Không chạy seed. Migration mới kiểm trùng trước DDL; MySQL DDL tự commit, có thể chạy tiếp từng bước nếu gián đoạn.
+5. Chạy lại preflight: đủ ba cột và hai ràng buộc, không trùng, backendSchemaReady=true. Phòng reserved cũ có owner null vẫn là giữ thủ công; cần giải phóng rõ ràng trước khi lập hợp đồng.
+6. Khi schema sẵn sàng, triển khai backend rồi frontend. Kiểm health, phòng, pricing, đăng nhập và luồng giữ chỗ bằng dữ liệu kiểm đã thống nhất. Nước công khai phải là per_room 15000 và ngày hiệu lực đúng. Ghi revision và bằng chứng vào HANDOFF, sau đó mở lại ghi dữ liệu.
+
+Nếu ứng dụng lỗi, có thể quay lại revision tuần 6 trong khi giữ schema mở rộng. Không chạy down hoặc xóa cột khi đã có dữ liệu quyền giữ chỗ; việc quay lui dữ liệu cần kế hoạch riêng. Script preflight không thay kiểm backup, SSL hoặc toàn bộ tương thích schema.
+
+Bằng chứng cục bộ: tasks/week7-preflight-ready.json và week7-preflight-blocked.json. Chưa có bằng chứng preflight/backup/migration hosting; chưa đủ điều kiện merge bản phụ thuộc schema vào main tự deploy.

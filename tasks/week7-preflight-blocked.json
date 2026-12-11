@@ -1,0 +1,16 @@
+{
+  "readOnly": true,
+  "duplicateOpenRequests": [
+    {
+      "user_id": 2,
+      "room_id": 12,
+      "count": 2
+    }
+  ],
+  "columns": [],
+  "constraints": [],
+  "reservedRooms": 2,
+  "migrationPreflight": "blocked",
+  "backendSchemaReady": false,
+  "note": "Preflight does not apply migration. Legacy reserved rooms remain manual; do not infer ownership."
+}

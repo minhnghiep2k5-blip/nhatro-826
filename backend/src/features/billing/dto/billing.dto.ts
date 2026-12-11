@@ -109,7 +109,9 @@ export class MeterReadingRowDto {
 }
 
 export class BulkMeterReadingsDto {
-  @Matches(/^\d{4}-\d{2}$/, { message: 'Kỳ hóa đơn phải có dạng YYYY-MM' })
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    message: 'Kỳ hóa đơn phải có dạng YYYY-MM',
+  })
   period: string;
 
   @IsDateString()
@@ -123,7 +125,9 @@ export class BulkMeterReadingsDto {
 }
 
 export class GenerateInvoicesDto {
-  @Matches(/^\d{4}-\d{2}$/, { message: 'Kỳ hóa đơn phải có dạng YYYY-MM' })
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    message: 'Kỳ hóa đơn phải có dạng YYYY-MM',
+  })
   period: string;
 
   @IsOptional()

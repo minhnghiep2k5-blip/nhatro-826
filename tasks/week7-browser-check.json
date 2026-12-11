@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-11",
+  "environment": "React 5177 + NestJS 3007 + isolated MySQL",
+  "checks": [
+    "Blank/whitespace reason cannot submit",
+    "Trimmed reason sent to real API with reserved status",
+    "Manual reservation persists after reload",
+    "Manual reservation can be released explicitly",
+    "Invoice generation shows specific skipped-contract reasons",
+    "Cancelled invoice keeps historical total but shows zero receivable"
+  ],
+  "errors": [],
+  "status": "passed"
+}

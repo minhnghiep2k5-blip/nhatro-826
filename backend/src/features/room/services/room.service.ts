@@ -1,3 +1,4 @@
+import { DataSource } from 'typeorm';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { RoomStatus } from '../../../shared/enums';
@@ -24,6 +25,7 @@ export class RoomService {
     private readonly roomRepo: RoomRepository,
     private readonly amenityRepo: AmenityRepository,
     private readonly storageService: StorageService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async findPublicList(query: QueryRoomDto) {
@@ -176,32 +178,51 @@ export class RoomService {
     return this.toDetail(saved);
   }
 
-  async updateStatus(id: number, nextStatus: RoomStatus) {
-    const room = await this.roomRepo.findById(id);
-    if (!room) {
-      throw new AppException(
-        ERROR_CODES.ROOM_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy phòng',
-      );
-    }
+  async updateStatus(id: number, nextStatus: RoomStatus, reason?: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const room = await manager.findOne(RoomEntity, {
+        where: { id, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!room) {
+        throw new AppException(
+          ERROR_CODES.ROOM_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy phòng',
+        );
+      }
 
-    if (nextStatus === room.status) {
+      if (nextStatus === room.status) {
+        return { id: Number(room.id), status: room.status };
+      }
+
+      const allowed = ADMIN_ALLOWED_TRANSITIONS[room.status] ?? [];
+      if (!allowed.includes(nextStatus)) {
+        throw new AppException(
+          ERROR_CODES.ROOM_004,
+          HttpStatus.BAD_REQUEST,
+          `Không thể chuyển trạng thái phòng từ "${room.status}" sang "${nextStatus}"`,
+        );
+      }
+
+      if (room.reservedRequestId)
+        throw new AppException(
+          ERROR_CODES.ROOM_004,
+          HttpStatus.CONFLICT,
+          'Hãy xử lý yêu cầu đang giữ chỗ trước khi đổi trạng thái',
+        );
+      if (nextStatus === RoomStatus.RESERVED && !reason?.trim())
+        throw new AppException(
+          ERROR_CODES.SYS_002,
+          HttpStatus.BAD_REQUEST,
+          'Cần ghi lý do giữ chỗ thủ công',
+        );
+      room.reservationNote =
+        nextStatus === RoomStatus.RESERVED ? reason!.trim() : null;
+      room.status = nextStatus;
+      await manager.save(RoomEntity, room);
       return { id: Number(room.id), status: room.status };
-    }
-
-    const allowed = ADMIN_ALLOWED_TRANSITIONS[room.status] ?? [];
-    if (!allowed.includes(nextStatus)) {
-      throw new AppException(
-        ERROR_CODES.ROOM_004,
-        HttpStatus.BAD_REQUEST,
-        `Không thể chuyển trạng thái phòng từ "${room.status}" sang "${nextStatus}"`,
-      );
-    }
-
-    room.status = nextStatus;
-    await this.roomRepo.save(room);
-    return { id: Number(room.id), status: room.status };
+    });
   }
 
   async updateVisibility(id: number, isVisible: boolean) {
@@ -219,28 +240,39 @@ export class RoomService {
   }
 
   async softDelete(id: number) {
-    const room = await this.roomRepo.findById(id);
-    if (!room) {
-      throw new AppException(
-        ERROR_CODES.ROOM_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy phòng',
-      );
-    }
+    return this.dataSource.transaction(async (manager) => {
+      const room = await manager.findOne(RoomEntity, {
+        where: { id, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!room) {
+        throw new AppException(
+          ERROR_CODES.ROOM_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy phòng',
+        );
+      }
 
-    const hasLinks = await this.roomRepo.hasContractsOrInvoices(id);
-    if (hasLinks) {
-      throw new AppException(
-        ERROR_CODES.ROOM_005,
-        HttpStatus.BAD_REQUEST,
-        'Không thể xóa phòng đã phát sinh hợp đồng hoặc hóa đơn (chỉ có thể ẩn phòng)',
-      );
-    }
+      if (room.reservedRequestId)
+        throw new AppException(
+          ERROR_CODES.ROOM_005,
+          HttpStatus.CONFLICT,
+          'Phòng đang được giữ chỗ theo yêu cầu; xử lý yêu cầu trước',
+        );
+      const hasLinks = await this.roomRepo.hasContractsOrInvoices(id);
+      if (hasLinks) {
+        throw new AppException(
+          ERROR_CODES.ROOM_005,
+          HttpStatus.BAD_REQUEST,
+          'Không thể xóa phòng đã phát sinh hợp đồng hoặc hóa đơn (chỉ có thể ẩn phòng)',
+        );
+      }
 
-    room.isActive = false;
-    room.isVisible = false;
-    await this.roomRepo.save(room);
-    return { id: Number(room.id), isActive: false };
+      room.isActive = false;
+      room.isVisible = false;
+      await manager.save(RoomEntity, room);
+      return { id: Number(room.id), isActive: false };
+    });
   }
 
   async replaceAmenities(id: number, amenityIds: number[]) {

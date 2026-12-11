@@ -1,0 +1,23 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright-core');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'),out=path.join(root,'report/images/week7-browser'),base='http://127.0.0.1:5177';
+const expected=JSON.parse(fs.readFileSync(path.join(root,'tasks/week7-db-evidence.json'))).database;
+assert.equal(process.env.WEEK7_DATABASE,expected,'Requires explicit isolated database acknowledgement');
+const report={date:'2026-12-11',environment:'React 5177 + NestJS 3007 + isolated MySQL',checks:[],errors:[]};
+fs.mkdirSync(out,{recursive:true});
+(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
+ const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>report.errors.push(e.message));
+ await page.goto(base+'/login');await page.getByLabel('Email',{exact:true}).fill('admin@nhatro826.vn');await page.getByLabel('Mật khẩu',{exact:true}).fill('Admin@826');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await page.waitForURL('**/admin');
+ await page.goto(base+'/admin/rooms');await page.getByRole('button',{name:'Thêm phòng',exact:true}).click();
+ const code='W7UI'+String(Date.now()).slice(-8);await page.getByLabel('Mã phòng',{exact:true}).fill(code);await page.getByLabel('Tên phòng',{exact:true}).fill('Phòng giữ chỗ mô phỏng tuần 7');await page.getByRole('button',{name:'Tạo phòng',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+ const row=page.getByRole('row').filter({hasText:code});await row.waitFor();const status=page.getByLabel('Trạng thái phòng '+code,{exact:true});await status.selectOption('reserved');
+ const submit=page.getByRole('button',{name:'Xác nhận giữ chỗ',exact:true});assert.ok(await submit.isDisabled());await page.getByLabel('Lý do giữ chỗ').fill('   ');assert.ok(await submit.isDisabled());report.checks.push('Blank/whitespace reason cannot submit');
+ await page.getByLabel('Lý do giữ chỗ').fill('  Giữ thủ công theo trao đổi mô phỏng  ');
+ await page.screenshot({path:path.join(out,'reserve-dialog-1280.png')});await page.setViewportSize({width:360,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:path.join(out,'reserve-dialog-360.png')});
+ const sent=page.waitForRequest(r=>r.method()==='PATCH'&&r.url().endsWith('/status'));await submit.click();const payload=(await sent).postDataJSON();assert.equal(payload.reason,'Giữ thủ công theo trao đổi mô phỏng');await page.getByRole('dialog').waitFor({state:'hidden'});report.checks.push('Trimmed reason sent to real API with reserved status');
+ await page.setViewportSize({width:1280,height:900});await page.reload();await status.waitFor();assert.equal(await status.inputValue(),'reserved');await page.screenshot({path:path.join(out,'reserved-room-1280.png'),fullPage:true});report.checks.push('Manual reservation persists after reload');
+ await status.selectOption('available');await page.waitForResponse(r=>r.request().method()==='PATCH'&&r.url().endsWith('/status')&&r.status()===200);await page.reload();await status.waitFor();assert.equal(await status.inputValue(),'available');report.checks.push('Manual reservation can be released explicitly');
+ await page.goto(base+'/admin/invoices');await page.getByLabel('Kỳ sinh HĐ',{exact:true}).fill('2026-12');await page.getByRole('button',{name:'Sinh hóa đơn',exact:true}).click();await page.getByRole('heading',{name:'Các hợp đồng chưa được tạo hóa đơn'}).waitFor();await page.getByText('Thiếu chỉ số điện đúng hợp đồng trong kỳ.',{exact:false}).first().waitFor();await page.screenshot({path:path.join(out,'invoice-skipped-1280.png'),fullPage:true});report.checks.push('Invoice generation shows specific skipped-contract reasons');
+ const cancelledRow=page.getByRole('row').filter({hasText:'Đã hủy'}).first();await cancelledRow.waitFor();assert.match(await cancelledRow.innerText(),/Nợ: 0/);report.checks.push('Cancelled invoice keeps historical total but shows zero receivable');
+ assert.equal(report.errors.length,0);report.status='passed';console.log(JSON.stringify(report));
+}finally{await browser.close();}})().catch(e=>{report.status='failed';report.error=e.message;console.error(e);process.exitCode=1}).finally(()=>fs.writeFileSync(path.join(root,'tasks/week7-browser-check.json'),JSON.stringify(report,null,2)));

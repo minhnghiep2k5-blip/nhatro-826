@@ -102,8 +102,8 @@ export function useRoomMutations() {
   });
 
   const updateStatus = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: RoomStatus }) =>
-      roomService.updateRoomStatus(id, status),
+    mutationFn: ({ id, status, reason }: { id: number; status: RoomStatus; reason?: string }) =>
+      roomService.updateRoomStatus(id, status, reason),
     onSuccess: () => {
       invalidateAll();
       toast.success('Đã cập nhật trạng thái phòng');

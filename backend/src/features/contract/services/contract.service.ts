@@ -66,6 +66,10 @@ export class ContractService {
     return this.toResponse(contract);
   }
 
+  findBillableContracts(period: string) {
+    return this.contractRepo.findBillableContracts(period);
+  }
+
   async findMyContracts(tenantId: number) {
     const list = await this.contractRepo.findForTenant(tenantId);
     return list.map((c) => this.toResponse(c));
@@ -148,17 +152,42 @@ export class ContractService {
           );
         }
 
+        if (
+          room.status === RoomStatus.RESERVED &&
+          Number(room.reservedRequestId) !== Number(dto.rentalRequestId || -1)
+        ) {
+          throw new AppException(
+            ERROR_CODES.CON_007,
+            HttpStatus.CONFLICT,
+            'Phòng đang giữ chỗ: chọn đúng yêu cầu hoặc giải phóng giữ chỗ thủ công trước',
+          );
+        }
         if (dto.rentalRequestId) {
           const req = await manager.findOne(RentalRequestEntity, {
             where: { id: dto.rentalRequestId },
+            lock: { mode: 'pessimistic_write' },
           });
-          if (!req || req.status !== RentalRequestStatus.APPROVED) {
+          if (
+            !req ||
+            req.status !== RentalRequestStatus.APPROVED ||
+            Number(req.roomId) !== Number(room.id)
+          ) {
             throw new AppException(
               ERROR_CODES.CON_007,
               HttpStatus.BAD_REQUEST,
               'Yêu cầu thuê phải ở trạng thái đã duyệt',
             );
           }
+          const representative = dto.tenants.find((t) => t.isRepresentative);
+          const profile = await manager.findOne(TenantEntity, {
+            where: { id: representative!.tenantId, isActive: true },
+          });
+          if (!profile || Number(profile.userId) !== Number(req.userId))
+            throw new AppException(
+              ERROR_CODES.CON_007,
+              HttpStatus.BAD_REQUEST,
+              'Người đại diện phải liên kết với tài khoản đã gửi yêu cầu',
+            );
           req.status = RentalRequestStatus.CONVERTED;
           await manager.save(RentalRequestEntity, req);
 
@@ -240,6 +269,8 @@ export class ContractService {
         }
 
         room.status = RoomStatus.OCCUPIED;
+        room.reservedRequestId = null;
+        room.reservationNote = null;
         await manager.save(RoomEntity, room);
 
         const userIds = tenantEntities

@@ -37,6 +37,30 @@ export class ContractRepository {
     });
   }
 
+  findBillableContracts(period: string): Promise<ContractEntity[]> {
+    const [year, month] = period.split('-').map(Number);
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return this.repo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.room', 'room')
+      .leftJoinAndSelect('c.contractServices', 'services')
+      .where('c.status IN (:...statuses)', {
+        statuses: [
+          ContractStatus.ACTIVE,
+          ContractStatus.ENDED,
+          ContractStatus.TERMINATED,
+        ],
+      })
+      .andWhere('c.startDate <= :last', { last: `${period}-${last}` })
+      .andWhere('c.endDate >= :first', { first: `${period}-01` })
+      .andWhere('(c.terminatedAt IS NULL OR c.terminatedAt >= :first)', {
+        first: `${period}-01`,
+      })
+      .orderBy('c.roomId', 'ASC')
+      .addOrderBy('c.id', 'ASC')
+      .getMany();
+  }
+
   async findForTenant(tenantId: number): Promise<ContractEntity[]> {
     return this.repo
       .createQueryBuilder('c')

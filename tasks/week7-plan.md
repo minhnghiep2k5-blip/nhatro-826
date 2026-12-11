@@ -1,0 +1,13 @@
+# Kế hoạch tuần 7 theo H01
+
+Lịch 24–30/12/2026; thực hiện sớm 11/12/2026. Căn cứ mục 9 H01, PI 3.3, thiết kế TK-01..06 và TD liên tuần. Triển khai từng phần có kiểm chứng, không thay dữ liệu thực bằng seed.
+
+- [x] W7-01 Yêu cầu thuê: migration có kiểm dữ liệu trùng, sở hữu giữ chỗ, transaction room → request; ngày Việt Nam; kiểm gửi/duyệt đồng thời và không ghi dở dang.
+- [x] W7-02 Lập hợp đồng: đúng phòng/yêu cầu/người đại diện, không chiếm giữ chỗ của người khác; quyền lịch sử. Kiểm luồng từ customer đến admin.
+- [ ] W7-03 Hóa đơn và thu: đối chiếu tiền phòng theo ngày, giá theo kỳ, nước một phòng/tháng; kiểm khóa sinh/phát hành/hủy/thu và giữ snapshot. Những phần phụ thuộc meter_events/quỹ nước/sổ cọc phải ghi rõ mức triển khai, không bật luồng quyết toán khi chưa đủ.
+- [ ] W7-04 Chatbot cơ bản: kiểm trạng thái phòng mới qua công cụ truy vấn cùng dữ liệu website và cơ chế fallback; tách bằng chứng LLM thật.
+- [ ] W7-05 Demo liên tục API/MySQL và UI, báo cáo tuần 7, cập nhật TD/Chương 4/HANDOFF. Migration hosting chỉ triển khai sau kiểm preflight; không seed hosting.
+
+Môi trường kiểm dùng schema mới riêng. Các quyết định về gia hạn planned, bàn giao điện, closing, phân bổ nước cuối tháng và sổ cọc giữ đúng TK; không thay bằng phép tính đơn giản làm sai công nợ. Chỉ đánh dấu hoàn thành phần có test đạt.
+
+Kết quả đợt 1: W7-01/02 đạt các ca phạm vi đã nêu. W7-03 đạt luồng tháng thông thường, chưa đủ quyết toán. W7-04 đạt tool DB, chưa kiểm provider/fallback đợt này. W7-05 đã có báo cáo Markdown và kiểm cục bộ, chưa deploy/xuất Word. Xem TUAN_7_TICH_HOP_NGHIEP_VU.md.

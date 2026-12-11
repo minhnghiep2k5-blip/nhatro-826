@@ -684,3 +684,10 @@ Nguồn hiện hành: report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md, TK-01.
 Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày kế tiếp; kế hoạch gia hạn chưa kích hoạt không kết thúc hợp đồng cũ. Quyết toán theo ngày giao kỳ và chỉ số bàn giao. Nước 15.000 đồng/phòng/tháng, khi đổi khách phân bổ theo ngày có khách, tổng không vượt/lệch 15.000; chốt sau cuối kỳ, khoản chờ chốt được ghi rõ. Giá điện cuối đoạn tiêu thụ là quy ước mô phỏng, cần snapshot.
 
 Đã triển khai tuần 4: cancel invoice dùng transaction và pessimistic_write như thu tiền, chỉ draft/unpaid với paidAmount=0; lý do sau trim không rỗng, nếu rỗng SYS_002 (400), nếu đã thu/trạng thái sai INV_005 (400). Chưa triển khai settlement-preview, settlements hoặc room-month-charges/finalize; không gọi các API thiết kế này từ UI thật.
+
+
+## Schema tuần 7 đợt 1
+
+Migration 1796992000000_reservation_ownership thêm rental_requests.open_flag (generated STORED: 1 cho pending/scheduled/approved, NULL cho trạng thái khác), UNIQUE uq_request_open(user_id, room_id, open_flag). rooms thêm reserved_request_id BIGINT NULL, reservation_note VARCHAR(500) NULL và FK fk_room_reserved_request → rental_requests.id, ON DELETE RESTRICT. Cả hai bảng vẫn giữ tên/khóa chính cũ; không thêm bảng, tổng vẫn 24 bảng nghiệp vụ + 2 kỹ thuật.
+
+Migration từ chối nếu đã có yêu cầu mở trùng; không xóa dữ liệu để vượt ràng buộc. Phòng giữ chỗ cũ không tự suy ra owner. Quỹ nước, meter_events và financial_events trong thiết kế đích chưa được migration này tạo. Metadata tuần 4/6 là ảnh chụp lịch sử; schema tuần 7 chỉ đã áp dụng trên DB thử riêng, chưa áp dụng hosting. Preflight và trình tự nâng cấp: deploy/WEEK7_UPGRADE.md.

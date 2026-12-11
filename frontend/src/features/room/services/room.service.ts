@@ -38,10 +38,10 @@ export const roomService = {
   deleteRoom: (id: number) =>
     axiosClient.delete<ApiResponse<{ id: number }>>(`/admin/rooms/${id}`),
 
-  updateRoomStatus: (id: number, status: RoomStatus) =>
+  updateRoomStatus: (id: number, status: RoomStatus, reason?: string) =>
     axiosClient.patch<ApiResponse<{ id: number; status: RoomStatus }>>(
       `/admin/rooms/${id}/status`,
-      { status },
+      { status, reason },
     ),
 
   updateRoomVisibility: (id: number, isVisible: boolean) =>

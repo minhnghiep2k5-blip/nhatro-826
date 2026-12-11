@@ -191,6 +191,11 @@ export class UpdateRoomDto {
 }
 
 export class UpdateRoomStatusDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+
   @IsEnum(RoomStatus)
   status: RoomStatus;
 }

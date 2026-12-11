@@ -31,6 +31,7 @@ export const AdminInvoicesPage = () => {
   const queryClient = useQueryClient();
   const { download, isDownloading } = useBlobDownload();
 
+  const [generationIssues, setGenerationIssues] = useState<Array<{contractId:number;roomCode:string;reason:string}>>([]);
   const [genPeriod, setGenPeriod] = useState(() =>
     new Date().toISOString().slice(0, 7),
   );
@@ -67,9 +68,11 @@ export const AdminInvoicesPage = () => {
 
   const generateMutation = useMutation({
     mutationFn: () => billingService.generateInvoices(genPeriod),
+    onMutate: () => setGenerationIssues([]),
     onSuccess: (res) => {
       invalidate();
       const { generated, skipped } = res.data.data;
+      setGenerationIssues(skipped);
       toast.success(
         `Đã sinh ${generated.length} hóa đơn nháp (bỏ qua ${skipped.length} phòng)`,
       );
@@ -150,6 +153,13 @@ export const AdminInvoicesPage = () => {
           </Button>
         </div>
       </div>
+
+      {generationIssues.length > 0 && (
+        <section aria-label="Hóa đơn chưa được tạo" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <h2 className="font-semibold">Các hợp đồng chưa được tạo hóa đơn</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5">{generationIssues.map(item => <li key={item.contractId}>{item.roomCode || `Hợp đồng #${item.contractId}`}: {item.reason === 'INV_002' ? 'Đã có hóa đơn hợp lệ trong kỳ.' : item.reason === 'INV_003' ? 'Thiếu chỉ số điện đúng hợp đồng trong kỳ.' : item.reason}</li>)}</ul>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <Input

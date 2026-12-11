@@ -79,7 +79,7 @@ export class AdminRoomsController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateRoomStatusDto,
   ) {
-    return this.roomService.updateStatus(id, dto.status);
+    return this.roomService.updateStatus(id, dto.status, dto.reason);
   }
 
   @Patch('rooms/:id/visibility')

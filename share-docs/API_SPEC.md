@@ -1123,3 +1123,15 @@ Nguồn hiện hành: report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md, TK-01.
 Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày kế tiếp; kế hoạch gia hạn chưa kích hoạt không kết thúc hợp đồng cũ. Quyết toán theo ngày giao kỳ và chỉ số bàn giao. Nước 15.000 đồng/phòng/tháng, khi đổi khách phân bổ theo ngày có khách, tổng không vượt/lệch 15.000; chốt sau cuối kỳ, khoản chờ chốt được ghi rõ. Giá điện cuối đoạn tiêu thụ là quy ước mô phỏng, cần snapshot.
 
 Đã triển khai tuần 4: cancel invoice dùng transaction và pessimistic_write như thu tiền, chỉ draft/unpaid với paidAmount=0; lý do sau trim không rỗng, nếu rỗng SYS_002 (400), nếu đã thu/trạng thái sai INV_005 (400). Chưa triển khai settlement-preview, settlements hoặc room-month-charges/finalize; không gọi các API thiết kế này từ UI thật.
+
+
+## Bổ sung triển khai tuần 7 đợt 1
+
+- PATCH /admin/rooms/:id/status: khi chuyển sang reserved thủ công, reason bắt buộc sau trim, tối đa 500 ký tự. Phòng do yêu cầu giữ chỗ phải xử lý qua yêu cầu đó, không chiếm/giải phóng trực tiếp.
+- POST yêu cầu thuê: ngày dự kiến không trước ngày Việt Nam hiện tại, một yêu cầu mở cho mỗi khách/phòng. Gửi/duyệt cạnh tranh dùng khóa và unique DB.
+- Tạo hợp đồng từ yêu cầu: phải approved, cùng phòng và hồ sơ đại diện liên kết đúng tài khoản gửi. reserved_request_id phải khớp nếu phòng đang giữ chỗ.
+- Sinh hóa đơn theo kỳ: chấp nhận hợp đồng có giao ngày với kỳ, lấy giá tại ngày cuối phần sử dụng. Thiếu chỉ số đúng hợp đồng hoặc nhiều hợp đồng cùng phòng/kỳ thì trả lý do trong skipped; chưa hỗ trợ phân bổ nước/bàn giao điện.
+- Ghi chỉ số bị chặn nếu kỳ/phòng đã có hóa đơn chưa hủy. Sinh hóa đơn lặp đồng thời chỉ tạo một bản chưa hủy cho hợp đồng/kỳ.
+- remainingAmount của hóa đơn cancelled bằng 0; totalAmount và khoản mục giữ giá trị lịch sử. Không ghi nhận thu tiền trên hóa đơn hủy.
+
+Các bổ sung này đã kiểm cục bộ, chưa triển khai hosting. Chi tiết và giới hạn: report/weekly/TUAN_7_TICH_HOP_NGHIEP_VU.md.

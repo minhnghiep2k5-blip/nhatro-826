@@ -14,6 +14,7 @@ import {
   Button,
   EmptyState,
   Input,
+  Modal,
   Pagination,
   Spinner,
 } from '@/shared/components/ui';
@@ -31,6 +32,8 @@ import {
 
 export const AdminRoomsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [reserveRoomId, setReserveRoomId] = useState<number | null>(null);
+  const [reserveReason, setReserveReason] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [editRoomId, setEditRoomId] = useState<number | null>(null);
   const [imageRoomId, setImageRoomId] = useState<number | null>(null);
@@ -144,12 +147,11 @@ export const AdminRoomsPage = () => {
                         <select
                           className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs"
                           value={room.status}
-                          onChange={(e) =>
-                            updateStatus.mutate({
-                              id: room.id,
-                              status: e.target.value as RoomStatus,
-                            })
-                          }
+                          aria-label={`Trạng thái phòng ${room.code}`}
+                          onChange={(e) => {
+                            if (e.target.value === 'reserved') { setReserveReason(''); setReserveRoomId(room.id); }
+                            else updateStatus.mutate({ id: room.id, status: e.target.value as RoomStatus });
+                          }}
                         >
                           <option value="available">Còn trống</option>
                           <option value="reserved">Đã giữ chỗ</option>
@@ -231,6 +233,13 @@ export const AdminRoomsPage = () => {
         />
       )}
 
+      <Modal isOpen={reserveRoomId !== null} onClose={() => setReserveRoomId(null)} title="Giữ chỗ thủ công">
+        <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (reserveRoomId && reserveReason.trim()) updateStatus.mutate({id:reserveRoomId,status:'reserved',reason:reserveReason.trim()}, {onSuccess:()=>setReserveRoomId(null)}); }}>
+          <p className="text-sm text-slate-600">Ghi rõ lý do giữ phòng. Thao tác này không xác nhận đã nhận cọc hoặc tạo hợp đồng.</p>
+          <Input label="Lý do giữ chỗ" value={reserveReason} onChange={e=>setReserveReason(e.target.value)} required maxLength={500} />
+          <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setReserveRoomId(null)}>Hủy</Button><Button type="submit" disabled={!reserveReason.trim()} isLoading={updateStatus.isPending}>Xác nhận giữ chỗ</Button></div>
+        </form>
+      </Modal>
       {createOpen && (
         <RoomFormModal
           isOpen={createOpen}
