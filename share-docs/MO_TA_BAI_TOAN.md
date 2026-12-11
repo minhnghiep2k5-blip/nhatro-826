@@ -433,3 +433,11 @@ flowchart LR
 | 6 | Chỉ số nào dùng để lập hóa đơn? | Chốt chỉ số điện của từng phòng. Phí nước cố định theo tháng |
 | 7 | Thông báo qua kênh nào? | Thông báo trong hệ thống; email là tùy chọn |
 | 8 | LLM sử dụng? | Gemini API (free tier) hoặc OpenAI, có thể thay thế qua cấu hình |
+
+## Quyết định mô phỏng tuần 4 ngày 11/12/2026
+
+Nguồn hiện hành: report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md, TK-01..06. Từ điển metadata đầy đủ tại share-docs/DATABASE_DICTIONARY_WEEK4.md. CSDL vẫn có 24 bảng nghiệp vụ; bốn bảng và các trạng thái/cột mới trong thiết kế đích chưa được migration.
+
+Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày kế tiếp; kế hoạch gia hạn chưa kích hoạt không kết thúc hợp đồng cũ. Quyết toán theo ngày giao kỳ và chỉ số bàn giao. Nước 15.000 đồng/phòng/tháng, khi đổi khách phân bổ theo ngày có khách, tổng không vượt/lệch 15.000; chốt sau cuối kỳ, khoản chờ chốt được ghi rõ. Giá điện cuối đoạn tiêu thụ là quy ước mô phỏng, cần snapshot.
+
+Đã triển khai tuần 4: cancel invoice dùng transaction và pessimistic_write như thu tiền, chỉ draft/unpaid với paidAmount=0; lý do sau trim không rỗng, nếu rỗng SYS_002 (400), nếu đã thu/trạng thái sai INV_005 (400). Chưa triển khai settlement-preview, settlements hoặc room-month-charges/finalize; không gọi các API thiết kế này từ UI thật.

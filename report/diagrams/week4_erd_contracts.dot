@@ -1,0 +1,17 @@
+digraph G { rankdir=TB; graph [bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.8, fontname="Arial", fontsize=18]; node [shape=record, fontname="Arial", fontsize=12, style="filled", fillcolor="#f0f7f3", color="#27624d"]; edge [fontname="Arial", fontsize=10, color="#65766e"];
+rooms [label="{rooms|id : bigint [PK]\lcode : varchar(20)\lname : varchar(100)\l}"];
+rental_requests [label="{rental_requests|id : bigint [PK]\luser_id : bigint\lroom_id : bigint\lhandled_by : bigint\lfull_name : varchar(100)\lphone : varchar(20)\l}"];
+tenants [label="{tenants|id : bigint [PK]\luser_id : bigint\lfull_name : varchar(100)\ldate_of_birth : date\l}"];
+contracts [label="{contracts|id : bigint [PK]\lroom_id : bigint\lrental_request_id : bigint\lparent_contract_id : bigint\lcreated_by : bigint\lcode : varchar(30)\lstart_date : date\l}"];
+contract_tenants [label="{contract_tenants|id : bigint [PK]\lcontract_id : bigint\ltenant_id : bigint\lis_representative : tinyint(1)\ljoined_at : date\l}"];
+contract_services [label="{contract_services|id : bigint [PK]\lcontract_id : bigint\lservice_id : bigint\lquantity : int\lunit_price : decimal(12,0)\l}"];
+services [label="{services|id : bigint [PK]\lname : varchar(100)\lunit_type : varchar(20)\l}"];
+contract_services -> contracts [dir=none, taillabel="0..*", headlabel="1", label="contract_id", labeldistance=1.7];
+contract_services -> services [dir=none, taillabel="0..*", headlabel="1", label="service_id", labeldistance=1.7];
+contract_tenants -> contracts [dir=none, taillabel="0..*", headlabel="1", label="contract_id", labeldistance=1.7];
+contract_tenants -> tenants [dir=none, taillabel="0..*", headlabel="1", label="tenant_id", labeldistance=1.7];
+contracts -> contracts [dir=none, taillabel="0..*", headlabel="0..1", label="parent_contract_id", labeldistance=1.7];
+contracts -> rental_requests [dir=none, taillabel="0..1", headlabel="0..1", label="rental_request_id", labeldistance=1.7];
+contracts -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+rental_requests -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+}

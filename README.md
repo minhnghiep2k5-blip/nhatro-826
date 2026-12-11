@@ -51,3 +51,7 @@ Xuất báo cáo bằng python report/scripts/export-docx.py sau khi cài python
 ### Tiến độ tuần 3
 
 Đặc tả 5 UC và 36 ca kiểm tra: [hồ sơ tuần 3](report/weekly/TUAN_3_DAC_TA_USE_CASE.md). [Báo cáo tiến độ Word](report/deliverables/Bao_Cao_Tien_Do_Tuan_3_Nha_Tro_826.docx). PI 3.1–3.4 đã kiểm một phần và sửa nhánh duyệt yêu cầu; các phần còn mở theo [sổ TD](tasks/theo-doi-cap-nhat-theo-tuan.md).
+
+### Tiến độ tuần 4
+
+[Thiết kế dữ liệu, kiến trúc và AI](report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md), [từ điển schema](share-docs/DATABASE_DICTIONARY_WEEK4.md), [báo cáo Word](report/deliverables/Bao_Cao_Tien_Do_Tuan_4_Nha_Tro_826.docx). Sơ đồ hiện hành có nguồn DOT/SVG trong report/diagrams; thiết kế đích tách rõ phần chưa migration. Sửa hủy hóa đơn có khóa; 54 unit test đạt.

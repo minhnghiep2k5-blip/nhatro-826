@@ -1,0 +1,2803 @@
+{
+  "checkedDate": "2026-12-11",
+  "scope": "Local database metadata only; excludes private row data",
+  "tables": [
+    {
+      "name": "amenities",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "chat_messages",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "chat_sessions",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "contract_services",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "contract_tenants",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "contracts",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "invoice_items",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "invoices",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "knowledge_base",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "meter_readings",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "notifications",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "password_reset_tokens",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "payments",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "refresh_tokens",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "rental_requests",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "roles",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "room_amenities",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "room_images",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "rooms",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "services",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "settings",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "tenants",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "users",
+      "engine": "InnoDB"
+    },
+    {
+      "name": "utility_prices",
+      "engine": "InnoDB"
+    }
+  ],
+  "columns": [
+    {
+      "tableName": "amenities",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "amenities",
+      "name": "name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "amenities",
+      "name": "icon",
+      "type": "varchar(50)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "amenities",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "session_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "role",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "content",
+      "type": "text",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "metadata",
+      "type": "json",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "prompt_tokens",
+      "type": "int",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "completion_tokens",
+      "type": "int",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "latency_ms",
+      "type": "int",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "is_flagged",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "session_key",
+      "type": "char(36)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "ip_address",
+      "type": "varchar(45)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "started_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "last_message_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_services",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "contract_services",
+      "name": "contract_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_services",
+      "name": "service_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_services",
+      "name": "quantity",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_services",
+      "name": "unit_price",
+      "type": "decimal(12,0)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "contract_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "tenant_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "is_representative",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "joined_at",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "left_at",
+      "type": "date",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "contracts",
+      "name": "code",
+      "type": "varchar(30)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "rental_request_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "start_date",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "end_date",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "monthly_rent",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "deposit",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "billing_day",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "payment_due_days",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "electric_start_reading",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "water_start_reading",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "occupants",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "terms",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "status",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "terminated_at",
+      "type": "date",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "deposit_refund",
+      "type": "decimal(12,0)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "termination_note",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "parent_contract_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "created_by",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "contracts",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "contracts",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "invoice_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "item_type",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "service_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "description",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "old_reading",
+      "type": "int",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "new_reading",
+      "type": "int",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "quantity",
+      "type": "decimal(10,2)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "unit_price",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "amount",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "sort_order",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "invoices",
+      "name": "code",
+      "type": "varchar(30)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "contract_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "meter_reading_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "period",
+      "type": "char(7)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "type",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "subtotal",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "discount_amount",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "total_amount",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "paid_amount",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "status",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "issued_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "due_date",
+      "type": "date",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "note",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "cancel_reason",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "created_by",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "invoices",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "invoices",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "invoices",
+      "name": "active_flag",
+      "type": "tinyint",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "STORED GENERATED"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "category",
+      "type": "varchar(30)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "title",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "content",
+      "type": "text",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "keywords",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "created_by",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "contract_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "period",
+      "type": "char(7)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "electric_old",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "electric_new",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "water_old",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "water_new",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "reading_date",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "recorded_by",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "notifications",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "notifications",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "type",
+      "type": "varchar(50)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "title",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "content",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "link",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "is_read",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "notifications",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "token_hash",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "expires_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "used_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "payments",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "payments",
+      "name": "invoice_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "amount",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "method",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "paid_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "reference_code",
+      "type": "varchar(100)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "proof_url",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "note",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "recorded_by",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "payments",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "token_hash",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "device_name",
+      "type": "varchar(100)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "ip_address",
+      "type": "varchar(45)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "user_agent",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "expires_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "is_revoked",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "full_name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "phone",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "expected_move_in_date",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "occupants",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "lease_months",
+      "type": "tinyint",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "preferred_viewing_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "scheduled_viewing_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "note",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "status",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "reject_reason",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "admin_note",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "handled_by",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "handled_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "roles",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "roles",
+      "name": "name",
+      "type": "varchar(50)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "roles",
+      "name": "description",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "room_amenities",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": ""
+    },
+    {
+      "tableName": "room_amenities",
+      "name": "amenity_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": ""
+    },
+    {
+      "tableName": "room_images",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "room_images",
+      "name": "room_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "room_images",
+      "name": "image_url",
+      "type": "varchar(500)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "room_images",
+      "name": "sort_order",
+      "type": "int",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "room_images",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "rooms",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "rooms",
+      "name": "code",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "slug",
+      "type": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "floor",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "area",
+      "type": "decimal(5,1)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "price",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "deposit",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "max_occupants",
+      "type": "tinyint",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "description",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "thumbnail_url",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "status",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "is_visible",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "rooms",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "rooms",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "services",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "services",
+      "name": "name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "services",
+      "name": "unit_type",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "services",
+      "name": "unit_price",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "services",
+      "name": "description",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "services",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "services",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "services",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "settings",
+      "name": "key",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": ""
+    },
+    {
+      "tableName": "settings",
+      "name": "value",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "settings",
+      "name": "description",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "settings",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "tenants",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "tenants",
+      "name": "user_id",
+      "type": "bigint",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "full_name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "date_of_birth",
+      "type": "date",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "gender",
+      "type": "varchar(10)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "phone",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "email",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_number",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_issued_date",
+      "type": "date",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_issued_place",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_front_url",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_back_url",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "permanent_address",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "occupation",
+      "type": "varchar(100)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "vehicle_plate",
+      "type": "varchar(20)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "note",
+      "type": "text",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "tenants",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "tenants",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "users",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "users",
+      "name": "role_id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "email",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "phone",
+      "type": "varchar(20)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "password_hash",
+      "type": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "full_name",
+      "type": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "avatar_url",
+      "type": "varchar(500)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "is_active",
+      "type": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "last_login_at",
+      "type": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "users",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    },
+    {
+      "tableName": "users",
+      "name": "updated_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "id",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "type",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "pricing_method",
+      "type": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "unit_price",
+      "type": "decimal(12,0)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "effective_from",
+      "type": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "note",
+      "type": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "created_by",
+      "type": "bigint",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": ""
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "created_at",
+      "type": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "DEFAULT_GENERATED"
+    }
+  ],
+  "foreignKeys": [
+    {
+      "child": "chat_messages",
+      "columnName": "session_id",
+      "parent": "chat_sessions",
+      "parentColumn": "id",
+      "name": "fk_chat_messages_session_id"
+    },
+    {
+      "child": "chat_sessions",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_chat_sessions_user_id"
+    },
+    {
+      "child": "contract_services",
+      "columnName": "contract_id",
+      "parent": "contracts",
+      "parentColumn": "id",
+      "name": "fk_contract_services_contract_id"
+    },
+    {
+      "child": "contract_services",
+      "columnName": "service_id",
+      "parent": "services",
+      "parentColumn": "id",
+      "name": "fk_contract_services_service_id"
+    },
+    {
+      "child": "contract_tenants",
+      "columnName": "contract_id",
+      "parent": "contracts",
+      "parentColumn": "id",
+      "name": "fk_contract_tenants_contract_id"
+    },
+    {
+      "child": "contract_tenants",
+      "columnName": "tenant_id",
+      "parent": "tenants",
+      "parentColumn": "id",
+      "name": "fk_contract_tenants_tenant_id"
+    },
+    {
+      "child": "contracts",
+      "columnName": "created_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_contracts_created_by"
+    },
+    {
+      "child": "contracts",
+      "columnName": "parent_contract_id",
+      "parent": "contracts",
+      "parentColumn": "id",
+      "name": "fk_contracts_parent_contract_id"
+    },
+    {
+      "child": "contracts",
+      "columnName": "rental_request_id",
+      "parent": "rental_requests",
+      "parentColumn": "id",
+      "name": "fk_contracts_rental_request_id"
+    },
+    {
+      "child": "contracts",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_contracts_room_id"
+    },
+    {
+      "child": "invoice_items",
+      "columnName": "invoice_id",
+      "parent": "invoices",
+      "parentColumn": "id",
+      "name": "fk_invoice_items_invoice_id"
+    },
+    {
+      "child": "invoice_items",
+      "columnName": "service_id",
+      "parent": "services",
+      "parentColumn": "id",
+      "name": "fk_invoice_items_service_id"
+    },
+    {
+      "child": "invoices",
+      "columnName": "contract_id",
+      "parent": "contracts",
+      "parentColumn": "id",
+      "name": "fk_invoices_contract_id"
+    },
+    {
+      "child": "invoices",
+      "columnName": "created_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_invoices_created_by"
+    },
+    {
+      "child": "invoices",
+      "columnName": "meter_reading_id",
+      "parent": "meter_readings",
+      "parentColumn": "id",
+      "name": "fk_invoices_meter_reading_id"
+    },
+    {
+      "child": "invoices",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_invoices_room_id"
+    },
+    {
+      "child": "knowledge_base",
+      "columnName": "created_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_knowledge_base_created_by"
+    },
+    {
+      "child": "meter_readings",
+      "columnName": "contract_id",
+      "parent": "contracts",
+      "parentColumn": "id",
+      "name": "fk_meter_readings_contract_id"
+    },
+    {
+      "child": "meter_readings",
+      "columnName": "recorded_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_meter_readings_recorded_by"
+    },
+    {
+      "child": "meter_readings",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_meter_readings_room_id"
+    },
+    {
+      "child": "notifications",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_notifications_user_id"
+    },
+    {
+      "child": "password_reset_tokens",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_password_reset_tokens_user_id"
+    },
+    {
+      "child": "payments",
+      "columnName": "invoice_id",
+      "parent": "invoices",
+      "parentColumn": "id",
+      "name": "fk_payments_invoice_id"
+    },
+    {
+      "child": "payments",
+      "columnName": "recorded_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_payments_recorded_by"
+    },
+    {
+      "child": "refresh_tokens",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_refresh_tokens_user_id"
+    },
+    {
+      "child": "rental_requests",
+      "columnName": "handled_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_rental_requests_handled_by"
+    },
+    {
+      "child": "rental_requests",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_rental_requests_room_id"
+    },
+    {
+      "child": "rental_requests",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_rental_requests_user_id"
+    },
+    {
+      "child": "room_amenities",
+      "columnName": "amenity_id",
+      "parent": "amenities",
+      "parentColumn": "id",
+      "name": "fk_room_amenities_amenity_id"
+    },
+    {
+      "child": "room_amenities",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_room_amenities_room_id"
+    },
+    {
+      "child": "room_images",
+      "columnName": "room_id",
+      "parent": "rooms",
+      "parentColumn": "id",
+      "name": "fk_room_images_room_id"
+    },
+    {
+      "child": "tenants",
+      "columnName": "user_id",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_tenants_user_id"
+    },
+    {
+      "child": "users",
+      "columnName": "role_id",
+      "parent": "roles",
+      "parentColumn": "id",
+      "name": "fk_users_role_id"
+    },
+    {
+      "child": "utility_prices",
+      "columnName": "created_by",
+      "parent": "users",
+      "parentColumn": "id",
+      "name": "fk_utility_prices_created_by"
+    }
+  ],
+  "indexes": [
+    {
+      "tableName": "amenities",
+      "name": "name",
+      "nonUnique": 0,
+      "columnsList": "name"
+    },
+    {
+      "tableName": "amenities",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "idx_chat_messages_flagged",
+      "nonUnique": 1,
+      "columnsList": "is_flagged"
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "idx_chat_messages_session_created",
+      "nonUnique": 1,
+      "columnsList": "session_id,created_at"
+    },
+    {
+      "tableName": "chat_messages",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "idx_chat_sessions_user_id",
+      "nonUnique": 1,
+      "columnsList": "user_id"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "chat_sessions",
+      "name": "session_key",
+      "nonUnique": 0,
+      "columnsList": "session_key"
+    },
+    {
+      "tableName": "contract_services",
+      "name": "fk_contract_services_service_id",
+      "nonUnique": 1,
+      "columnsList": "service_id"
+    },
+    {
+      "tableName": "contract_services",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "contract_services",
+      "name": "uq_contract_services_contract_service",
+      "nonUnique": 0,
+      "columnsList": "contract_id,service_id"
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "idx_contract_tenants_tenant_id",
+      "nonUnique": 1,
+      "columnsList": "tenant_id"
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "contract_tenants",
+      "name": "uq_contract_tenants_contract_tenant",
+      "nonUnique": 0,
+      "columnsList": "contract_id,tenant_id"
+    },
+    {
+      "tableName": "contracts",
+      "name": "code",
+      "nonUnique": 0,
+      "columnsList": "code"
+    },
+    {
+      "tableName": "contracts",
+      "name": "fk_contracts_created_by",
+      "nonUnique": 1,
+      "columnsList": "created_by"
+    },
+    {
+      "tableName": "contracts",
+      "name": "fk_contracts_parent_contract_id",
+      "nonUnique": 1,
+      "columnsList": "parent_contract_id"
+    },
+    {
+      "tableName": "contracts",
+      "name": "idx_contracts_room_status",
+      "nonUnique": 1,
+      "columnsList": "room_id,status"
+    },
+    {
+      "tableName": "contracts",
+      "name": "idx_contracts_status_end_date",
+      "nonUnique": 1,
+      "columnsList": "status,end_date"
+    },
+    {
+      "tableName": "contracts",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "contracts",
+      "name": "rental_request_id",
+      "nonUnique": 0,
+      "columnsList": "rental_request_id"
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "fk_invoice_items_invoice_id",
+      "nonUnique": 1,
+      "columnsList": "invoice_id"
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "fk_invoice_items_service_id",
+      "nonUnique": 1,
+      "columnsList": "service_id"
+    },
+    {
+      "tableName": "invoice_items",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "invoices",
+      "name": "code",
+      "nonUnique": 0,
+      "columnsList": "code"
+    },
+    {
+      "tableName": "invoices",
+      "name": "fk_invoices_created_by",
+      "nonUnique": 1,
+      "columnsList": "created_by"
+    },
+    {
+      "tableName": "invoices",
+      "name": "fk_invoices_meter_reading_id",
+      "nonUnique": 1,
+      "columnsList": "meter_reading_id"
+    },
+    {
+      "tableName": "invoices",
+      "name": "idx_invoices_period_status",
+      "nonUnique": 1,
+      "columnsList": "period,status"
+    },
+    {
+      "tableName": "invoices",
+      "name": "idx_invoices_room_id",
+      "nonUnique": 1,
+      "columnsList": "room_id"
+    },
+    {
+      "tableName": "invoices",
+      "name": "idx_invoices_status_due_date",
+      "nonUnique": 1,
+      "columnsList": "status,due_date"
+    },
+    {
+      "tableName": "invoices",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "invoices",
+      "name": "uq_invoices_contract_period_type",
+      "nonUnique": 0,
+      "columnsList": "contract_id,period,type,active_flag"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "fk_knowledge_base_created_by",
+      "nonUnique": 1,
+      "columnsList": "created_by"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "ft_knowledge_base",
+      "nonUnique": 1,
+      "columnsList": "title,content,keywords"
+    },
+    {
+      "tableName": "knowledge_base",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "fk_meter_readings_contract_id",
+      "nonUnique": 1,
+      "columnsList": "contract_id"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "fk_meter_readings_recorded_by",
+      "nonUnique": 1,
+      "columnsList": "recorded_by"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "idx_meter_readings_period",
+      "nonUnique": 1,
+      "columnsList": "period"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "meter_readings",
+      "name": "uq_meter_readings_room_period",
+      "nonUnique": 0,
+      "columnsList": "room_id,period"
+    },
+    {
+      "tableName": "notifications",
+      "name": "idx_notifications_user_read",
+      "nonUnique": 1,
+      "columnsList": "user_id,is_read,created_at"
+    },
+    {
+      "tableName": "notifications",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "fk_password_reset_tokens_user_id",
+      "nonUnique": 1,
+      "columnsList": "user_id"
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "password_reset_tokens",
+      "name": "token_hash",
+      "nonUnique": 0,
+      "columnsList": "token_hash"
+    },
+    {
+      "tableName": "payments",
+      "name": "fk_payments_recorded_by",
+      "nonUnique": 1,
+      "columnsList": "recorded_by"
+    },
+    {
+      "tableName": "payments",
+      "name": "idx_payments_invoice_id",
+      "nonUnique": 1,
+      "columnsList": "invoice_id"
+    },
+    {
+      "tableName": "payments",
+      "name": "idx_payments_paid_at",
+      "nonUnique": 1,
+      "columnsList": "paid_at"
+    },
+    {
+      "tableName": "payments",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "idx_refresh_tokens_expires_at",
+      "nonUnique": 1,
+      "columnsList": "expires_at"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "idx_refresh_tokens_user_id",
+      "nonUnique": 1,
+      "columnsList": "user_id"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "refresh_tokens",
+      "name": "token_hash",
+      "nonUnique": 0,
+      "columnsList": "token_hash"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "fk_rental_requests_handled_by",
+      "nonUnique": 1,
+      "columnsList": "handled_by"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "idx_rental_requests_room_status",
+      "nonUnique": 1,
+      "columnsList": "room_id,status"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "idx_rental_requests_status_created",
+      "nonUnique": 1,
+      "columnsList": "status,created_at"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "idx_rental_requests_user_id",
+      "nonUnique": 1,
+      "columnsList": "user_id"
+    },
+    {
+      "tableName": "rental_requests",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "roles",
+      "name": "name",
+      "nonUnique": 0,
+      "columnsList": "name"
+    },
+    {
+      "tableName": "roles",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "room_amenities",
+      "name": "idx_room_amenities_amenity_id",
+      "nonUnique": 1,
+      "columnsList": "amenity_id"
+    },
+    {
+      "tableName": "room_amenities",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "room_id,amenity_id"
+    },
+    {
+      "tableName": "room_images",
+      "name": "idx_room_images_room_id",
+      "nonUnique": 1,
+      "columnsList": "room_id,sort_order"
+    },
+    {
+      "tableName": "room_images",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "rooms",
+      "name": "code",
+      "nonUnique": 0,
+      "columnsList": "code"
+    },
+    {
+      "tableName": "rooms",
+      "name": "idx_rooms_area",
+      "nonUnique": 1,
+      "columnsList": "area"
+    },
+    {
+      "tableName": "rooms",
+      "name": "idx_rooms_price",
+      "nonUnique": 1,
+      "columnsList": "price"
+    },
+    {
+      "tableName": "rooms",
+      "name": "idx_rooms_status_visible",
+      "nonUnique": 1,
+      "columnsList": "status,is_visible,is_active"
+    },
+    {
+      "tableName": "rooms",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "rooms",
+      "name": "slug",
+      "nonUnique": 0,
+      "columnsList": "slug"
+    },
+    {
+      "tableName": "services",
+      "name": "name",
+      "nonUnique": 0,
+      "columnsList": "name"
+    },
+    {
+      "tableName": "services",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "settings",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "key"
+    },
+    {
+      "tableName": "tenants",
+      "name": "id_card_number",
+      "nonUnique": 0,
+      "columnsList": "id_card_number"
+    },
+    {
+      "tableName": "tenants",
+      "name": "idx_tenants_phone",
+      "nonUnique": 1,
+      "columnsList": "phone"
+    },
+    {
+      "tableName": "tenants",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "tenants",
+      "name": "user_id",
+      "nonUnique": 0,
+      "columnsList": "user_id"
+    },
+    {
+      "tableName": "users",
+      "name": "email",
+      "nonUnique": 0,
+      "columnsList": "email"
+    },
+    {
+      "tableName": "users",
+      "name": "idx_users_role_id",
+      "nonUnique": 1,
+      "columnsList": "role_id"
+    },
+    {
+      "tableName": "users",
+      "name": "phone",
+      "nonUnique": 0,
+      "columnsList": "phone"
+    },
+    {
+      "tableName": "users",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "fk_utility_prices_created_by",
+      "nonUnique": 1,
+      "columnsList": "created_by"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "idx_utility_prices_type_effective",
+      "nonUnique": 1,
+      "columnsList": "type,effective_from"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "PRIMARY",
+      "nonUnique": 0,
+      "columnsList": "id"
+    },
+    {
+      "tableName": "utility_prices",
+      "name": "uq_utility_prices_type_effective",
+      "nonUnique": 0,
+      "columnsList": "type,effective_from"
+    }
+  ],
+  "checks": [
+    {
+      "name": "rooms_chk_1",
+      "expression": "(`area` > 0)"
+    },
+    {
+      "name": "rooms_chk_2",
+      "expression": "(`price` >= 0)"
+    },
+    {
+      "name": "rental_requests_chk_1",
+      "expression": "(`occupants` >= 1)"
+    },
+    {
+      "name": "chk_contracts_dates",
+      "expression": "(`end_date` > `start_date`)"
+    },
+    {
+      "name": "contracts_chk_1",
+      "expression": "(`billing_day` between 1 and 28)"
+    },
+    {
+      "name": "chk_meter_electric",
+      "expression": "(`electric_new` >= `electric_old`)"
+    },
+    {
+      "name": "chk_meter_water",
+      "expression": "(`water_new` >= `water_old`)"
+    },
+    {
+      "name": "payments_chk_1",
+      "expression": "(`amount` > 0)"
+    }
+  ],
+  "roomAmenities": [
+    {
+      "code": "P101",
+      "name": "Phòng 101 - Tầng 1 khép kín",
+      "amenities": null
+    },
+    {
+      "code": "P102",
+      "name": "Phòng 102 - Tầng 1 thoáng mát",
+      "amenities": null
+    },
+    {
+      "code": "P103",
+      "name": "Phòng 103 - Có điều hòa",
+      "amenities": null
+    },
+    {
+      "code": "P104",
+      "name": "Phòng 104 - Gần sân để xe",
+      "amenities": null
+    },
+    {
+      "code": "P201",
+      "name": "Phòng 201 - Có gác xép & điều hòa",
+      "amenities": null
+    },
+    {
+      "code": "P202",
+      "name": "Phòng 202 - Ban công rộng",
+      "amenities": null
+    },
+    {
+      "code": "P203",
+      "name": "Phòng 203 - Đầy đủ nội thất",
+      "amenities": null
+    },
+    {
+      "code": "P204",
+      "name": "Phòng 204 - Có gác xép",
+      "amenities": null
+    },
+    {
+      "code": "P301",
+      "name": "Phòng 301 - Tầng 3 yên tĩnh",
+      "amenities": null
+    },
+    {
+      "code": "P302",
+      "name": "Phòng 302 - Studio cao cấp",
+      "amenities": null
+    },
+    {
+      "code": "R98620",
+      "name": "Phòng E2E UC2",
+      "amenities": null
+    }
+  ]
+}

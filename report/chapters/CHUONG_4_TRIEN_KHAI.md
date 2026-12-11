@@ -249,3 +249,9 @@ Bộ xuất PDF dùng PDFKit cùng phông Noto Sans theo giấy phép OFL, hỗ 
 Đã làm sớm PI 3.1–3.4 trong phạm vi đủ căn cứ: đọc MySQL 8.0.25 với 24 bảng nghiệp vụ (26 kể cả hai bảng kỹ thuật), kiểm active_flag hỗ trợ hủy/lập lại; backend/frontend build, frontend lint và lint hai tệp backend sửa đạt. Sửa duyệt yêu cầu khi phòng đã occupied/maintenance/xóa; thêm 7 unit test, 45/45 test thuộc 8 suite đạt. Trang chủ/danh sách kiểm 360/768/1280px không tràn ngang, không lỗi JS (tasks/week3-ui-check.json). Không đồng nghĩa đã nghiệm thu toàn bộ PI 3.x hoặc hosting.
 
 Còn mở: TD-02 gia hạn/chỉ số điện/ngày; TD-03 quyết toán, tháng cuối, nước đổi khách và giá theo kỳ; TD-04 E2E hủy/lập lại và cạnh tranh hủy/thu; TD-11 tính nguyên tử duyệt/giữ chỗ, ngày và gửi trùng đồng thời. SSE chia câu trả lời hoàn tất, chưa phải token stream từ provider. Tuần 4 ưu tiên các mục trên cùng TD-09. Không seed/reset DB, chưa push hoặc deploy.
+
+## Cập nhật triển khai sớm trong tuần 4 ngày 11/12/2026
+
+InvoiceService.cancel đã dùng transaction và pessimistic_write trên invoices, cùng cơ chế khóa của recordPayment. Chỉ hóa đơn draft/unpaid chưa nhận tiền được hủy; lý do trim không được rỗng. Bộ 9 ca mới chứng minh các nhánh ở cấp unit test; toàn bộ 54/54 ca thuộc 9 suite đạt, backend build và lint hai tệp sửa đạt. Kiểm tranh chấp hai kết nối MySQL và các endpoint sửa/phát hành/hoàn tác tiếp tục TD-04.
+
+Thiết kế tuần 4 chốt sáu TK và 13 ca thiết kế, chưa thay schema 24 bảng hoặc triển khai planned/closing/quỹ nước. Các phần thiết kế đích được ghi trong Chương 3. Không suy nghiệm thu PI 3.x từ việc đã có hình và tài liệu. Hosting còn cần xác nhận migration/giá nước; bản sửa tuần 4 chưa được xác nhận trên hosting.

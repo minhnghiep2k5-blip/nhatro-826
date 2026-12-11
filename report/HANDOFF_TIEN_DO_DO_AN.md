@@ -1,3 +1,13 @@
+# Hoàn thiện thiết kế tuần 4 ngày 11/12/2026
+
+Đã cập nhật PI 2.1/2.2 từ metadata MySQL cục bộ: 24 bảng nghiệp vụ, 34 FK, 8 CHECK; từ điển đầy đủ tại share-docs/DATABASE_DICTIONARY_WEEK4.md và evidence tasks/week4-schema-evidence.json. Vẽ lại lớp, ERD tổng quan/5 nhóm, component SOA và sequence AI bằng scripts/build-week4-diagrams.cjs; nguồn DOT/SVG trong report/diagrams. Chương 3 lấy cùng hồ sơ tuần 4, giữ phần UI tuần 5 để tiếp tục rà.
+
+Chốt TK-01..06: ngày hợp đồng inclusive, successor ngày kế và planned; tiền phòng giao kỳ/điện bàn giao; quỹ nước 15.000/phòng/tháng phân bổ theo ngày có khách và chốt cuối kỳ; closing/quyết toán/sổ cọc; hủy-thay thế có khóa; unique request mở/quyền giữ chỗ. Đây là thiết kế mô phỏng, chưa xác nhận thực địa. Đích dự kiến 28 bảng khi triển khai, DB hiện vẫn 24; chưa chạy migration/seed.
+
+Đã sửa InvoiceService.cancel dùng transaction + pessimistic_write cùng dòng với PaymentService, chặn paidAmount khác 0 và lý do rỗng. Thêm invoice-cancel.service.spec.ts 9 ca; RED 4 lỗi, GREEN 54/54 test trong 9 suite đạt. Backend build và lint hai tệp sửa đạt. Chưa kiểm hai kết nối MySQL tranh chấp. Báo cáo tiến độ Word tuần 4 có 5 trang, xuất từ scripts/build-week4.py và đã kiểm ảnh render. Backend cục bộ đã khởi động lại dùng bản tuần 4; health và frontend HTTP 200.
+
+Tiếp tục tuần 5 PI 2.3: 6 mockup theo thiết kế mới. TD-02/03/04/11 còn triển khai 6–7 và kiểm 8; TD-05 cần dữ liệu tiện ích (11 phòng active đều chưa có room_amenities), R98620 cần phân loại nguồn. Hosting còn quyền Render/migration nước null, không coi bản cục bộ là đã deploy. Các trạng thái ĐÃ XONG trong lịch sử cũ chỉ có giá trị ở thời điểm trước; dùng bảng TD và phần này làm nguồn hiện hành.
+
 # Khởi động lại backend và đồng bộ GitHub ngày 10/12/2026
 
 Theo yêu cầu tiếp tục của người dùng, đã khởi động lại backend từ dist chứa bản sửa tuần 3. Kiểm tra /api/v1/health, /api/v1/rooms, /api/v1/pricing và frontend localhost:5173 đều HTTP 200. Mã ứng dụng, hồ sơ tuần 1–3 và báo cáo được chia commit để đồng bộ origin/main. Các ghi chú chưa push/chưa restart phía dưới là trạng thái lịch sử trước đợt đồng bộ này. Không coi push GitHub là bằng chứng hosting đã triển khai thành công.

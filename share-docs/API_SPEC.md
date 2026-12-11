@@ -1109,3 +1109,11 @@ async login(@Body() dto: LoginDto) {}
 PATCH /admin/rental-requests/:id/approve đọc lại phòng active trước khi lưu: phòng đã xóa trả ROOM_001 (404), occupied/maintenance trả ROOM_003 (400). available/reserved được duyệt; không tự tạo hợp đồng. Các nhánh lỗi này không lưu trạng thái approved hoặc phát thông báo. Chưa đảm bảo tính nguyên tử duyệt và giữ chỗ dưới thao tác đồng thời, theo TD-11.
 
 POST /admin/invoices/generate trả generated/skipped cho từng hợp đồng; trùng kỳ hoặc thiếu chỉ số nằm trong skipped. Chat SSE hiện chia câu trả lời đã tổng hợp; throttle controller 10/60 giây, chưa xác nhận quota theo session hoặc 100/ngày. Đặc tả hiện hành và các sai khác triển khai nằm trong report/weekly/TUAN_3_DAC_TA_USE_CASE.md.
+
+## Hợp đồng API tuần 4 ngày 11/12/2026
+
+Nguồn hiện hành: report/weekly/TUAN_4_THIET_KE_KIEN_TRUC_VA_CSDL.md, TK-01..06. Từ điển metadata đầy đủ tại share-docs/DATABASE_DICTIONARY_WEEK4.md. CSDL vẫn có 24 bảng nghiệp vụ; bốn bảng và các trạng thái/cột mới trong thiết kế đích chưa được migration.
+
+Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày kế tiếp; kế hoạch gia hạn chưa kích hoạt không kết thúc hợp đồng cũ. Quyết toán theo ngày giao kỳ và chỉ số bàn giao. Nước 15.000 đồng/phòng/tháng, khi đổi khách phân bổ theo ngày có khách, tổng không vượt/lệch 15.000; chốt sau cuối kỳ, khoản chờ chốt được ghi rõ. Giá điện cuối đoạn tiêu thụ là quy ước mô phỏng, cần snapshot.
+
+Đã triển khai tuần 4: cancel invoice dùng transaction và pessimistic_write như thu tiền, chỉ draft/unpaid với paidAmount=0; lý do sau trim không rỗng, nếu rỗng SYS_002 (400), nếu đã thu/trạng thái sai INV_005 (400). Chưa triển khai settlement-preview, settlements hoặc room-month-charges/finalize; không gọi các API thiết kế này từ UI thật.

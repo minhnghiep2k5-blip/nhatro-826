@@ -99,3 +99,7 @@ Tuần 2 của mục 9 tương ứng phân tích yêu cầu và sơ đồ UC, li
 ## Cập nhật tuần 3 ngày 10/12/2026
 
 PI 1.3: đã cập nhật chi tiết 5 UC và 36 ca kiểm tra, đồng bộ Chương 2. PI 3.1–3.4: kiểm sớm theo hồ sơ tuần 3; MySQL hiện hành có 24 bảng nghiệp vụ, build hai phía đạt, 45 unit test đạt, kiểm hai trang công khai ở ba kích thước đạt. Chưa chốt nghiệm thu toàn bộ; gia hạn/quyết toán/AI provider/hiệu năng và các ca toàn luồng còn mở trong sổ TD. PI 2.1/2.2 tiếp tục tuần 4, PI 2.3 tuần 5.
+
+## Đối chiếu tuần 4 ngày 11/12/2026
+
+PI 2.1: lớp thực thể, ERD 24 bảng, từ điển từ metadata 34 FK/8 CHECK và thiết kế đích có kế hoạch migration. PI 2.2: UML thành phần Web/API/DB/AI và trình tự tool/fallback đúng mã hiện hành. Tuần 4 mục 9: phương án AI, TK-01..06 và TK-T01..13 đã cập nhật. PI 2.3 tiếp tục tuần 5; không chốt PI 3.3/3.4 toàn bộ từ 54 unit test.

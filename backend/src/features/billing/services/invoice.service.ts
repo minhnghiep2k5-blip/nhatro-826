@@ -439,27 +439,42 @@ export class InvoiceService {
   }
 
   async cancel(id: number, dto: CancelInvoiceDto) {
-    const inv = await this.invoiceRepo.findOne({ where: { id } });
-    if (!inv) {
+    const reason = dto.cancelReason.trim();
+    if (!reason) {
       throw new AppException(
-        ERROR_CODES.INV_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy hóa đơn',
-      );
-    }
-    if (
-      inv.status !== InvoiceStatus.DRAFT &&
-      inv.status !== InvoiceStatus.UNPAID
-    ) {
-      throw new AppException(
-        ERROR_CODES.INV_005,
+        ERROR_CODES.SYS_002,
         HttpStatus.BAD_REQUEST,
-        'Chỉ có thể hủy hóa đơn Nháp hoặc Chưa thanh toán',
+        'Vui lòng nhập lý do hủy hóa đơn',
       );
     }
-    inv.status = InvoiceStatus.CANCELLED;
-    inv.cancelReason = dto.cancelReason.trim();
-    await this.invoiceRepo.save(inv);
+    await this.dataSource.transaction(async (manager) => {
+      // Use the same row lock as payment recording so the two decisions serialize.
+      const inv = await manager.findOne(InvoiceEntity, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!inv) {
+        throw new AppException(
+          ERROR_CODES.INV_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy hóa đơn',
+        );
+      }
+      if (
+        (inv.status !== InvoiceStatus.DRAFT &&
+          inv.status !== InvoiceStatus.UNPAID) ||
+        Number(inv.paidAmount) !== 0
+      ) {
+        throw new AppException(
+          ERROR_CODES.INV_005,
+          HttpStatus.BAD_REQUEST,
+          'Chỉ có thể hủy hóa đơn Nháp hoặc Chưa thanh toán và chưa nhận tiền',
+        );
+      }
+      inv.status = InvoiceStatus.CANCELLED;
+      inv.cancelReason = reason;
+      await manager.save(InvoiceEntity, inv);
+    });
     return this.findOneAdmin(id);
   }
 

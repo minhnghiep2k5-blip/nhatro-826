@@ -1,0 +1,20 @@
+digraph G { rankdir=TB; graph [bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.8, fontname="Arial", fontsize=18]; node [shape=record, fontname="Arial", fontsize=12, style="filled", fillcolor="#f0f7f3", color="#27624d"]; edge [fontname="Arial", fontsize=10, color="#65766e"];
+contracts [label="{contracts|id : bigint [PK]\lroom_id : bigint\lrental_request_id : bigint\lparent_contract_id : bigint\lcreated_by : bigint\lcode : varchar(30)\lstart_date : date\l}"];
+rooms [label="{rooms|id : bigint [PK]\lcode : varchar(20)\lname : varchar(100)\l}"];
+meter_readings [label="{meter_readings|id : bigint [PK]\lroom_id : bigint\lcontract_id : bigint\lrecorded_by : bigint\lperiod : char(7)\lelectric_old : int\l}"];
+invoices [label="{invoices|id : bigint [PK]\lcontract_id : bigint\lroom_id : bigint\lmeter_reading_id : bigint\lcreated_by : bigint\lcode : varchar(30)\lperiod : char(7)\l}"];
+invoice_items [label="{invoice_items|id : bigint [PK]\linvoice_id : bigint\lservice_id : bigint\litem_type : varchar(20)\ldescription : varchar(255)\l}"];
+payments [label="{payments|id : bigint [PK]\linvoice_id : bigint\lrecorded_by : bigint\lamount : decimal(12,0)\lmethod : varchar(20)\l}"];
+utility_prices [label="{utility_prices|id : bigint [PK]\lcreated_by : bigint\ltype : varchar(20)\lpricing_method : varchar(20)\l}"];
+services [label="{services|id : bigint [PK]\lname : varchar(100)\lunit_type : varchar(20)\l}"];
+contracts -> contracts [dir=none, taillabel="0..*", headlabel="0..1", label="parent_contract_id", labeldistance=1.7];
+contracts -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+invoice_items -> invoices [dir=none, taillabel="0..*", headlabel="1", label="invoice_id", labeldistance=1.7];
+invoice_items -> services [dir=none, taillabel="0..*", headlabel="0..1", label="service_id", labeldistance=1.7];
+invoices -> contracts [dir=none, taillabel="0..*", headlabel="1", label="contract_id", labeldistance=1.7];
+invoices -> meter_readings [dir=none, taillabel="0..*", headlabel="0..1", label="meter_reading_id", labeldistance=1.7];
+invoices -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+meter_readings -> contracts [dir=none, taillabel="0..*", headlabel="1", label="contract_id", labeldistance=1.7];
+meter_readings -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+payments -> invoices [dir=none, taillabel="0..*", headlabel="1", label="invoice_id", labeldistance=1.7];
+}

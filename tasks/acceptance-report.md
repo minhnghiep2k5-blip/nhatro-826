@@ -106,3 +106,15 @@ Các thiếu hụt tìm thấy qua đọc mã gồm tiền phòng tháng cuối/
 ## Khởi động lại sau tuần 3 ngày 10/12/2026
 
 Đã dừng đúng tiến trình node dist/main.js cũ và khởi động bản dist đã build có kiểm phòng trước approve. Health, rooms, pricing trên localhost:3000/api/v1 và frontend localhost:5173 đều HTTP 200. Không gọi API ghi dữ liệu để thử trên DB đang dùng. Các kết quả unit/build/lint ở trên áp dụng cùng mã đã kiểm; phiên này chỉ khởi động lại và đồng bộ Git.
+
+## Kiểm chứng tuần 4 ngày 11/12/2026
+
+- Chỉ đọc metadata DB và dữ liệu phòng công khai: 24 bảng nghiệp vụ, 34 FK, 8 CHECK. Schema JSON không chứa hồ sơ khách hoặc secret; 11 phòng active chưa có tiện ích liên kết.
+- Đối chiếu lớp/ERD/từ điển với metadata; giữ 24 bảng hiện hành tách bốn bảng đề xuất. Nguồn DOT/SVG và script dựng lại được lưu trong report/diagrams và report/scripts.
+- RED: `npm test -- --runInBand invoice-cancel.service.spec.ts`: 4 lỗi/5 đạt trước sửa, lỗi do thiếu transaction/khóa và chưa chặn số tiền/lý do.
+- GREEN: `npm test -- --runInBand`: 54/54 test, 9/9 suite. `npm run build`: đạt. `npx eslint src/features/billing/services/invoice.service.ts src/features/billing/tests/invoice-cancel.service.spec.ts`: đạt.
+- Test mới kiểm khóa cùng invoice, hai trạng thái cho phép, bốn trạng thái từ chối, trạng thái stale có tiền đã nhận, lý do rỗng và 404. Đây là unit mock, chưa chứng minh deadlock/concurrency thật.
+- Không migration/seed hoặc ghi lại dữ liệu nghiệp vụ đang dùng. Không gọi API hủy hóa đơn thật để thử. Các TK-T01..13 có trạng thái trong hồ sơ tuần 4.
+
+- Đã kiểm ảnh render cả 5 trang báo cáo tuần 4 và phần Chương 3 trong báo cáo chính; chỉnh các hàng bảng không tách qua trang. Kiểm tự động: 24 tên bảng trong evidence trùng migration InitSchema, đủ 34 quan hệ ERD và 13 mã TK-T.
+- Đã khởi động lại backend dist bản tuần 4; localhost:3000/api/v1/health và localhost:5173 trả HTTP 200. Không chạy hủy/thu thật để thử.

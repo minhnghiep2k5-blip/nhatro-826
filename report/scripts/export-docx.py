@@ -1,5 +1,6 @@
 import os
 import re
+from PIL import Image
 from docx import Document
 from docx.shared import Cm, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -141,13 +142,15 @@ def flush_table(doc, table_lines):
         widths = [1.3, 2.0, 4.5, 6.5, 1.2]
     elif num_cols == 5 and rows[0][0].strip() == "UC":
         widths = [1.8, 3.0, 4.0, 5.0, 1.7]
+    if num_cols == 2 and rows[0][0].strip() == "Bảng/đối tượng":
+        widths = [4.0, 11.5]
     if widths:
         tbl.autofit = False
         for column, width in zip(tbl.columns, widths):
             column.width = Cm(width)
     for r_idx, row_data in enumerate(rows):
         row = tbl.rows[r_idx]
-        if num_cols == 6 or rows[0][0].strip() == "Mã ca":
+        if num_cols >= 3 or rows[0][0].strip() == "Bảng/đối tượng":
             row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
         if r_idx == 0:
             row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
@@ -273,7 +276,10 @@ def parse_markdown_into_doc(doc, md_text):
                 p_img.paragraph_format.space_before = Pt(6)
                 p_img.paragraph_format.space_after = Pt(2)
                 p_img.paragraph_format.keep_with_next = bool(caption)
-                p_img.add_run().add_picture(img_path, width=Cm(15.5))
+                with Image.open(img_path) as figure:
+                    w, h = figure.size
+                picture_width = min(15.5, 21.0 * w / h)
+                p_img.add_run().add_picture(img_path, width=Cm(picture_width))
                 if caption:
                     p_cap = doc.add_paragraph()
                     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER

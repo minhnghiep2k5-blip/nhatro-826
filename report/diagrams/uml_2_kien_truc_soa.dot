@@ -1,0 +1,32 @@
+digraph G { rankdir=TB; graph [bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.8, fontname="Arial", fontsize=18]; node [shape=record, fontname="Arial", fontsize=12, style="filled", fillcolor="#f0f7f3", color="#27624d"]; edge [fontname="Arial", fontsize=10, color="#65766e"];
+ node [shape=box, style="rounded,filled"];
+ user [label="Guest / Customer / Tenant / Admin"];
+ web [label="<<component>> React Web Client
+Vite / Router / Query / Forms / Chat widget"];
+ subgraph cluster_api { label="<<deployment unit>> NestJS Modular Monolith"; color="#27624d";
+ gateway [label="<<component>> Web API /api/v1
+JWT / Roles / Ownership / Validation / Throttle"];
+ domain [label="<<component>> Business modules
+auth | room | rental-request | tenant | contract
+billing | dashboard | system"];
+ ai [label="<<component>> AI integration
+ChatOrchestrator / ToolRegistry / KB / LlmClient"];
+ data [label="<<component>> Persistence boundary
+Repositories / TypeORM EntityManager
+Transactions and row locks"];
+ gateway -> domain; gateway -> ai; domain -> data; ai -> domain [label="exported read services"]; ai -> data [label="KB / session history"];
+ }
+ db [shape=cylinder,label="MySQL 8 / InnoDB
+24 current business tables
+FK / UNIQUE / CHECK / snapshots"];
+ files [label="Storage
+Public room images / Private documents
+Persistent storage required on hosting"];
+ llm [label="<<external>> LLM provider
+Gemini or OpenAI, configured server-side"];
+ mail [label="<<external>> SMTP / QR image service"];
+ user -> web;web -> gateway [label="HTTPS JSON / SSE; JWT + cookie"];
+ data -> db [label="SQL; production TLS validation required"];
+ domain -> files; ai -> llm [label="HTTPS tools / results, no direct SQL"];
+ domain -> mail;
+ }

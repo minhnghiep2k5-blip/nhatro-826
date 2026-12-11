@@ -1,0 +1,12 @@
+digraph G { rankdir=TB; graph [bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.8, fontname="Arial", fontsize=18]; node [shape=record, fontname="Arial", fontsize=12, style="filled", fillcolor="#f0f7f3", color="#27624d"]; edge [fontname="Arial", fontsize=10, color="#65766e"];
+users [label="{users|id : bigint [PK]\lrole_id : bigint\lemail : varchar(255)\lphone : varchar(20)\l}"];
+knowledge_base [label="{knowledge_base|id : bigint [PK]\lcreated_by : bigint\lcategory : varchar(30)\ltitle : varchar(255)\l}"];
+chat_sessions [label="{chat_sessions|id : bigint [PK]\luser_id : bigint\lsession_key : char(36)\lip_address : varchar(45)\l}"];
+chat_messages [label="{chat_messages|id : bigint [PK]\lsession_id : bigint\lrole : varchar(20)\lcontent : text\l}"];
+notifications [label="{notifications|id : bigint [PK]\luser_id : bigint\ltype : varchar(50)\ltitle : varchar(255)\l}"];
+settings [label="{settings|key : varchar(100) [PK]\lvalue : text\ldescription : varchar(255)\l}"];
+chat_messages -> chat_sessions [dir=none, taillabel="0..*", headlabel="1", label="session_id", labeldistance=1.7];
+chat_sessions -> users [dir=none, taillabel="0..*", headlabel="0..1", label="user_id", labeldistance=1.7];
+knowledge_base -> users [dir=none, taillabel="0..*", headlabel="0..1", label="created_by", labeldistance=1.7];
+notifications -> users [dir=none, taillabel="0..*", headlabel="1", label="user_id", labeldistance=1.7];
+}

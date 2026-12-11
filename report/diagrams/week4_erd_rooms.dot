@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; graph [bgcolor="white", pad=0.3, nodesep=0.45, ranksep=0.8, fontname="Arial", fontsize=18]; node [shape=record, fontname="Arial", fontsize=12, style="filled", fillcolor="#f0f7f3", color="#27624d"]; edge [fontname="Arial", fontsize=10, color="#65766e"];
+rooms [label="{rooms|id : bigint [PK]\lcode : varchar(20)\lname : varchar(100)\l}"];
+room_images [label="{room_images|id : bigint [PK]\lroom_id : bigint\limage_url : varchar(500)\lsort_order : int\l}"];
+amenities [label="{amenities|id : bigint [PK]\lname : varchar(100)\licon : varchar(50)\l}"];
+room_amenities [label="{room_amenities|room_id : bigint [PK]\lamenity_id : bigint [PK]\l}"];
+rental_requests [label="{rental_requests|id : bigint [PK]\luser_id : bigint\lroom_id : bigint\lhandled_by : bigint\lfull_name : varchar(100)\lphone : varchar(20)\l}"];
+rental_requests -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+room_amenities -> amenities [dir=none, taillabel="0..*", headlabel="1", label="amenity_id", labeldistance=1.7];
+room_amenities -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+room_images -> rooms [dir=none, taillabel="0..*", headlabel="1", label="room_id", labeldistance=1.7];
+}
