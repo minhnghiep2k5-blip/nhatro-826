@@ -8,6 +8,8 @@ Hệ thống quản lý và tư vấn thuê phòng theo H01, gồm quản lý ph
 - [Đối chiếu H01 và khảo sát](report/DOI_CHIEU_H01_VA_KHAO_SAT.md)
 - [Tiến độ tuần 1](report/deliverables/Bao_Cao_Tien_Do_Tuan_1_Nha_Tro_826.docx)
 - [Tiến độ tuần 2](report/deliverables/Bao_Cao_Tien_Do_Tuan_2_Nha_Tro_826.docx)
+- [Tiến độ tuần 5](report/deliverables/Bao_Cao_Tien_Do_Tuan_5_Nha_Tro_826.docx)
+- [Thiết kế tương tác tuần 5](report/weekly/TUAN_5_MOCKUP.html)
 - [Báo cáo bốn chương](report/deliverables/Bao_Cao_DATN_Nha_Tro_826.docx)
 - [Kiểm tra](tasks/acceptance-report.md)
 

@@ -1,3 +1,11 @@
+# Bàn giao tuần 5 ngày 11/12/2026
+
+Tuần 4 đã push commit 667f68d, GitHub báo Vercel success. API pricing online vẫn water=null. Tuần 5 đã cập nhật sáu mockup, bảng trạng thái và nối khách gửi/chủ trọ hẹn xem trong bộ nhớ prototype; P101 tổng 1.795.000, thu 1.500.000 còn 295.000. Website thực thêm modal hủy có lý do, chỉ hiện draft/unpaid paidAmount=0; nhãn truy cập và chặn số thu không hợp lệ.
+
+Kiểm: frontend npm run build và npm run lint đạt; node report/scripts/check-week5-mockup.cjs đạt 13/13 kiểm syntax/logic bằng DOM stub. Không phải E2E hoặc kiểm native validation. Trình duyệt không kết nối native pipe/browser host, nên chưa chụp ảnh mới hay nghiệm thu trực quan/bàn phím. Chi tiết report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md; báo cáo Word tuần 5 và Chương 3 đồng bộ. Không chạy migration/seed/reset DB. planned/closing/chốt nước vẫn thiết kế đề xuất, không gọi API chưa tồn tại. TD-07/09 kiểm lại tuần 6/8; TD-02/03/11 triển khai 6–7; TD-08 còn hosting.
+
+Các mục phía dưới là lịch sử của các đợt trước; kết quả kiểm cũ không chứng minh bản mới.
+
 # Hoàn thiện thiết kế tuần 4 ngày 11/12/2026
 
 Đã cập nhật PI 2.1/2.2 từ metadata MySQL cục bộ: 24 bảng nghiệp vụ, 34 FK, 8 CHECK; từ điển đầy đủ tại share-docs/DATABASE_DICTIONARY_WEEK4.md và evidence tasks/week4-schema-evidence.json. Vẽ lại lớp, ERD tổng quan/5 nhóm, component SOA và sequence AI bằng scripts/build-week4-diagrams.cjs; nguồn DOT/SVG trong report/diagrams. Chương 3 lấy cùng hồ sơ tuần 4, giữ phần UI tuần 5 để tiếp tục rà.

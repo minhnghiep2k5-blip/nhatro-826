@@ -1,3 +1,7 @@
+# Cập nhật PI 2.3 tuần 5 ngày 11/12/2026
+
+Đã bổ sung sáu mockup HTML theo H01, bảng trạng thái và luồng khách gửi/chủ trọ hẹn xem mẫu theo Ke-hoach-H01. Chương 3 mục 3.3 và báo cáo tuần 5 đồng bộ. Frontend build/lint, 13 kiểm logic đạt; chưa nghiệm thu trực quan, bàn phím và ảnh bản mới do công cụ trình duyệt không kết nối. Không dùng ảnh cũ chứng minh bản mới. planned/closing/chốt nước là thiết kế chưa có API; nước 15.000 đồng/phòng/tháng. Chi tiết report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md. Phần dưới giữ lịch sử đối chiếu.
+
 # Đối chiếu H01 và dữ liệu khảo sát Nhà trọ 826
 
 Cập nhật ngày 10/12/2026. Tài liệu liên kết đề cương H01, kế hoạch bổ sung, dữ liệu phản hồi và phiên bản mã nguồn cục bộ để theo dõi phạm vi cùng minh chứng kiểm tra.

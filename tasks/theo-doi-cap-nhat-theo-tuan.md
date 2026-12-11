@@ -12,7 +12,7 @@ Ngày lập 10/12/2026. Đây là sổ theo dõi yêu cầu liên tuần, không
 | TD-06 | Xác thực, kho riêng tư và quyền đọc cần kiểm thử toàn luồng; còn cảnh báo dependency | NFR-01..05/10 | 6–8, xác nhận hosting 9 | Test truy cập chéo, không truy cập static CCCD, phiên chat đúng chủ sở hữu, đánh giá audit | Có triển khai và một số unit test, chưa nghiệm thu toàn bộ |
 | TD-07 | Mục tiêu hiệu năng chưa đo cùng môi trường chuẩn; thời gian fallback không đại diện LLM | NFR-06..09 | 5 kiểm UI, 8 đo, 9 đo lại hosting | Ghi bộ dữ liệu/máy/mạng, p95, lỗi và nguồn LLM; 360/768/1280px, bàn phím | Đã kiểm trang chủ/danh sách 360/768/1280px, không tràn; chưa kiểm đủ 6 màn hình/bàn phím/p95. SSE hiện chia câu trả lời hoàn tất |
 | TD-08 | Quên mật khẩu/email cần SMTP, AI cần nhà cung cấp, hosting và backup cần môi trường thật | FR-03/52/57; NFR-11/12; PI 4.1 | 7–9 | Kiểm tra email, AI tool-call, HTTPS, cookie/CORS và phục hồi bản sao lưu | Chưa nghiệm thu môi trường triển khai |
-| TD-09 | Chỉ mục 5 UC được giữ ở sơ đồ tổng quát; thiết kế chi tiết phải theo giả định mới | PI 2.1/2.2/2.3 | 4–5 | ERD/lớp/SOA và 6 mockup khớp FR/NFR, GT và quyền | Tuần 4 đã cập nhật lớp/ERD 34 FK, từ điển, SOA và AI theo mã; còn 6 mockup PI 2.3 tuần 5 |
+| TD-09 | Chỉ mục 5 UC được giữ ở sơ đồ tổng quát; thiết kế chi tiết phải theo giả định mới | PI 2.1/2.2/2.3 | 4–5 | ERD/lớp/SOA và 6 mockup khớp FR/NFR, GT và quyền | Tuần 4 đã cập nhật lớp/ERD 34 FK, từ điển, SOA và AI theo mã; tuần 5 đã có 6 mockup và góc nhìn xử lý yêu cầu; còn kiểm trực quan/bàn phím và ảnh bản mới |
 | TD-10 | Nguồn khảo sát thực địa chưa xác nhận | PI 1.1, GT-01..14 | Khi có chứng từ; rà lại 9–10 | Mẫu đã ẩn danh và xác nhận chủ trọ; ghi ngày nhận thật | Chỉ chốt mô phỏng, không chốt khảo sát thực địa |
 | TD-11 | Duyệt/giữ chỗ chưa nguyên tử, chưa có chủ sở hữu giữ chỗ, gửi trùng đồng thời và ngày quá khứ cần kiểm | FR-20..24; NFR-03/10 | Đã sửa một phần 3; thiết kế 4, thực hiện 6–7, kiểm thử 8 | Chặn phòng không phù hợp và ghi dở dang; một yêu cầu mở/khách/phòng dưới cạnh tranh; ngày hợp lệ | Đã chốt TK-06: open_flag unique, reserved_request_id, khóa room/request, ngày theo VN; triển khai 6–7, kiểm cạnh tranh 8 |
 
@@ -31,3 +31,7 @@ Ngày lập 10/12/2026. Đây là sổ theo dõi yêu cầu liên tuần, không
 ## Kết quả tuần 4 ngày 11/12/2026
 
 PI 2.1/2.2 đã cập nhật thiết kế; TK-01..06 và TK-T01..13 là đầu vào triển khai. CSDL hiện hành 24 bảng, đích dự kiến 28 khi migration đủ điều kiện. TD-04 sửa một phần: 54/54 unit test trong 9 suite đạt, build/lint phần sửa đạt. Không đóng các TD chỉ vì đã có thiết kế; PI 2.3 tuần 5 tiếp tục mockup, TD-02/03/04/11 triển khai 6–7 và kiểm lại 8. Hosting vẫn cần quyền quản trị để xử lý nước null; không ghi triển khai online đã hoàn tất.
+
+## Kết quả tuần 5 ngày 11/12/2026
+
+Đã cập nhật sáu mockup PI 2.3, thêm góc nhìn chủ trọ đọc yêu cầu cùng phiên, các trạng thái lỗi/tải/rỗng/quyền và TK-01/03/04 dạng đề xuất. Website thực sửa modal hủy hóa đơn, nhãn bộ lọc và điều kiện thu tiền. Build/lint frontend và 13 kiểm logic prototype đạt. TD-04 đồng bộ UI nhưng chưa đóng kiểm cạnh tranh. TD-07/09 còn kiểm trình duyệt 360/768/1280px, bàn phím, validation và ảnh: native pipe/browser host đang unavailable, kiểm lại tuần 6/8. TD-08: tuần 4 đã push 667f68d, Vercel success nhưng API online water=null. Không coi dữ liệu hosting đã đúng. Chi tiết báo cáo tuần 5 và HANDOFF.

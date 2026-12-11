@@ -1,3 +1,11 @@
+# Kiểm chứng tuần 5 ngày 11/12/2026
+
+Tuần 4 đã push commit 667f68d, GitHub báo Vercel success. API pricing online vẫn water=null. Tuần 5 đã cập nhật sáu mockup, bảng trạng thái và nối khách gửi/chủ trọ hẹn xem trong bộ nhớ prototype; P101 tổng 1.795.000, thu 1.500.000 còn 295.000. Website thực thêm modal hủy có lý do, chỉ hiện draft/unpaid paidAmount=0; nhãn truy cập và chặn số thu không hợp lệ.
+
+Kiểm: frontend npm run build và npm run lint đạt; node report/scripts/check-week5-mockup.cjs đạt 13/13 kiểm syntax/logic bằng DOM stub. Không phải E2E hoặc kiểm native validation. Trình duyệt không kết nối native pipe/browser host, nên chưa chụp ảnh mới hay nghiệm thu trực quan/bàn phím. Chi tiết report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md; báo cáo Word tuần 5 và Chương 3 đồng bộ. Không chạy migration/seed/reset DB. planned/closing/chốt nước vẫn thiết kế đề xuất, không gọi API chưa tồn tại. TD-07/09 kiểm lại tuần 6/8; TD-02/03/11 triển khai 6–7; TD-08 còn hosting.
+
+Các mục phía dưới là lịch sử của các đợt trước; kết quả kiểm cũ không chứng minh bản mới.
+
 # Báo cáo Nghiệm thu & Rà soát Bảo mật (PI 4.1 & PI 4.2) — Nhà trọ 826
 
 > **Ngày kiểm thử thực tế:** 28/11/2026  

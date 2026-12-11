@@ -203,43 +203,30 @@ Hoàn thành đầu ra thiết kế tuần 4: sơ đồ lớp, ERD/từ điển 
 
 Tuần 5 đối chiếu sáu mockup với trạng thái planned/closing/giữ chỗ và hóa đơn chờ chốt theo thiết kế; giao diện phần chưa triển khai phải ghi mô phỏng, không gọi endpoint chưa có. Tuần 6–7 triển khai các lát cắt TK-01..06 theo thứ tự phụ thuộc, tuần 8 kiểm toàn luồng/cạnh tranh, tuần 9 xử lý hosting/backup. Có thể làm sớm khi đủ căn cứ; sổ TD ghi phần còn mở và bằng chứng.
 
-## 3.3. Thiết kế giao diện UI/UX *(Tuần 5 — PI 2.3)*
+## 3.3 Thiết kế giao diện tuần 5 theo PI 2.3
 
-### 3.3.1. Tìm phòng và gửi yêu cầu thuê
+Bộ thiết kế hiện hành là report/weekly/TUAN_5_MOCKUP.html, cập nhật 11/12/2026. Sáu màn hình theo H01 gồm danh sách phòng, chi tiết phòng, đăng ký thuê, hợp đồng, hóa đơn và chatbot. Prototype HTML tương tác được dùng như công cụ tương đương Figma. Bảng thử trạng thái chỉ phục vụ duyệt thiết kế; dữ liệu mô phỏng không gửi lên máy chủ.
 
-Khách có thể bắt đầu từ danh sách hoặc đặt câu hỏi cho trợ lý. Cả hai đường đi đều dẫn đến cùng trang chi tiết phòng. Trên điện thoại, menu phía khách mở theo vai trò. Người đã đăng nhập có thể quay lại yêu cầu đã gửi. Người đang thuê còn có lối vào hợp đồng, hóa đơn và chỉ số điện.
+### 3.3.1 Thiết kế và luồng thuê phòng
 
-![Hình 3.5. Chọn ngân sách và số người ở trong danh sách phòng](../images/ui_1_danh_sach.png)
+Màu xanh đậm, nền kem sáng thống nhất website. Giá thuê, sức chứa và đơn vị dịch vụ đặt cạnh hành động chính. Bố cục chuyển từ hai cột sang một cột dưới 650px; nhãn form, focus và thông báo trạng thái hỗ trợ tiếp cận. Danh sách có tải, lỗi/thử lại và không kết quả; không suy tiện ích hoặc nội quy từ tên phòng.
 
-Trang chi tiết đặt giá thuê, tiền cọc và sức chứa cạnh nút đăng ký. Bảng chi phí ghi đơn vị tính của điện, nước và từng dịch vụ. Giờ đóng cổng lấy từ cấu hình công khai của nhà trọ. Khách có thể hỏi trợ lý về nội quy trước khi gửi yêu cầu.
+UI-01 danh sách dẫn UI-02 chi tiết rồi UI-03 đăng ký. Form mô phỏng kiểm đăng nhập, ngày không quá khứ và sức chứa; gửi thành công không đồng nghĩa giữ chỗ. Góc nhìn chủ trọ trong UI-03 đọc cùng yêu cầu vừa gửi và hẹn xem, đáp ứng phần nối hai phía của kế hoạch bổ sung. Dữ liệu chỉ tồn tại trong bộ nhớ; tải lại sẽ mất.
 
-![Hình 3.6. Chi tiết phòng và các khoản chi phí](../images/ui_2_chi_tiet.png)
+### 3.3.2 Hợp đồng và hóa đơn
 
-Khách đăng nhập trước khi gửi yêu cầu. Sau khi máy chủ xác nhận thành công, giao diện hiển thị mã phòng, trạng thái **Chờ xử lý** và liên kết **Xem yêu cầu của tôi**. Tại đây khách theo dõi lịch hẹn do chủ trọ cập nhật.
+UI-04 dùng ví dụ riêng P101 đang thuê, không coi P201 vừa đăng ký tự động có hợp đồng. Giá thuê và cọc đều minh họa 1.500.000 đồng, cọc tách khỏi hóa đơn. Các trạng thái planned/closing ghi rõ là thiết kế đề xuất TK-01/04 chưa có API.
 
-![Hình 3.7. Form đăng ký thuê và thông tin phòng được chọn](../images/ui_3_dang_ky.png)
+UI-05 thể hiện khoản mục, tổng, đã thu và còn phải trả. P101: tiền phòng 1.500.000, điện 140.000, nước 15.000/phòng/tháng, wifi 100.000 và rác hai người 40.000; tổng 1.795.000 đồng. Thu 1.500.000 còn 295.000. Đã thanh toán thì ẩn QR. Chờ phân bổ nước khi đổi khách chưa có số quyết toán và không có QR; TK-03 yêu cầu tổng nước cùng phòng/tháng đúng 15.000.
 
-### 3.3.2. Hợp đồng và hóa đơn
+Website thực đã có modal hủy hóa đơn với lý do, chỉ hiện ở draft/unpaid chưa nhận tiền, khớp kiểm server tuần 4. UI chặn thu không dương/vượt dư; API vẫn phải xác thực và kiểm dữ liệu hiện tại. Quét QR không xác nhận đã thu tiền.
 
-Chủ trọ tra cứu hợp đồng theo phòng, đối chiếu thời hạn, tiền cọc và giá thuê trước khi thực hiện thao tác nghiệp vụ. Khách thuê xem hợp đồng của mình trong khu vực cá nhân. Mockup dùng phòng P101 đang có hợp đồng để minh họa nghiệp vụ sau khi nhận phòng.
+### 3.3.3 Trợ lý AI và trạng thái bất thường
 
-![Hình 3.8. Quản lý thông tin hợp đồng của phòng P101](../images/ui_4_hop_dong.png)
+UI-06 có tải, kết quả, không kết quả, lỗi và fallback minh họa. Dưới 2 triệu chỉ gợi P103 giá 1.900.000; tối đa 2 triệu thêm P201 giá 2.000.000. Thẻ dẫn đến đúng phòng; việc gửi yêu cầu luôn do khách thực hiện. Khi lỗi phải xóa thẻ cũ, không khẳng định đã giữ chỗ hoặc thu cọc.
 
-Màn hình hóa đơn thể hiện kỳ thu, trạng thái, từng khoản và số dư cần trả. Trong ví dụ tháng 12/2026, tiền phòng 1.800.000 đồng, tiền điện 140.000 đồng, tiền nước 15.000 đồng/phòng/tháng và wifi 100.000 đồng tạo thành hóa đơn 2.055.000 đồng. Trong website, khách có thể mở thông tin VietQR khi hóa đơn có dữ liệu chuyển khoản.
+### 3.3.4 Kiểm chứng và phần cần bổ sung
 
-![Hình 3.9. Chi tiết hóa đơn với số liệu minh họa](../images/ui_5_hoa_don.png)
+Frontend build/lint đạt; 13 kiểm logic prototype qua Node VM/DOM stub đạt, không thay kiểm trình duyệt. Công cụ trình duyệt ngày 11/12 không kết nối được nên chưa kiểm trực quan sáu màn hình, bàn phím hoặc validation native và chưa chụp ảnh bản mới. Các ảnh ui_1..6 trong kho là tư liệu bản trước, không dùng làm bằng chứng giao diện hiện hành.
 
-### 3.3.3. Tư vấn AI và chuyển sang phòng được chọn
-
-Với hai phòng minh họa giá 1.900.000 và 2.000.000 đồng đều đủ chỗ cho hai người, điều kiện **dưới 2 triệu** chỉ chọn phòng thứ nhất. Điều kiện **tối đa 2 triệu** chọn cả hai. Khách bấm thẻ gợi ý để mở chi tiết. Khung chat thu lại, nội dung trao đổi vẫn còn khi mở lại trong cùng phiên giao diện. Việc gửi yêu cầu thuê là thao tác riêng của khách.
-
-![Hình 3.10. Chatbot tư vấn ngân sách và thẻ chuyển đến chi tiết phòng](../images/ui_6_chatbot.png)
-
-Bộ thiết kế tương tác nằm trong tệp `TUAN_5_MOCKUP.html` cùng thư mục với báo cáo. Thanh chọn sáu màn hình phục vụ việc đối chiếu PI 2.3. Mẫu sử dụng dữ liệu minh họa cục bộ.
-
-
-### Điều chỉnh UI theo phản hồi bổ sung ngày 10/12/2026
-
-Website dùng tông xanh đậm và nền sáng, thống nhất thanh điều hướng, form và trạng thái. Trang chủ có tìm nhanh theo ngân sách thuê và số người. Danh sách có bộ lọc tầng, diện tích, tiện ích và trạng thái. Chi tiết phòng hiển thị bảng đơn giá và bộ ước tính chi phí tháng với lượng điện, số lượng dịch vụ do khách nhập.
-
-Chatbot hiển thị câu trả lời và thẻ phòng từ cùng nguồn API. Nút dừng hủy lần nhận trả lời. Câu hỏi về giữ phòng hoặc ngày nhận tương lai được hướng dẫn xác nhận với chủ trọ. Khu quản trị nhóm tác vụ cho thuê, thu tiền, trợ lý AI và hệ thống. Hộp thoại dùng cơ chế dialog của trình duyệt để giữ focus và hỗ trợ bàn phím.
+Đặc tả màn hình, kịch bản và bằng chứng ở report/weekly/TUAN_5_THIET_KE_GIAO_DIEN.md. TD-07/09 còn bước kiểm 360/768/1280px và chụp ảnh khi trình duyệt hoạt động; không ghi PI 2.3 đã nghiệm thu đầy đủ. TD-02/03/11 triển khai tiếp 6–7; TD-04 kiểm cạnh tranh tuần 7–8. Giá nước API online vẫn null dù Vercel triển khai tuần 4 thành công.

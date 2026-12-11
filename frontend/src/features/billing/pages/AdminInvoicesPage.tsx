@@ -38,6 +38,8 @@ export const AdminInvoicesPage = () => {
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState<PaymentMethod>("bank_transfer");
   const [payRef, setPayRef] = useState("");
+  const [cancelTarget, setCancelTarget] = useState<InvoiceSummary | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
 
   const period = searchParams.get("period") ?? "";
   const status = searchParams.get("status") ?? "";
@@ -89,6 +91,8 @@ export const AdminInvoicesPage = () => {
       billingService.cancelInvoice(id, reason),
     onSuccess: () => {
       invalidate();
+      setCancelTarget(null);
+      setCancelReason("");
       toast.success("Đã hủy hóa đơn");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
@@ -156,11 +160,13 @@ export const AdminInvoicesPage = () => {
         />
         <input
           type="month"
+          aria-label="Lọc theo kỳ hóa đơn"
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           value={period}
           onChange={(e) => updateParam("period", e.target.value)}
         />
         <select
+          aria-label="Lọc theo trạng thái hóa đơn"
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           value={status}
           onChange={(e) => updateParam("status", e.target.value)}
@@ -273,22 +279,16 @@ export const AdminInvoicesPage = () => {
                             Thu tiền
                           </Button>
                         )}
-                        {(inv.status === "draft" ||
-                          inv.status === "unpaid") && (
+                        {(inv.status === "draft" || inv.status === "unpaid") &&
+                          Number(inv.paidAmount) === 0 && (
                           <Button
                             size="sm"
                             variant="ghost"
-                            aria-label="Hủy"
+                            aria-label={`Hủy hóa đơn ${inv.code}`}
+                            disabled={cancelMutation.isPending}
                             onClick={() => {
-                              const reason = window.prompt(
-                                "Nhập lý do hủy hóa đơn:",
-                              );
-                              if (reason?.trim()) {
-                                cancelMutation.mutate({
-                                  id: inv.id,
-                                  reason: reason.trim(),
-                                });
-                              }
+                              setCancelTarget(inv);
+                              setCancelReason("");
                             }}
                           >
                             <XCircle className="h-4 w-4 text-red-600" />
@@ -313,6 +313,41 @@ export const AdminInvoicesPage = () => {
       )}
 
       <Modal
+        isOpen={Boolean(cancelTarget)}
+        onClose={() => { if (!cancelMutation.isPending) setCancelTarget(null); }}
+        title={`Hủy hóa đơn — ${cancelTarget?.code ?? ""}`}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600">
+            Chỉ hủy hóa đơn nháp hoặc chưa thanh toán và chưa nhận tiền.
+            Hóa đơn đã hủy vẫn được giữ trong lịch sử.
+          </p>
+          <Input
+            label="Lý do hủy"
+            value={cancelReason}
+            onChange={(event) => setCancelReason(event.target.value)}
+            disabled={cancelMutation.isPending}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={cancelMutation.isPending} onClick={() => setCancelTarget(null)}>
+              Quay lại
+            </Button>
+            <Button
+              isLoading={cancelMutation.isPending}
+              disabled={!cancelReason.trim()}
+              onClick={() => {
+                if (cancelTarget && cancelReason.trim()) {
+                  cancelMutation.mutate({ id: cancelTarget.id, reason: cancelReason.trim() });
+                }
+              }}
+            >
+              Xác nhận hủy hóa đơn
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
         isOpen={Boolean(payTarget)}
         onClose={() => setPayTarget(null)}
         title={`Ghi nhận thanh toán — ${payTarget?.code ?? ""}`}
@@ -332,10 +367,11 @@ export const AdminInvoicesPage = () => {
               onChange={(e) => setPayAmount(e.target.value)}
             />
             <div className="space-y-1">
-              <label className="block text-sm font-medium text-slate-700">
+              <label htmlFor="payment-method" className="block text-sm font-medium text-slate-700">
                 Phương thức
               </label>
               <select
+                id="payment-method"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
@@ -355,7 +391,7 @@ export const AdminInvoicesPage = () => {
               </Button>
               <Button
                 isLoading={paymentMutation.isPending}
-                disabled={!Number(payAmount)}
+                disabled={!Number.isFinite(Number(payAmount)) || Number(payAmount) <= 0 || Number(payAmount) > Number(payTarget.remainingAmount)}
                 onClick={() => paymentMutation.mutate()}
               >
                 Xác nhận thu tiền
