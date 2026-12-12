@@ -34,3 +34,8 @@ Migration thêm cọc mặc định 0 và sổ rỗng, không suy tiền nhận/
 ## Bổ sung hoàn tác khoản thu ngày 13/12/2026
 
 Bản mới cần PaymentReversal1797150000000 sau bốn migration tuần 7 trước. Preflight thêm reversalReady kiểm hai cột payments; backendSchemaReady yêu cầu cả năm đợt. Đã kiểm trên schema thử qua tasks/week7-reversal-preflight.json, chưa hosting. Migration chỉ thêm cột nullable, không backfill/xóa phiếu. Sau backup/xem pending migrations/nâng schema, triển khai app đồng bộ để dashboard biết loại khoản hoàn tác. Không quay app cũ về tính tổng mọi payments khi đã có reversed_at; không down/xóa bằng chứng để ép rollback.
+
+
+## Bổ sung liên kết hóa đơn ngày 13/12/2026
+
+Bản mới cần InvoiceReplacement1797151000000 sau năm migration tuần 7 trước; preflight thêm replacementReady kiểm cột/unique/FK. Cột nullable, không backfill hoặc xóa lịch sử. Sau backup/đối chiếu pending migrations/nâng schema mới triển khai. down chặn nếu đã có liên kết. Bằng chứng thử tasks/week7-replacement-preflight.json không thay cho kiểm DB hosting; chưa merge main/deploy.

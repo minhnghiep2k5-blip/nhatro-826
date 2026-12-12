@@ -729,3 +729,8 @@ Số dư cọc đọc từ sự kiện = nhận − bù nợ − hoàn. Payment 
 PaymentReversal1797150000000 thêm payments.reversed_at DATETIME NULL và reversal_reason VARCHAR(500) NULL. Không đổi số tiền gốc hoặc xóa phiếu/minh chứng; dữ liệu cũ NULL. down chặn nếu có reversed_at. Không thêm bảng, giữ 28 nghiệp vụ + 2 kỹ thuật.
 
 financial_events thêm loại payment_reversed: amount là khoản thu gốc, balance_before/after là paidAmount hóa đơn trước/sau (khác nhóm cọc); liên kết payment_id UNIQUE/invoice_id, actor_id, note, idempotency_key và request_hash. Tổng cọc chỉ tính deposit_received/deposit_applied/settlement_confirmed, không cộng/trừ payment_reversed. Reporting payments phải lọc reversed_at IS NULL; sửa ghi nhầm làm giảm doanh thu tháng paid_at gốc. Chưa hỗ trợ đảo bù cọc hoặc hoàn tiền đã quyết toán.
+
+
+## Schema tuần 7 đợt 6
+
+InvoiceReplacement1797151000000 thêm invoices.replaces_invoice_id BIGINT NULL UNIQUE (uq_invoice_replacement), FK fk_invoice_replacement tới invoices.id ON DELETE RESTRICT. Khi sinh monthly mới, tham chiếu bản monthly hủy gần nhất cùng contract/period dưới khóa; một predecessor có tối đa một successor trực tiếp. Không backfill lịch sử. down chặn nếu có liên kết; giữ 28 bảng nghiệp vụ + 2 kỹ thuật. Các khóa khoản/phân bổ và active_flag vẫn giữ nguyên để chống nhiều khoản hoạt động.

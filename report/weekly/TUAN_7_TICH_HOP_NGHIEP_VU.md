@@ -122,3 +122,19 @@ TD-04 hoàn thành nhánh hoàn tác khoản thu cash/bank_transfer trong phạm
 
 
 Kiểm đợt 5 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome, build backend/frontend và lint đạt; preflight thử reversalReady=true. Báo cáo doanh thu đã kiểm tăng 200.000 khi ghi thu và trở lại mức trước khi hoàn tác.
+
+
+## Tuần 7 đợt 6 — Liên kết hóa đơn thay thế, ngày 13/12/2026
+
+Tiếp tục UC4/PI 3.1–3.4, TK-05/TD-04 theo H01. Khi lập lại hóa đơn tháng, hệ thống ghi liên kết tới hóa đơn monthly đã hủy gần nhất của cùng hợp đồng/kỳ trong transaction khóa phòng → hợp đồng → hóa đơn. Nếu đã có hóa đơn chưa hủy thì không tạo thêm. Không thay snapshot tiền, khoản mục hoặc lý do của bản cũ; chỉ hóa đơn đang hoạt động có công nợ. Giữ cơ chế active_charge_key và liên kết phân bổ nước, nước vẫn 15.000 đồng/phòng/tháng.
+
+Migration InvoiceReplacement1797151000000 thêm invoices.replaces_invoice_id BIGINT NULL, UNIQUE uq_invoice_replacement và FK tự tham chiếu ON DELETE RESTRICT. Mỗi bản cũ chỉ có một bản thay thế trực tiếp; hủy/lập lại nhiều lần tạo chuỗi A → B → C. Dữ liệu trước migration để NULL, không tự ghép lại các chuỗi lịch sử chưa xác minh. Liên kết mới chỉ được hệ thống ghi khi tạo bản thay thế, không cho client tự gán. down chặn nếu đã có liên kết. Không thêm bảng, giữ 28 bảng nghiệp vụ + 2 kỹ thuật trên schema thử.
+
+Chi tiết hóa đơn admin bổ sung replacesInvoiceId, replacesInvoice {id,code}|null và replacementInvoice {id,code}|null. Modal Lịch sử thu được mở rộng thành lịch sử hóa đơn: tổng gốc, trạng thái đã hủy, lý do và hai nút Xem hóa đơn trước/Xem hóa đơn thay thế. Có thể đi qua từng bản trong chuỗi mà vẫn thấy lịch sử thu của chính bản đang xem. Quyền khách thuê giữ kiểm tư cách hợp đồng và chặn truy cập bản nháp/hủy; không mở rộng quyền vì có liên kết.
+
+Kiểm E2E mở rộng ca hủy/lập lại: A/B/C cùng kỳ, liên kết đúng bản ngay trước, A vẫn trỏ B sau khi C tạo, hai yêu cầu lập lại đồng thời chỉ tạo một bản; giữ tổng gốc và công nợ bản hủy bằng 0. Tiếp tục ca thu tiền đối đầu hủy. Bằng chứng tasks/week7-replacement-*.json, script report/scripts/check-week7-replacement-web.cjs và ảnh report/images/week7-replacement. Tất cả dữ liệu kiểm là mô phỏng trên schema riêng, không phải nghiệm thu chủ trọ/hosting.
+
+Phạm vi: chuỗi thay thế hóa đơn tháng cùng hợp đồng/kỳ; không suy liên kết cho hóa đơn settlement lịch sử, không sửa/hoàn tiền hóa đơn đã quyết toán. TD-04 đã có liên kết thay thế cơ bản; còn kiểm sâu sửa/phát hành/hoàn tác cạnh tranh tuần 8 và đảo sổ cọc riêng. Tuần 7 còn AI/SMTP/hosting; chưa đóng toàn tuần, Word chưa xuất lại. Hosting cần migration 1797151000000 sau năm migration tuần 7 trước, chưa merge main tự deploy.
+
+
+Kiểm đợt 6 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome; build hai phía và lint đạt. Preflight schema thử replacementReady=true, backendSchemaReady=true. Đã xem ảnh 360px; chỉ bản C còn nợ, A/B giữ tổng gốc và nợ 0.

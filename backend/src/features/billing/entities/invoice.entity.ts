@@ -105,6 +105,21 @@ export class InvoiceEntity {
   })
   cancelReason: string | null;
 
+  @Column({
+    name: 'replaces_invoice_id',
+    type: 'bigint',
+    nullable: true,
+    unique: true,
+  })
+  replacesInvoiceId: number | null;
+
+  @ManyToOne(() => InvoiceEntity, (invoice) => invoice.replacementInvoices)
+  @JoinColumn({ name: 'replaces_invoice_id' })
+  replacesInvoice: InvoiceEntity | null;
+
+  @OneToMany(() => InvoiceEntity, (invoice) => invoice.replacesInvoice)
+  replacementInvoices: InvoiceEntity[];
+
   @Column({ name: 'created_by', type: 'bigint' })
   createdBy: number;
 

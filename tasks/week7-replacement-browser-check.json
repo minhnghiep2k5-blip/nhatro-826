@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-13",
+  "environment": "Local React/NestJS/isolated MySQL; simulated data",
+  "checks": [
+    "Newest invoice navigates to immediate predecessor with preserved cancellation reason",
+    "Chain controls fit desktop and mobile",
+    "Bidirectional navigation follows all three invoices without skipping history",
+    "Original totals retained; only newest invoice contributes remaining debt"
+  ],
+  "errors": [],
+  "status": "passed"
+}

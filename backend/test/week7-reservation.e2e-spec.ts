@@ -303,10 +303,41 @@ describe('Week 7 reservation with real MySQL', () => {
         remainingAmount: 0,
       },
     });
-    const replacement = ((await generate().expect(201)).body as Batch).data
+    let replacement = ((await generate().expect(201)).body as Batch).data
       .generated[0];
     expect(replacement.id).not.toBe(first.id);
     expect(replacement.totalAmount).toBe(first.totalAmount);
+    const detail = (id: number) =>
+      request(app.getHttpServer())
+        .get(`/api/v1/admin/invoices/${id}`)
+        .auth(admin, { type: 'bearer' })
+        .expect(200);
+    expect((await detail(replacement.id)).body).toMatchObject({
+      data: { replacesInvoiceId: first.id, replacesInvoice: { id: first.id } },
+    });
+    expect((await detail(first.id)).body).toMatchObject({
+      data: { replacementInvoice: { id: replacement.id } },
+    });
+    const secondId = replacement.id;
+    await post(`/admin/invoices/${secondId}/cancel`, admin, {
+      cancelReason: 'Mô phỏng thay nháp lần hai',
+    }).expect(201);
+    const batches = await Promise.all([generate(), generate()]);
+    expect(batches.map((v) => v.status)).toEqual([201, 201]);
+    const created = batches.flatMap((v) => (v.body as Batch).data.generated);
+    expect(created).toHaveLength(1);
+    replacement = created[0];
+    expect((await detail(replacement.id)).body).toMatchObject({
+      data: { replacesInvoiceId: secondId },
+    });
+    expect((await detail(first.id)).body).toMatchObject({
+      data: {
+        replacementInvoice: { id: secondId },
+        totalAmount: first.totalAmount,
+        remainingAmount: 0,
+      },
+    });
+
     await post(`/admin/invoices/${replacement.id}/issue`, admin, {}).expect(
       201,
     );

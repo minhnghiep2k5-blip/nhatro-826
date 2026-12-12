@@ -243,6 +243,16 @@ export class InvoiceService {
           },
         });
         if (legacySettlement) return null;
+        const predecessor = await manager.findOne(InvoiceEntity, {
+          where: {
+            contractId: contract.id,
+            period: dto.period,
+            type: InvoiceType.MONTHLY,
+            status: InvoiceStatus.CANCELLED,
+          },
+          order: { id: 'DESC' },
+          lock: { mode: 'pessimistic_write' },
+        });
         const lockedUseAllocation =
           useAllocation ||
           Boolean(
@@ -373,6 +383,7 @@ export class InvoiceService {
           paidAmount: 0,
           status: InvoiceStatus.DRAFT,
           createdBy: adminId,
+          replacesInvoiceId: predecessor?.id ?? null,
         });
         const savedInv = await manager.save(InvoiceEntity, inv);
 
@@ -464,7 +475,14 @@ export class InvoiceService {
   async findOneAdmin(id: number) {
     const inv = await this.invoiceRepo.findOne({
       where: { id },
-      relations: ['room', 'contract', 'items', 'payments'],
+      relations: [
+        'room',
+        'contract',
+        'items',
+        'payments',
+        'replacesInvoice',
+        'replacementInvoices',
+      ],
     });
     if (!inv) {
       throw new AppException(
@@ -800,6 +818,9 @@ export class InvoiceService {
       dueDate: inv.dueDate,
       note: inv.note,
       cancelReason: inv.cancelReason,
+      replacesInvoiceId: inv.replacesInvoiceId
+        ? Number(inv.replacesInvoiceId)
+        : null,
       createdAt: inv.createdAt,
     };
   }
@@ -820,6 +841,15 @@ export class InvoiceService {
         unitPrice: Number(i.unitPrice),
         amount: Number(i.amount),
       })),
+      replacesInvoice: inv.replacesInvoice
+        ? { id: Number(inv.replacesInvoice.id), code: inv.replacesInvoice.code }
+        : null,
+      replacementInvoice: inv.replacementInvoices?.[0]
+        ? {
+            id: Number(inv.replacementInvoices[0].id),
+            code: inv.replacementInvoices[0].code,
+          }
+        : null,
       payments: (inv.payments ?? []).map((p) => ({
         id: Number(p.id),
         amount: Number(p.amount),

@@ -14,6 +14,7 @@ export function PaymentHistoryModal({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const [currentId, setCurrentId] = useState(invoiceId);
   const [selected, setSelected] = useState<number | null>(null),
     [note, setNote] = useState(""),
     [checked, setChecked] = useState(false);
@@ -23,9 +24,9 @@ export function PaymentHistoryModal({
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["admin-invoice-detail", invoiceId],
+    queryKey: ["admin-invoice-detail", currentId],
     queryFn: async () =>
-      (await billingService.getAdminInvoiceDetail(invoiceId)).data.data,
+      (await billingService.getAdminInvoiceDetail(currentId)).data.data,
   });
   const reverse = useMutation({
     mutationFn: async () => {
@@ -61,7 +62,7 @@ export function PaymentHistoryModal({
       onClose={() => {
         if (!reverse.isPending) onClose();
       }}
-      title={`Lịch sử thu tiền ${code}`}
+      title={`Lịch sử hóa đơn ${invoice?.code ?? code}`}
       maxWidthClass="max-w-2xl"
     >
       {isLoading ? (
@@ -71,6 +72,55 @@ export function PaymentHistoryModal({
       ) : (
         invoice && (
           <div className="space-y-4">
+            {(invoice.replacesInvoice ||
+              invoice.replacementInvoice ||
+              invoice.cancelReason) && (
+              <section
+                className="space-y-2 rounded-lg border border-slate-200 p-3 text-sm"
+                aria-label="Lịch sử thay thế hóa đơn"
+              >
+                <h3 className="font-semibold">Liên kết hóa đơn thay thế</h3>
+                {invoice.cancelReason && (
+                  <p className="break-words">
+                    Lý do hủy: {invoice.cancelReason}
+                  </p>
+                )}
+                {invoice.replacesInvoice && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={reverse.isPending}
+                    onClick={() => {
+                      setCurrentId(invoice.replacesInvoice!.id);
+                      setSelected(null);
+                      setChecked(false);
+                    }}
+                  >
+                    Xem hóa đơn trước
+                  </Button>
+                )}
+                {invoice.replacementInvoice && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={reverse.isPending}
+                    onClick={() => {
+                      setCurrentId(invoice.replacementInvoice!.id);
+                      setSelected(null);
+                      setChecked(false);
+                    }}
+                  >
+                    Xem hóa đơn thay thế
+                  </Button>
+                )}
+              </section>
+            )}
+            <p className="text-sm">
+              Tổng tiền gốc: <strong>{formatVnd(invoice.totalAmount)}</strong>
+              {invoice.status === "cancelled"
+                ? " · Đã hủy, không còn phải thu"
+                : ""}
+            </p>
             <div className="rounded-lg bg-slate-50 p-3 text-sm">
               Đã thu hợp lệ: <strong>{formatVnd(invoice.paidAmount)}</strong>
               <br />

@@ -329,3 +329,13 @@ TD-03 đã có quyết toán cơ bản; TD-04 vẫn mở reversal/audit, chuyể
 Đã thay xóa khoản thu bằng hoàn tác có lý do và lịch sử cho cash/bank_transfer. Phiếu gốc/minh chứng giữ nguyên; công nợ cập nhật một lần dưới khóa, doanh thu loại khoản đã hoàn tác. UI Lịch sử thu yêu cầu đối chiếu trước xác nhận. Chặn khoản từ cọc, hợp đồng đã quyết toán và hoàn tác lần hai; gửi lại cùng idempotencyKey trả cùng kết quả.
 
 Migration 1797150000000 thêm reversed_at/reversal_reason trên payments, đã áp dụng schema thử riêng; không thêm bảng (28 nghiệp vụ + 2 kỹ thuật). Bằng chứng tasks/week7-reversal-*.json; ảnh report/images/week7-reversal; báo cáo chi tiết report/weekly/TUAN_7_TICH_HOP_NGHIEP_VU.md đợt 5. Dữ liệu kiểm mô phỏng. TD-04 còn đảo sổ cọc, liên kết thay thế và kiểm sâu tuần 8. AI/SMTP/hosting chưa nghiệm thu, chưa đóng tuần 7; Word chưa xuất lại. Hosting cần đủ năm migration tuần 7 trước triển khai.
+
+
+## Cập nhật tuần 7 đợt 6 — 13/12/2026
+
+Đã liên kết hóa đơn tháng lập lại với bản đã hủy ngay trước, UNIQUE/FK giữ chuỗi một-một. Giữ tổng/khoản mục/lý do bản cũ và công nợ bản hủy bằng 0; không ghép ngược lịch sử cũ. UI Lịch sử hóa đơn cho đi trước/sau trong chuỗi. Migration 1797151000000 đã áp dụng schema thử, giữ 28 bảng nghiệp vụ + 2 kỹ thuật. Dữ liệu kiểm mô phỏng; bằng chứng tasks/week7-replacement-*.json, ảnh report/images/week7-replacement. Chi tiết tại báo cáo tuần 7 đợt 6.
+
+TD-04 có liên kết thay thế cơ bản; còn đảo sổ cọc và kiểm sâu draft/issue/reversal tuần 8. Tuần 7 vẫn mở AI/SMTP/hosting. Hosting cần đủ sáu migration tuần 7 trước triển khai; chưa merge main. Word chưa xuất lại.
+
+
+Kiểm đợt 6 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome; build hai phía và lint đạt. Preflight schema thử replacementReady=true, backendSchemaReady=true. Đã xem ảnh 360px; chỉ bản C còn nợ, A/B giữ tổng gốc và nợ 0.

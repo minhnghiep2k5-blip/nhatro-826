@@ -58,6 +58,10 @@ export interface InvoiceSummary {
 }
 
 export interface InvoiceDetail extends InvoiceSummary {
+  replacesInvoiceId: number | null;
+  replacesInvoice: { id: number; code: string } | null;
+  replacementInvoice: { id: number; code: string } | null;
+  cancelReason: string | null;
   items: Array<{
     id: number;
     itemType: string;

@@ -1179,3 +1179,8 @@ POST /admin/contracts/:id/terminate đã ngừng, trả 409 hướng dẫn luồ
 POST /api/v1/admin/payments/:id/reverse: ADMIN, body {idempotencyKey: UUID, note: chuỗi trim 3–500}. Thành công 201 {id (sự kiện),paymentId,invoiceId,paidAmount,remainingAmount,status}. Trả 400 khi sai DTO, 403 không quyền, 404 thiếu khoản thu; 409 nếu đã hoàn tác, từ cọc, hợp đồng terminated hoặc dữ liệu không khớp. Cùng key/nội dung trả kết quả cũ, khác nội dung 409. DELETE /admin/payments/:id ngừng xóa, luôn 409 sau kiểm quyền.
 
 Chi tiết hóa đơn bổ sung payments[].reversedAt, reversalReason, canReverse. Danh sách vẫn giữ khoản bị hoàn tác; paidAmount/remainingAmount chỉ phản ánh thu hợp lệ. Sổ hợp đồng có event kind payment_reversed, không đổi số dư cọc. Dashboard/revenue loại reversedAt khác null theo tháng paidAt ban đầu. Hoàn tác sửa sổ, không thực hiện ngân hàng. Chưa triển khai hosting.
+
+
+## Liên kết hóa đơn thay thế — tuần 7 đợt 6
+
+POST /admin/invoices/generate giữ DTO; khi lập lại monthly đã hủy, tự lưu replacesInvoiceId tới bản hủy mới nhất cùng hợp đồng/kỳ. Không chấp nhận ID thay thế do client chỉ định. GET /admin/invoices/:id thêm replacesInvoiceId:number|null, replacesInvoice:{id,code}|null và replacementInvoice:{id,code}|null. Quan hệ trực tiếp để đi qua chuỗi; bản cũ vẫn giữ tổng gốc/lý do và remainingAmount=0. Quyền /my/invoices không đổi, vẫn 404 cho nháp/hủy và ngoài hợp đồng. Dữ liệu lịch sử chưa liên kết để null; không coi null là khẳng định chưa từng lập lại.

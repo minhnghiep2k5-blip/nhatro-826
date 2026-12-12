@@ -36,9 +36,12 @@ const { AppDataSource } = require('../src/core/database/data-source');
     const settlementReady = depositColumns.length===3 && financialTables.length===1 && financialKeys.length===6;
     const [reversalColumns] = await db.query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='payments' AND COLUMN_NAME IN ('reversed_at','reversal_reason')");
     const reversalReady = reversalColumns.length===2;
-    const ready = reversalReady && settlementReady && waterReady && columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
+    const [replacementColumns] = await db.query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='invoices' AND COLUMN_NAME='replaces_invoice_id'");
+    const [replacementKeys] = await db.query("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME IN ('uq_invoice_replacement','fk_invoice_replacement')");
+    const replacementReady=replacementColumns.length===1 && replacementKeys.length===2;
+    const ready = replacementReady && reversalReady && settlementReady && waterReady && columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
     console.log(JSON.stringify({
-      readOnly: true, reversalReady, settlementReady, waterReady, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
+      readOnly: true, replacementReady, reversalReady, settlementReady, waterReady, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
       columns, constraints: keys, reservedRooms: Number(legacy[0].count),
       migrationPreflight: duplicates.length || activeDuplicates.length || successorDuplicates.length ? 'blocked' : 'passed',
       backendSchemaReady: ready,
