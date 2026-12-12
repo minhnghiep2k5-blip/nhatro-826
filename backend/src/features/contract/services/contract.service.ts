@@ -140,6 +140,20 @@ export class ContractService {
           Number(room.id),
           dto.startDate,
         );
+        if (
+          await this.contractRepo.findRenewalOverlap(
+            manager,
+            Number(room.id),
+            0,
+            dto.startDate,
+            dto.endDate,
+          )
+        )
+          throw new AppException(
+            ERROR_CODES.CON_002,
+            HttpStatus.CONFLICT,
+            'Ngày thuê chồng với hợp đồng hiện có của phòng',
+          );
         const existingActive = await manager.findOne(ContractEntity, {
           where: { roomId: room.id, status: ContractStatus.ACTIVE },
         });
@@ -566,80 +580,14 @@ export class ContractService {
     return this.findOneAdmin(id);
   }
 
-  async terminate(id: number, dto: TerminateContractDto) {
-    const original = await this.contractRepo.findById(id);
-    if (!original)
-      throw new AppException(
-        ERROR_CODES.CON_001,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy hợp đồng',
-      );
-    await this.dataSource.transaction(async (manager) => {
-      const room = await manager.findOne(RoomEntity, {
-        where: { id: original.roomId },
-        lock: { mode: 'pessimistic_write' },
-      });
-      const successor = await manager.findOne(ContractEntity, {
-        where: { parentContractId: id, status: ContractStatus.PLANNED },
-      });
-      if (successor)
-        throw new AppException(
-          ERROR_CODES.CON_005,
-          HttpStatus.CONFLICT,
-          'Đang có hợp đồng gia hạn chờ hiệu lực; cần xử lý gia hạn trước khi thanh lý',
-        );
-      const contract = await manager.findOne(ContractEntity, {
-        where: { id },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!contract) {
-        throw new AppException(
-          ERROR_CODES.CON_001,
-          HttpStatus.NOT_FOUND,
-          'Không tìm thấy hợp đồng',
-        );
-      }
-      if (contract.status !== ContractStatus.ACTIVE) {
-        throw new AppException(
-          ERROR_CODES.CON_005,
-          HttpStatus.BAD_REQUEST,
-          'Hợp đồng không ở trạng thái hiệu lực',
-        );
-      }
-
-      await this.contractRepo.assertOpenTimeline(
-        manager,
-        Number(contract.roomId),
-        dto.terminatedAt,
-      );
-      const unpaidRows: unknown = await manager.query(
-        `SELECT COUNT(*) AS cnt FROM invoices WHERE contract_id = ? AND status IN ('unpaid', 'partially_paid', 'overdue')`,
-        [contract.id],
-      );
-      const unpaidCount = Number(
-        (unpaidRows as Array<{ cnt: number | string }>)[0]?.cnt ?? 0,
-      );
-      if (unpaidCount > 0) {
-        throw new AppException(
-          ERROR_CODES.CON_008,
-          HttpStatus.BAD_REQUEST,
-          'Vẫn còn hóa đơn chưa thanh toán đủ, không thể thanh lý hợp đồng',
-        );
-      }
-
-      contract.status = ContractStatus.TERMINATED;
-      contract.terminatedAt = dto.terminatedAt;
-      contract.depositRefund = dto.depositRefund ?? 0;
-      contract.terminationNote = dto.terminationNote ?? null;
-      await manager.save(ContractEntity, contract);
-
-      if (room) {
-        room.status = RoomStatus.AVAILABLE;
-        await manager.save(RoomEntity, room);
-      }
-    });
-
-    return this.findOneAdmin(id);
+  terminate(_id: number, _dto: TerminateContractDto) {
+    void _id;
+    void _dto;
+    throw new AppException(
+      ERROR_CODES.CON_008,
+      HttpStatus.CONFLICT,
+      'Dùng Ghi trả phòng và Quyết toán để đối chiếu điện, nước và cọc thực nhận; thanh lý trực tiếp đã ngừng',
+    );
   }
 
   async generatePdf(
@@ -699,6 +647,7 @@ export class ContractService {
       endDate: c.endDate,
       monthlyRent: Number(c.monthlyRent),
       deposit: Number(c.deposit),
+      depositReceived: Number(c.depositReceived),
       billingDay: c.billingDay,
       paymentDueDays: c.paymentDueDays,
       electricStartReading: c.electricStartReading,

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -77,9 +78,11 @@ describe('Week 7 room-month allocation with real MySQL', () => {
         tenants: [{ tenantId: 1, isRepresentative: true }],
       }).expect(201),
     );
-    await post(`/admin/contracts/${old.id}/terminate`, admin, {
-      terminatedAt: '2026-11-10',
-      depositRefund: 0,
+    await post(`/admin/contracts/${old.id}/checkout`, admin, {
+      idempotencyKey: randomUUID(),
+      note: 'Trả phòng mô phỏng',
+      electricReading: 160,
+      checkoutDate: '2026-11-10',
     }).expect(201);
     const current = data(
       await post('/admin/contracts', admin, {

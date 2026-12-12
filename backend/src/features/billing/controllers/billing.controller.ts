@@ -1,3 +1,10 @@
+import { SettlementService } from '../services/settlement.service';
+import {
+  CheckoutDto,
+  ConfirmSettlementDto,
+  DepositApplicationDto,
+  DepositReceiptDto,
+} from '../dto/settlement.dto';
 import { RoomMonthService } from '../services/room-month.service';
 import {
   RoomMonthDto,
@@ -87,7 +94,58 @@ export class BillingController {
     );
   }
 
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/deposits')
+  receiveDeposit(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: DepositReceiptDto,
+  ) {
+    return this.settlements.receive(id, admin.id, dto);
+  }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/checkout')
+  checkout(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: CheckoutDto,
+  ) {
+    return this.settlements.checkout(id, admin.id, dto);
+  }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/settlement-preview')
+  settlementPreview(@Param('id', ParseIntPipe) id: number) {
+    return this.settlements.preview(id);
+  }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/settlement-invoices')
+  prepareSettlement(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+  ) {
+    return this.settlements.prepareInvoices(id, admin.id);
+  }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/deposit-applications')
+  applyDeposit(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: DepositApplicationDto,
+  ) {
+    return this.settlements.applyDeposit(id, admin.id, dto);
+  }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/settlements')
+  confirmSettlement(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: ConfirmSettlementDto,
+  ) {
+    return this.settlements.confirm(id, admin.id, dto);
+  }
+
   constructor(
+    private readonly settlements: SettlementService,
     private readonly roomMonthService: RoomMonthService,
     private readonly pricingService: PricingService,
     private readonly meterService: MeterReadingService,

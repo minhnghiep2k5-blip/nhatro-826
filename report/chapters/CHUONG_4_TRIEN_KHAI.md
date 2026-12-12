@@ -313,3 +313,12 @@ Giới hạn: luồng một hợp đồng/kỳ cũ vẫn được giữ; không 
 TD-02 đã nối mốc điện vào hóa đơn nhiều hợp đồng/kỳ; tiếp tục hồi quy tuần 8. TD-03 hoàn thành phân bổ nước/điện trong phạm vi trên, còn closing, deposit_received, sổ cọc, khoản bù nợ/hoàn và hóa đơn quyết toán không lặp khoản. TD-04 đã kiểm hủy/lập lại với allocation, còn financial_events/reversal/charge_key. Tuần 7 chưa hoàn tất. Hosting chưa nhận migration 1796992000000, 1796993000000, 1797070000000; không merge main tự deploy trước kiểm DB hosting.
 
 Bằng chứng: tasks/week7-water-unit-result.json, week7-water-combined-api-result.json, week7-water-api-result.json, week7-water-browser-check.json, week7-water-preflight.json; ảnh report/images/week7-water. Script kiểm trình duyệt report/scripts/check-week7-water-web.cjs, API 3007/Vite 5177, schema riêng nhatro826_w7_1796991127910. Toàn bộ dữ liệu mới là mô phỏng. Báo cáo Markdown được cập nhật; Word tổng chưa xuất lại trong đợt này.
+
+
+## Cập nhật tuần 7 đợt 4 — 12/12/2026
+
+Đã triển khai cọc thực nhận, trả phòng → closing, đối chiếu hóa đơn thiếu, bù nợ từ cọc, hoàn cọc có chứng từ và chốt quyết toán. Không suy cọc thực nhận từ cọc thỏa thuận; nước vẫn 15.000 đồng/phòng/tháng, chờ hết tháng mới chốt phân bổ. Có financial_events/idempotency, charge_key và khóa khoản hoạt động; không tạo trùng khoản từ hóa đơn lịch sử. Quyết toán khách cũ giữ nguyên phòng đang có khách mới. Dữ liệu kiểm là mô phỏng.
+
+Kiểm hiện hành: 63/63 unit, 14/14 E2E MySQL, 5 nhóm UI cọc + 5 nhóm hồi quy UI nước; build hai phía/lint đạt. Preflight schema thử đạt; 28 bảng nghiệp vụ + 2 kỹ thuật. Bằng chứng tasks/week7-settlement-*.json; ảnh report/images/week7-settlement. Chi tiết nghiệp vụ, đối chiếu H01, cách kiểm và giới hạn tại [Báo cáo tuần 7](../weekly/TUAN_7_TICH_HOP_NGHIEP_VU.md), phần đợt 4.
+
+TD-03 đã có quyết toán cơ bản; TD-04 vẫn mở reversal/audit, chuyển cọc gia hạn và xử lý sai dữ liệu đã chốt. Tuần 7 chưa hoàn tất: còn provider AI/SMTP, kiểm sâu và hosting. Chưa áp dụng migration hosting; giữ week7-integration, không merge main trước nâng DB. Markdown mới nhất; Word chưa xuất lại. Mọi trạng thái còn thiếu ở đợt 1–3 là lịch sử, xem cập nhật này và báo cáo đợt 4 để xác định hiện trạng.

@@ -1156,3 +1156,19 @@ Các endpoint sau chỉ admin, đã kiểm cục bộ, chưa deploy:
 - POST /admin/invoices/generate: nhiều hợp đồng cùng phòng/kỳ cần allocation đã chốt; dùng mốc điện và nước snapshot, meterReadingId có thể null. Cùng khoản đã liên kết hóa đơn chưa hủy thì skipped. Hủy hóa đơn giải phóng liên kết allocation, giữ items; sinh lại nhận liên kết mới.
 
 Luồng hóa đơn một hợp đồng cũ vẫn tồn tại. Không tự sửa/hủy hóa đơn đã có để áp dụng phân bổ mới. Chưa có endpoint điều chỉnh quỹ đã chốt; quyết toán cọc/closing/financial_events còn chưa triển khai.
+
+
+## Cọc và quyết toán tuần 7 đợt 4 — 12/12/2026
+
+Tất cả endpoint dưới đây chỉ ADMIN; POST thành công 201, sai DTO 400, không quyền 403, không tìm thấy hợp đồng 404, xung đột nghiệp vụ 409. Đã kiểm cục bộ, chưa hosting. Các thao tác ghi cọc/trả phòng/bù nợ/quyết toán đều cần idempotencyKey UUID và note 3–500 ký tự. Cùng khóa/cùng nội dung trả lại kết quả cũ; khác nội dung 409.
+
+| Endpoint sau /api/v1 | Body bổ sung | Kết quả/chặn chính |
+|---|---|---|
+| POST /admin/contracts/:id/deposits | amount nguyên dương, method cash/bank_transfer, reference 1–100 ký tự | Nhận thực, không vượt cọc thỏa thuận |
+| POST /admin/contracts/:id/checkout | checkoutDate YYYY-MM-DD, electricReading nguyên không âm | active → closing, phòng available; chặn planned, ngày/chỉ số sai và dữ liệu tài chính đã chốt bị ảnh hưởng |
+| POST /admin/contracts/:id/settlement-preview | {} | Chỉ đọc: agreedDeposit, depositReceived/Applied/Refunded/Balance, totalDebt, ready, issues, missingPeriods, invoices, events, version |
+| POST /admin/contracts/:id/settlement-invoices | {} | Sinh hóa đơn tháng còn thiếu, trả results + preview; không sinh thêm hóa đơn quyết toán trùng khoản; closing phải có nước chốt |
+| POST /admin/contracts/:id/deposit-applications | invoiceId, amount nguyên dương, reference | Bù nợ bằng cọc thật, tạo Payment deposit + sự kiện; không vượt cọc còn giữ/nợ |
+| POST /admin/contracts/:id/settlements | expectedVersion SHA256, refundReference khi còn cọc hoàn | Hết nợ, đủ hóa đơn đã phát hành, đủ điều kiện kỳ, version đúng; ghi hoàn, terminated; không sửa phòng khách mới |
+
+POST /admin/contracts/:id/terminate đã ngừng, trả 409 hướng dẫn luồng mới. POST payments thường với method=deposit trả 400. DELETE payment từ cọc hoặc thuộc hợp đồng đã terminated trả 409; chờ nghiệp vụ reversal có nhật ký. Nhận/hoàn chỉ ghi chứng từ đã thực hiện, không có chuyển khoản tự động. Khi tháng chưa kết thúc, preview.ready=false; không hoàn sớm toàn bộ cọc. Hợp đồng cũ mặc định cọc thực nhận 0 cho tới khi có chứng từ được nhập, không suy từ giá thỏa thuận. Hóa đơn lịch sử cần đối chiếu được giữ nguyên.

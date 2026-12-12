@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "environment": "Local React/NestJS/isolated MySQL; simulated data",
+  "checks": [
+    "UI records actual deposit 1000000, distinct from agreed 1500000",
+    "Checkout transitions to pending settlement; premature refund disabled",
+    "Generate/issue/apply deposit through UI; refund requires actual confirmation",
+    "Settlement dialog fits desktop/mobile without horizontal overflow",
+    "Confirmed refund 345000 persists after reload; four journal entries, balance zero"
+  ],
+  "errors": [],
+  "status": "passed"
+}

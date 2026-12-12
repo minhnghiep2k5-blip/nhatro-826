@@ -62,6 +62,17 @@ export class InvoiceItemEntity {
   })
   amount: number;
 
+  @Column({ name: 'charge_key', type: 'varchar', length: 150, nullable: true })
+  chargeKey: string | null;
+
+  @Column({
+    name: 'active_charge_key',
+    type: 'varchar',
+    length: 150,
+    nullable: true,
+  })
+  activeChargeKey: string | null;
+
   @Column({ name: 'sort_order', type: 'int', default: 0 })
   sortOrder: number;
 }

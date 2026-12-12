@@ -37,7 +37,7 @@ export type RentalRequestStatus =
   | 'rejected'
   | 'cancelled'
   | 'converted';
-export type ContractStatus = 'planned' | 'active' | 'ended' | 'terminated';
+export type ContractStatus = 'planned' | 'closing' | 'active' | 'ended' | 'terminated';
 export type InvoiceStatus =
   | 'draft'
   | 'unpaid'
@@ -45,4 +45,4 @@ export type InvoiceStatus =
   | 'paid'
   | 'overdue'
   | 'cancelled';
-export type PaymentMethod = 'cash' | 'bank_transfer';
+export type PaymentMethod = 'cash' | 'bank_transfer' | 'deposit';

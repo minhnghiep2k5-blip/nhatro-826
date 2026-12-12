@@ -1,0 +1,441 @@
+import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button, Input, Modal, Spinner } from "@/shared/components/ui";
+import { formatVnd, getErrorMessage } from "@/shared/utils";
+import { settlementService } from "../services/settlement.service";
+import { billingService } from "../services/billing.service";
+const eventLabels: Record<string, string> = {
+  deposit_received: "Nhận cọc",
+  deposit_applied: "Bù nợ từ cọc",
+  checkout: "Ghi trả phòng",
+  settlement_confirmed: "Hoàn cọc và quyết toán",
+};
+export function SettlementModal({
+  contractId,
+  code,
+  onClose,
+}: {
+  contractId: number;
+  code: string;
+  onClose: () => void;
+}) {
+  const query = useQueryClient();
+  const {
+    data: p,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["settlement", contractId],
+    queryFn: async () =>
+      (await settlementService.preview(contractId)).data.data,
+  });
+  const [note, setNote] = useState(""),
+    [amount, setAmount] = useState(""),
+    [reference, setReference] = useState("");
+  const [applyReference, setApplyReference] = useState("");
+  const [method, setMethod] = useState<"cash" | "bank_transfer">("cash");
+  const [checkoutDate, setCheckoutDate] = useState(() =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(
+      new Date(),
+    ),
+  );
+  const [electricReading, setElectricReading] = useState(""),
+    [invoiceId, setInvoiceId] = useState(""),
+    [applyAmount, setApplyAmount] = useState("");
+  const [refundReference, setRefundReference] = useState(""),
+    [refundChecked, setRefundChecked] = useState(false);
+  const keys = useRef(new Map<string, string>());
+  const key = (action: string, payload: object) => {
+    const k = action + JSON.stringify(payload);
+    if (!keys.current.has(k)) keys.current.set(k, crypto.randomUUID());
+    return keys.current.get(k)!;
+  };
+  const refresh = () => {
+    for (const q of [
+      "settlement",
+      "admin-contracts",
+      "admin-rooms",
+      "rooms",
+      "admin-invoices",
+      "admin-dashboard",
+    ])
+      query.invalidateQueries({ queryKey: [q] });
+  };
+  const action = useMutation({
+    mutationFn: async (
+      kind: "receipt" | "checkout" | "prepare" | "apply" | "confirm" | "issue",
+    ) => {
+      if (kind === "receipt") {
+        const payload = {
+          amount: Number(amount),
+          method,
+          reference: reference.trim(),
+          note: note.trim(),
+        };
+        return settlementService.receipt(contractId, {
+          ...payload,
+          idempotencyKey: key(kind, payload),
+        });
+      }
+      if (kind === "checkout") {
+        const payload = {
+          checkoutDate,
+          electricReading: Number(electricReading),
+          note: note.trim(),
+        };
+        return settlementService.checkout(contractId, {
+          ...payload,
+          idempotencyKey: key(kind, payload),
+        });
+      }
+      if (kind === "prepare") return settlementService.prepare(contractId);
+      if (kind === "issue")
+        return billingService.issueInvoice(Number(invoiceId));
+      if (kind === "apply") {
+        const payload = {
+          invoiceId: Number(invoiceId),
+          amount: Number(applyAmount),
+          reference: applyReference.trim(),
+          note: note.trim(),
+        };
+        return settlementService.apply(contractId, {
+          ...payload,
+          idempotencyKey: key(kind, payload),
+        });
+      }
+      const payload = {
+        expectedVersion: p!.version,
+        refundReference: refundReference.trim() || undefined,
+        note: note.trim(),
+      };
+      return settlementService.confirm(contractId, {
+        ...payload,
+        idempotencyKey: key(kind, payload),
+      });
+    },
+    onSuccess: (_data, kind) => {
+      refresh();
+      keys.current.clear();
+      setRefundChecked(false);
+      if (kind === "receipt") {
+        setAmount("");
+        setReference("");
+      }
+      if (kind === "apply") {
+        setApplyAmount("");
+        setApplyReference("");
+      }
+      toast.success("Đã ghi nhận. Số liệu quyết toán được cập nhật.");
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });
+  const busy = action.isPending,
+    validNote = note.trim().length >= 3,
+    selected = p?.invoices.find((i) => i.id === Number(invoiceId));
+  return (
+    <Modal
+      isOpen
+      maxWidthClass="max-w-2xl"
+      onClose={onClose}
+      title={`Cọc và quyết toán ${code}`}
+    >
+      {isLoading ? (
+        <Spinner />
+      ) : isError ? (
+        <p role="alert">
+          Không tải được dữ liệu quyết toán. Đóng và mở lại để thử lại.
+        </p>
+      ) : (
+        p && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3 text-sm">
+              <p>
+                Cọc thỏa thuận
+                <br />
+                <strong>{formatVnd(p.agreedDeposit)}</strong>
+              </p>
+              <p>
+                Cọc thực nhận
+                <br />
+                <strong>{formatVnd(p.depositReceived)}</strong>
+              </p>
+              <p>
+                Đã bù nợ
+                <br />
+                <strong>{formatVnd(p.depositApplied)}</strong>
+              </p>
+              <p>
+                Đã hoàn
+                <br />
+                <strong>{formatVnd(p.depositRefunded)}</strong>
+              </p>
+              <p>
+                Cọc còn giữ
+                <br />
+                <strong>{formatVnd(p.depositBalance)}</strong>
+              </p>
+              <p>
+                Công nợ còn lại
+                <br />
+                <strong>{formatVnd(p.totalDebt)}</strong>
+              </p>
+            </div>
+            <p className="text-sm text-slate-600">
+              Chỉ ghi nhận khoản tiền đã kiểm tra thực nhận hoặc đã hoàn. Cọc
+              thỏa thuận không tự trở thành cọc thực nhận. Quét QR không xác
+              nhận đã thu tiền.
+            </p>
+            {p.status !== "terminated" && (
+              <Input
+                label="Nội dung đối soát hoặc lý do"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={500}
+              />
+            )}
+            {["active", "closing", "ended"].includes(p.status) && (
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer font-semibold">
+                  Ghi nhận cọc thực nhận
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <Input
+                    label="Số cọc đã nhận (đồng)"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+                  <label className="block text-sm">
+                    Cách nhận cọc
+                    <select
+                      aria-label="Cách nhận cọc"
+                      className="mt-1 w-full rounded border p-2"
+                      value={method}
+                      onChange={(e) =>
+                        setMethod(e.target.value as "cash" | "bank_transfer")
+                      }
+                    >
+                      <option value="cash">Tiền mặt</option>
+                      <option value="bank_transfer">Chuyển khoản</option>
+                    </select>
+                  </label>
+                  <Input
+                    label="Mã phiếu hoặc tham chiếu nhận cọc"
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value)}
+                    maxLength={100}
+                  />
+                  <Button
+                    disabled={
+                      busy ||
+                      !validNote ||
+                      !reference.trim() ||
+                      !Number.isInteger(Number(amount)) ||
+                      Number(amount) <= 0
+                    }
+                    onClick={() => action.mutate("receipt")}
+                  >
+                    Xác nhận đã nhận cọc
+                  </Button>
+                </div>
+              </details>
+            )}
+            {p.status === "active" && (
+              <section className="space-y-3 rounded-lg border p-3">
+                <h3 className="font-semibold">Ghi trả phòng</h3>
+                <p className="text-sm text-slate-600">
+                  Ngày trả phòng vẫn tính tiền thuê. Phòng được mở cho khách
+                  mới; hợp đồng cũ chờ chốt nước, công nợ và cọc.
+                </p>
+                <Input
+                  label="Ngày trả phòng"
+                  type="date"
+                  value={checkoutDate}
+                  onChange={(e) => setCheckoutDate(e.target.value)}
+                />
+                <Input
+                  label="Chỉ số điện khi trả phòng (kWh)"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={electricReading}
+                  onChange={(e) => setElectricReading(e.target.value)}
+                />
+                <Button
+                  disabled={
+                    busy ||
+                    !validNote ||
+                    !checkoutDate ||
+                    electricReading.trim() === "" ||
+                    !Number.isInteger(Number(electricReading)) ||
+                    Number(electricReading) < 0
+                  }
+                  onClick={() => action.mutate("checkout")}
+                >
+                  Xác nhận trả phòng và chờ quyết toán
+                </Button>
+              </section>
+            )}
+            {p.issues.length > 0 && p.status !== "terminated" && (
+              <ul
+                role="status"
+                className="list-inside list-disc rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+              >
+                {p.issues.map((v, i) => (
+                  <li key={i}>{v}</li>
+                ))}
+              </ul>
+            )}
+            {["closing", "ended"].includes(p.status) && (
+              <section className="space-y-3">
+                <p className="text-sm text-slate-600">
+                  Chốt phân bổ nước tại màn hình Hóa đơn trước khi tạo khoản còn
+                  thiếu. Hóa đơn cũ được giữ lại, không cộng thêm một hóa đơn
+                  quyết toán cho cùng khoản.
+                </p>
+                <Button
+                  variant="outline"
+                  disabled={busy || p.missingPeriods.length === 0}
+                  onClick={() => action.mutate("prepare")}
+                >
+                  Tạo hóa đơn còn thiếu
+                </Button>
+                {p.invoices.length > 0 && (
+                  <div className="space-y-3 rounded-lg border p-3">
+                    <h3 className="font-semibold">
+                      Đối chiếu hóa đơn và bù nợ từ cọc
+                    </h3>
+                    <select
+                      aria-label="Hóa đơn đối soát"
+                      className="w-full rounded border p-2 text-sm"
+                      value={invoiceId}
+                      onChange={(e) => setInvoiceId(e.target.value)}
+                    >
+                      <option value="">Chọn hóa đơn</option>
+                      {p.invoices.map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.code} · còn {formatVnd(i.remainingAmount)}
+                          {i.status === "draft" ? " · Nháp" : ""}
+                        </option>
+                      ))}
+                    </select>
+                    {selected?.status === "draft" && (
+                      <Button
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => action.mutate("issue")}
+                      >
+                        Xác nhận và phát hành hóa đơn
+                      </Button>
+                    )}
+                    <Input
+                      label="Số tiền cọc dùng bù nợ (đồng)"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={applyAmount}
+                      onChange={(e) => setApplyAmount(e.target.value)}
+                    />
+                    <Input
+                      label="Mã phiếu đối soát bù nợ"
+                      value={applyReference}
+                      onChange={(e) => setApplyReference(e.target.value)}
+                      maxLength={100}
+                    />
+                    <Button
+                      disabled={
+                        busy ||
+                        !validNote ||
+                        !applyReference.trim() ||
+                        !selected ||
+                        !["unpaid", "partially_paid", "overdue"].includes(
+                          selected.status,
+                        ) ||
+                        !Number.isInteger(Number(applyAmount)) ||
+                        Number(applyAmount) <= 0 ||
+                        Number(applyAmount) >
+                          Math.min(p.depositBalance, selected.remainingAmount)
+                      }
+                      onClick={() => action.mutate("apply")}
+                    >
+                      Xác nhận bù nợ từ cọc
+                    </Button>
+                    <p className="text-xs text-slate-500">
+                      Nếu cọc không đủ, ghi khoản khách trả thêm tại màn hình
+                      Hóa đơn rồi mở lại quyết toán.
+                    </p>
+                  </div>
+                )}
+                <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+                  <h3 className="font-semibold">Hoàn cọc và hoàn tất</h3>
+                  <p className="text-sm">
+                    Cọc còn phải hoàn:{" "}
+                    <strong>{formatVnd(p.depositBalance)}</strong>.
+                  </p>
+                  {p.depositBalance > 0 && (
+                    <>
+                      <Input
+                        label="Mã chứng từ hoàn cọc"
+                        value={refundReference}
+                        onChange={(e) => setRefundReference(e.target.value)}
+                        maxLength={100}
+                      />
+                      <label className="flex gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={refundChecked}
+                          onChange={(e) => setRefundChecked(e.target.checked)}
+                        />
+                        Tôi đã hoàn đủ số cọc còn giữ và đối chiếu chứng từ
+                      </label>
+                    </>
+                  )}
+                  <Button
+                    disabled={
+                      busy ||
+                      !validNote ||
+                      !p.ready ||
+                      (p.depositBalance > 0 &&
+                        (!refundChecked || !refundReference.trim()))
+                    }
+                    onClick={() => action.mutate("confirm")}
+                  >
+                    Hoàn tất quyết toán
+                  </Button>
+                </div>
+              </section>
+            )}
+            {p.status === "terminated" && (
+              <p className="rounded-lg bg-emerald-50 p-3 font-medium text-emerald-800">
+                Hợp đồng đã kết thúc. Xem sổ đối soát bên dưới để phân biệt giao
+                dịch mới với hồ sơ lịch sử.
+              </p>
+            )}
+            <section className="space-y-2">
+              <h3 className="font-semibold">Sổ đối soát cọc và trả phòng</h3>
+              {p.events.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  Chưa có giao dịch được ghi nhận trong sổ mới.
+                </p>
+              ) : (
+                p.events.map((e) => (
+                  <div key={e.id} className="rounded border p-2 text-sm">
+                    <strong>
+                      {eventLabels[e.kind] ?? e.kind} · {formatVnd(e.amount)}
+                    </strong>
+                    <p>
+                      {e.reference ?? "—"} · {e.note}
+                    </p>
+                  </div>
+                ))
+              )}
+            </section>
+          </div>
+        )
+      )}
+    </Modal>
+  );
+}

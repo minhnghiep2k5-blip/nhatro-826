@@ -22,3 +22,10 @@ Bản tuần 7 mới còn phụ thuộc PlannedRenewal1796993000000, sau Reserva
 ## Bổ sung phân bổ nước ngày 12/12/2026
 
 Bản mới cần thêm RoomMonthWater1797070000000 sau hai migration tuần 7 trước. Preflight đã kiểm waterReady (hai bảng và hai unique chính). Nâng schema hosting trước khi triển khai vì luồng hợp đồng/hóa đơn nay truy vấn room_month_charges. Không seed/reset DB; migration thêm bảng rỗng, không tự phân bổ hoặc sửa hóa đơn cũ. Sau nâng, kiểm thêm xem trước một phòng/tháng và response roomId kiểu số; không chốt dữ liệu thực nếu chưa đối chiếu ngày ở/mốc điện. down chặn khi quỹ đã có dữ liệu. Chưa có bằng chứng nâng cấp hosting.
+
+
+## Bổ sung quyết toán ngày 12/12/2026
+
+Phải áp dụng thêm DepositSettlement1797071000000 sau ba migration tuần 7 trước. Bản mới truy vấn deposit_received, financial_events và khóa khoản invoice_items. Preflight kiểm settlementReady (3 cột, 1 bảng, 6 unique/FK chính); backendSchemaReady nay yêu cầu cả bốn đợt. Kết quả cục bộ: tasks/week7-settlement-preflight.json. Không coi kết quả cục bộ là xác nhận hosting.
+
+Migration thêm cọc mặc định 0 và sổ rỗng, không suy tiền nhận/hoàn lịch sử; không seed/reset. Kiểm backup và danh sách pending migration trước DDL. Sau nâng, triển khai backend/frontend đồng bộ vì có closing và method deposit; kiểm preview hợp đồng không ghi dữ liệu, giá nước và quyền truy cập. Các giao dịch kiểm thật chỉ làm khi đã đối chiếu dữ liệu. Không quay về app cũ nếu đã có closing/sổ cọc; down chặn dữ liệu mới, không xóa cột để ép rollback. Chưa có bằng chứng backup/migration hosting, vì vậy chưa merge main tự deploy.

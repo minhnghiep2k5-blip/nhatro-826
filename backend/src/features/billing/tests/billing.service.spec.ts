@@ -1,3 +1,4 @@
+import { ContractEntity } from '../../contract/entities/contract.entity';
 import { HttpStatus } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource, Repository } from 'typeorm';
@@ -151,7 +152,14 @@ describe('Monthly water charge', () => {
                   electricNew: 160,
                   ...values,
                 }
-              : null,
+              : entity === ContractEntity
+                ? {
+                    id: 1,
+                    roomId: 1,
+                    monthlyRent: 1500000,
+                    startDate: '2026-10-01',
+                  }
+                : null,
           ),
         ),
         create: jest.fn((_entity: unknown, data: unknown) => data),
@@ -228,6 +236,16 @@ describe('Monthly water charge', () => {
       expect(result.generated[0].totalAmount).toBe(
         1755000 + values.occupants * 20000,
       );
+      manager.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce({
+        id: 1,
+        roomId: 1,
+        monthlyRent: 1500000,
+        startDate: '2026-10-02',
+      } as never);
+      await expect(
+        service.generateMonthly(1, { period: '2026-10' }),
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+      expect(manager.save).toHaveBeenCalledTimes(2);
       query.getOne.mockResolvedValue({ id: 99 });
       const repeated = await service.generateMonthly(1, { period: '2026-10' });
       expect(repeated.generated).toHaveLength(0);

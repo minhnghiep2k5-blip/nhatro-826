@@ -38,6 +38,7 @@ export class RoomMonthRepository {
         roomId,
         status: In([
           ContractStatus.ACTIVE,
+          ContractStatus.CLOSING,
           ContractStatus.ENDED,
           ContractStatus.TERMINATED,
         ]),
@@ -50,7 +51,7 @@ export class RoomMonthRepository {
   async isShared(m: EntityManager, roomId: number, start: string, end: string) {
     const rows = await this.rows<{ count: number }>(
       m,
-      "SELECT COUNT(*) AS count FROM contracts WHERE room_id=? AND status IN ('active','ended','terminated') AND start_date<=? AND end_date>=? AND (terminated_at IS NULL OR terminated_at>=?)",
+      "SELECT COUNT(*) AS count FROM contracts WHERE room_id=? AND status IN ('active','ended','terminated','closing') AND start_date<=? AND end_date>=? AND (terminated_at IS NULL OR terminated_at>=?)",
       [roomId, end, start, start],
     );
     return Number(rows[0].count) > 1;
@@ -147,8 +148,12 @@ export class RoomMonthRepository {
     }
     return row;
   }
-  releaseInvoice(m: EntityManager, invoiceId: number) {
-    return m.query(
+  async releaseInvoice(m: EntityManager, invoiceId: number) {
+    await m.query(
+      'UPDATE invoice_items SET active_charge_key=NULL WHERE invoice_id=?',
+      [invoiceId],
+    );
+    await m.query(
       'UPDATE room_month_allocations a JOIN invoice_items i ON i.id=a.invoice_item_id SET a.invoice_item_id=NULL WHERE i.invoice_id=?',
       [invoiceId],
     );

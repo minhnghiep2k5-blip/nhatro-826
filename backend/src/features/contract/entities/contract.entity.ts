@@ -61,6 +61,16 @@ export class ContractEntity {
   })
   deposit: number;
 
+  @Column({
+    name: 'deposit_received',
+    type: 'decimal',
+    precision: 12,
+    scale: 0,
+    default: 0,
+    transformer: decimalTransformer,
+  })
+  depositReceived: number;
+
   @Column({ name: 'billing_day', type: 'tinyint', default: 5 })
   billingDay: number;
 

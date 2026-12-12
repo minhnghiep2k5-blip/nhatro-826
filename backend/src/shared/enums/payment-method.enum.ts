@@ -1,5 +1,6 @@
 export enum PaymentMethod {
   CASH = 'cash',
+  DEPOSIT = 'deposit',
   BANK_TRANSFER = 'bank_transfer',
 }
 

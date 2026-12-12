@@ -30,9 +30,13 @@ const { AppDataSource } = require('../src/core/database/data-source');
     const [waterTables] = await db.query("SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('room_month_charges','room_month_allocations')");
     const [waterKeys] = await db.query("SELECT CONSTRAINT_NAME AS name FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME IN ('uq_room_month_charge','uq_month_allocation_contract')");
     const waterReady=waterTables.length===2 && waterKeys.length===2;
-    const ready = waterReady && columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
+    const [depositColumns] = await db.query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='contracts' AND COLUMN_NAME='deposit_received') OR (TABLE_NAME='invoice_items' AND COLUMN_NAME IN ('charge_key','active_charge_key')))");
+    const [financialTables] = await db.query("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='financial_events'");
+    const [financialKeys] = await db.query("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME IN ('uq_active_charge_key','uq_financial_idempotency','fk_fin_event_contract','fk_fin_event_invoice','fk_fin_event_payment','fk_fin_event_actor')");
+    const settlementReady = depositColumns.length===3 && financialTables.length===1 && financialKeys.length===6;
+    const ready = settlementReady && waterReady && columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
     console.log(JSON.stringify({
-      readOnly: true, waterReady, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
+      readOnly: true, settlementReady, waterReady, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
       columns, constraints: keys, reservedRooms: Number(legacy[0].count),
       migrationPreflight: duplicates.length || activeDuplicates.length || successorDuplicates.length ? 'blocked' : 'passed',
       backendSchemaReady: ready,

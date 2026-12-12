@@ -1,3 +1,5 @@
+import { SettlementService } from './services/settlement.service';
+import { FinancialEventEntity } from './entities/financial-event.entity';
 import { RoomMonthChargeEntity } from './entities/room-month-charge.entity';
 import { RoomMonthAllocationEntity } from './entities/room-month-allocation.entity';
 import { RoomMonthService } from './services/room-month.service';
@@ -21,6 +23,7 @@ import { PricingService } from './services/pricing.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
+      FinancialEventEntity,
       RoomMonthChargeEntity,
       RoomMonthAllocationEntity,
       UtilityPriceEntity,
@@ -35,6 +38,7 @@ import { PricingService } from './services/pricing.service';
   ],
   controllers: [BillingController],
   providers: [
+    SettlementService,
     RoomMonthService,
     RoomMonthRepository,
     PricingService,

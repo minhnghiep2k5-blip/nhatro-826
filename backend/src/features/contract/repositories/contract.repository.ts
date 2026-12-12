@@ -46,7 +46,9 @@ export class ContractRepository {
         roomId,
         excludedId,
       })
-      .andWhere("c.status IN ('active','planned','ended','terminated')")
+      .andWhere(
+        "c.status IN ('active','planned','ended','terminated','closing')",
+      )
       .andWhere(
         'c.start_date <= :end AND LEAST(c.end_date, COALESCE(c.terminated_at,c.end_date)) >= :start',
         { start, end },
@@ -133,6 +135,7 @@ export class ContractRepository {
       .where('c.status IN (:...statuses)', {
         statuses: [
           ContractStatus.ACTIVE,
+          ContractStatus.CLOSING,
           ContractStatus.ENDED,
           ContractStatus.TERMINATED,
         ],

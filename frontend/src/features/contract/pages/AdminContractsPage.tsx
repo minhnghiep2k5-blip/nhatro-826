@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileDown, Plus, RefreshCw, XCircle } from 'lucide-react';
-import { toast } from 'sonner';
-import { roomKeys } from '@/features/room';
+import { SettlementModal } from "@/features/billing/components/SettlementModal";
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileDown, Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { roomKeys } from "@/features/room";
 import {
   Badge,
   Button,
@@ -12,56 +13,53 @@ import {
   Modal,
   Pagination,
   Spinner,
-} from '@/shared/components/ui';
-import { CONTRACT_STATUS_BADGES } from '@/shared/constants/status-badges';
-import { useBlobDownload } from '@/shared/hooks/useBlobDownload';
-import type { ContractStatus } from '@/shared/types/api.types';
-import { formatDate, formatVnd, getErrorMessage } from '@/shared/utils';
+} from "@/shared/components/ui";
+import { CONTRACT_STATUS_BADGES } from "@/shared/constants/status-badges";
+import { useBlobDownload } from "@/shared/hooks/useBlobDownload";
+import type { ContractStatus } from "@/shared/types/api.types";
+import { formatDate, formatVnd, getErrorMessage } from "@/shared/utils";
 import {
   contractService,
   type ContractItem,
-} from '../services/contract.service';
+} from "../services/contract.service";
 
 export const AdminContractsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { download, isDownloading } = useBlobDownload();
 
-  const [createOpen, setCreateOpen] = useState(
-    () => Boolean(searchParams.get('from_request')),
+  const [createOpen, setCreateOpen] = useState(() =>
+    Boolean(searchParams.get("from_request")),
   );
-  const [activateTarget, setActivateTarget] = useState<ContractItem | null>(null);
-  const [electricReading, setElectricReading] = useState('');
+  const [activateTarget, setActivateTarget] = useState<ContractItem | null>(
+    null,
+  );
+  const [electricReading, setElectricReading] = useState("");
   const [renewTarget, setRenewTarget] = useState<ContractItem | null>(null);
   const [terminateTarget, setTerminateTarget] = useState<ContractItem | null>(
     null,
   );
 
   // Create form state
-  const [roomId, setRoomId] = useState('');
-  const [tenantId, setTenantId] = useState('');
-  const [startDate, setStartDate] = useState(
-    () => new Date().toISOString().slice(0, 10),
+  const [roomId, setRoomId] = useState("");
+  const [tenantId, setTenantId] = useState("");
+  const [startDate, setStartDate] = useState(() =>
+    new Date().toISOString().slice(0, 10),
   );
-  const [endDate, setEndDate] = useState('');
-  const [monthlyRent, setMonthlyRent] = useState('2000000');
-  const [deposit, setDeposit] = useState('2000000');
-  const [occupants, setOccupants] = useState('1');
+  const [endDate, setEndDate] = useState("");
+  const [monthlyRent, setMonthlyRent] = useState("2000000");
+  const [deposit, setDeposit] = useState("2000000");
+  const [occupants, setOccupants] = useState("1");
 
   // Renew / Terminate states
-  const [newEndDate, setNewEndDate] = useState('');
-  const [terminatedAt, setTerminatedAt] = useState(
-    () => new Date().toISOString().slice(0, 10),
-  );
-  const [depositRefund, setDepositRefund] = useState('0');
-  const [terminationNote, setTerminationNote] = useState('');
+  const [newEndDate, setNewEndDate] = useState("");
 
-  const status = (searchParams.get('status') as ContractStatus) || undefined;
-  const keyword = searchParams.get('keyword') ?? '';
-  const page = Number(searchParams.get('page') ?? '1');
+  const status = (searchParams.get("status") as ContractStatus) || undefined;
+  const keyword = searchParams.get("keyword") ?? "";
+  const page = Number(searchParams.get("page") ?? "1");
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-contracts', { status, keyword, page }],
+    queryKey: ["admin-contracts", { status, keyword, page }],
     queryFn: async () =>
       (
         await contractService.getAdminList({
@@ -74,7 +72,7 @@ export const AdminContractsPage = () => {
   });
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['admin-contracts'] });
+    queryClient.invalidateQueries({ queryKey: ["admin-contracts"] });
     queryClient.invalidateQueries({ queryKey: roomKeys.all });
   };
 
@@ -82,8 +80,8 @@ export const AdminContractsPage = () => {
     mutationFn: () =>
       contractService.create({
         roomId: Number(roomId),
-        rentalRequestId: searchParams.get('from_request')
-          ? Number(searchParams.get('from_request'))
+        rentalRequestId: searchParams.get("from_request")
+          ? Number(searchParams.get("from_request"))
           : undefined,
         startDate,
         endDate,
@@ -95,43 +93,30 @@ export const AdminContractsPage = () => {
     onSuccess: () => {
       invalidate();
       setCreateOpen(false);
-      toast.success('Đã lập hợp đồng thành công');
+      toast.success("Đã lập hợp đồng thành công");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
   const renewMutation = useMutation({
-    mutationFn: () =>
-      contractService.renew(renewTarget!.id, { newEndDate }),
+    mutationFn: () => contractService.renew(renewTarget!.id, { newEndDate }),
     onSuccess: () => {
       invalidate();
       setRenewTarget(null);
-      toast.success('Đã lập gia hạn chờ hiệu lực; hợp đồng hiện tại vẫn giữ nguyên');
+      toast.success(
+        "Đã lập gia hạn chờ hiệu lực; hợp đồng hiện tại vẫn giữ nguyên",
+      );
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
   const activateMutation = useMutation({
-    mutationFn: () => contractService.activate(activateTarget!.id, Number(electricReading)),
+    mutationFn: () =>
+      contractService.activate(activateTarget!.id, Number(electricReading)),
     onSuccess: () => {
       invalidate();
       setActivateTarget(null);
-      toast.success('Đã xác nhận bàn giao và kích hoạt hợp đồng gia hạn');
-    },
-    onError: (e) => toast.error(getErrorMessage(e)),
-  });
-
-  const terminateMutation = useMutation({
-    mutationFn: () =>
-      contractService.terminate(terminateTarget!.id, {
-        terminatedAt,
-        depositRefund: Number(depositRefund),
-        terminationNote,
-      }),
-    onSuccess: () => {
-      invalidate();
-      setTerminateTarget(null);
-      toast.success('Đã thanh lý hợp đồng và trả phòng về Trống');
+      toast.success("Đã xác nhận bàn giao và kích hoạt hợp đồng gia hạn");
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -140,7 +125,7 @@ export const AdminContractsPage = () => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key !== 'page') next.set('page', '1');
+    if (key !== "page") next.set("page", "1");
     setSearchParams(next);
   };
 
@@ -166,19 +151,20 @@ export const AdminContractsPage = () => {
           <Input
             placeholder="Tìm mã HĐ, mã phòng, tên khách..."
             value={keyword}
-            onChange={(e) => updateParam('keyword', e.target.value)}
+            onChange={(e) => updateParam("keyword", e.target.value)}
           />
         </div>
         <select
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          value={status ?? ''}
-          onChange={(e) => updateParam('status', e.target.value)}
+          value={status ?? ""}
+          onChange={(e) => updateParam("status", e.target.value)}
         >
           <option value="">Tất cả trạng thái</option>
           <option value="planned">Chờ hiệu lực</option>
+          <option value="closing">Chờ quyết toán</option>
           <option value="active">Hiệu lực</option>
           <option value="ended">Đã kết thúc</option>
-          <option value="terminated">Thanh lý trước hạn</option>
+          <option value="terminated">Đã quyết toán</option>
         </select>
       </div>
 
@@ -217,10 +203,10 @@ export const AdminContractsPage = () => {
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-slate-800">
-                        {rep?.fullName ?? '—'}
+                        {rep?.fullName ?? "—"}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {rep?.phone ?? ''}
+                        {rep?.phone ?? ""}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">
@@ -253,34 +239,39 @@ export const AdminContractsPage = () => {
                         >
                           <FileDown className="h-4 w-4" />
                         </Button>
-                        {c.status === 'planned' && (
-                          <Button size="sm" variant="outline" onClick={() => { setActivateTarget(c); setElectricReading(''); }}>
+                        {c.status !== "planned" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setTerminateTarget(c)}
+                          >
+                            Cọc / Quyết toán
+                          </Button>
+                        )}
+                        {c.status === "planned" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setActivateTarget(c);
+                              setElectricReading("");
+                            }}
+                          >
                             Xác nhận bàn giao
                           </Button>
                         )}
-                        {c.status === 'active' && (
+                        {c.status === "active" && (
                           <>
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => {
                                 setRenewTarget(c);
-                                setNewEndDate('');
+                                setNewEndDate("");
                               }}
                             >
                               <RefreshCw className="h-3.5 w-3.5" />
                               Gia hạn
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              onClick={() => {
-                                setTerminateTarget(c);
-                                setDepositRefund(String(c.deposit));
-                              }}
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                              Thanh lý
                             </Button>
                           </>
                         )}
@@ -298,7 +289,7 @@ export const AdminContractsPage = () => {
         <Pagination
           page={data.meta.page}
           totalPages={data.meta.totalPages}
-          onPageChange={(p) => updateParam('page', String(p))}
+          onPageChange={(p) => updateParam("page", String(p))}
         />
       )}
 
@@ -370,10 +361,14 @@ export const AdminContractsPage = () => {
       <Modal
         isOpen={Boolean(renewTarget)}
         onClose={() => setRenewTarget(null)}
-        title={`Gia hạn hợp đồng ${renewTarget?.code ?? ''}`}
+        title={`Gia hạn hợp đồng ${renewTarget?.code ?? ""}`}
       >
         <div className="space-y-4">
-          <p className="text-sm text-slate-600">Gia hạn bắt đầu từ ngày kế tiếp ngày kết thúc hiện tại. Hợp đồng hiện tại vẫn có hiệu lực. Đến ngày bắt đầu, cần xác nhận chỉ số điện bàn giao để kích hoạt.</p>
+          <p className="text-sm text-slate-600">
+            Gia hạn bắt đầu từ ngày kế tiếp ngày kết thúc hiện tại. Hợp đồng
+            hiện tại vẫn có hiệu lực. Đến ngày bắt đầu, cần xác nhận chỉ số điện
+            bàn giao để kích hoạt.
+          </p>
           <Input
             label="Ngày kết thúc mới"
             type="date"
@@ -395,55 +390,58 @@ export const AdminContractsPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={Boolean(activateTarget)} onClose={() => setActivateTarget(null)} title={`Bàn giao gia hạn ${activateTarget?.code ?? ''}`}>
+      <Modal
+        isOpen={Boolean(activateTarget)}
+        onClose={() => setActivateTarget(null)}
+        title={`Bàn giao gia hạn ${activateTarget?.code ?? ""}`}
+      >
         <div className="space-y-4">
-          <p className="text-sm text-slate-600">Ngày bắt đầu: {activateTarget ? formatDate(activateTarget.startDate) : ''}. Chỉ xác nhận khi đến ngày hiệu lực và đã đối chiếu chỉ số tại thời điểm bàn giao. Không dùng lại chỉ số đầu hợp đồng cũ.</p>
-          <Input label="Chỉ số điện bàn giao (kWh)" type="number" min="0" step="1" value={electricReading} onChange={(e) => setElectricReading(e.target.value)} />
-          <p className="text-sm text-slate-500">Thao tác này kết thúc hợp đồng cũ và kích hoạt gia hạn; lịch sử hóa đơn được giữ nguyên. Tiền cọc thỏa thuận không được tự ghi thành khoản đã nhận.</p>
+          <p className="text-sm text-slate-600">
+            Ngày bắt đầu:{" "}
+            {activateTarget ? formatDate(activateTarget.startDate) : ""}. Chỉ
+            xác nhận khi đến ngày hiệu lực và đã đối chiếu chỉ số tại thời điểm
+            bàn giao. Không dùng lại chỉ số đầu hợp đồng cũ.
+          </p>
+          <Input
+            label="Chỉ số điện bàn giao (kWh)"
+            type="number"
+            min="0"
+            step="1"
+            value={electricReading}
+            onChange={(e) => setElectricReading(e.target.value)}
+          />
+          <p className="text-sm text-slate-500">
+            Thao tác này kết thúc hợp đồng cũ và kích hoạt gia hạn; lịch sử hóa
+            đơn được giữ nguyên. Tiền cọc thỏa thuận không được tự ghi thành
+            khoản đã nhận.
+          </p>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setActivateTarget(null)}>Đóng</Button>
-            <Button isLoading={activateMutation.isPending} disabled={electricReading.trim() === '' || !Number.isInteger(Number(electricReading)) || Number(electricReading) < 0} onClick={() => activateMutation.mutate()}>Kích hoạt gia hạn</Button>
+            <Button variant="outline" onClick={() => setActivateTarget(null)}>
+              Đóng
+            </Button>
+            <Button
+              isLoading={activateMutation.isPending}
+              disabled={
+                electricReading.trim() === "" ||
+                !Number.isInteger(Number(electricReading)) ||
+                Number(electricReading) < 0
+              }
+              onClick={() => activateMutation.mutate()}
+            >
+              Kích hoạt gia hạn
+            </Button>
           </div>
         </div>
       </Modal>
 
-      <Modal
-        isOpen={Boolean(terminateTarget)}
-        onClose={() => setTerminateTarget(null)}
-        title={`Thanh lý hợp đồng ${terminateTarget?.code ?? ''}`}
-      >
-        <div className="space-y-3">
-          <Input
-            label="Ngày thanh lý"
-            type="date"
-            value={terminatedAt}
-            onChange={(e) => setTerminatedAt(e.target.value)}
-          />
-          <Input
-            label="Tiền cọc hoàn lại (VNĐ)"
-            type="number"
-            value={depositRefund}
-            onChange={(e) => setDepositRefund(e.target.value)}
-          />
-          <Input
-            label="Ghi chú quyết toán"
-            value={terminationNote}
-            onChange={(e) => setTerminationNote(e.target.value)}
-          />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setTerminateTarget(null)}>
-              Hủy
-            </Button>
-            <Button
-              variant="danger"
-              isLoading={terminateMutation.isPending}
-              onClick={() => terminateMutation.mutate()}
-            >
-              Xác nhận thanh lý
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      {terminateTarget && (
+        <SettlementModal
+          key={terminateTarget.id}
+          contractId={terminateTarget.id}
+          code={terminateTarget.code}
+          onClose={() => setTerminateTarget(null)}
+        />
+      )}
     </div>
   );
 };

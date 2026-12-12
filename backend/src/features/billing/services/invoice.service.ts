@@ -1,5 +1,6 @@
 import { RoomMonthRepository } from '../repositories/room-month.repository';
 import { randomUUID } from 'node:crypto';
+import { ContractEntity } from '../../contract/entities/contract.entity';
 import { RoomEntity } from '../../room/entities/room.entity';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -8,6 +9,7 @@ import { DataSource, Not, Repository } from 'typeorm';
 import { PdfService } from '../../../core/pdf/pdf.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import {
+  ContractStatus,
   InvoiceItemType,
   InvoiceStatus,
   InvoiceType,
@@ -145,7 +147,10 @@ export class InvoiceService {
           dto.period,
         ),
       );
-      const useAllocation = sharedRoomMonth || hasFinalizedPool;
+      const useAllocation =
+        sharedRoomMonth ||
+        hasFinalizedPool ||
+        contract.status === ContractStatus.CLOSING;
       const allocation = useAllocation
         ? await this.roomMonthRepo.allocation(
             this.dataSource.manager,
@@ -202,6 +207,23 @@ export class InvoiceService {
           where: { id: contract.roomId },
           lock: { mode: 'pessimistic_write' },
         });
+        const currentContract = await manager.findOne(ContractEntity, {
+          where: { id: contract.id },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (
+          !currentContract ||
+          currentContract.status !== contract.status ||
+          currentContract.startDate !== contract.startDate ||
+          currentContract.endDate !== contract.endDate ||
+          currentContract.terminatedAt !== contract.terminatedAt ||
+          Number(currentContract.monthlyRent) !== Number(contract.monthlyRent)
+        )
+          throw new AppException(
+            ERROR_CODES.INV_004,
+            HttpStatus.CONFLICT,
+            'Hợp đồng đã thay đổi trong lúc lập hóa đơn; tải lại và đối chiếu',
+          );
         const concurrent = await manager.findOne(InvoiceEntity, {
           where: {
             contractId: contract.id,
@@ -211,6 +233,15 @@ export class InvoiceService {
           },
         });
         if (concurrent) return null;
+        const legacySettlement = await manager.findOne(InvoiceEntity, {
+          where: {
+            contractId: contract.id,
+            period: dto.period,
+            type: InvoiceType.SETTLEMENT,
+            status: Not(InvoiceStatus.CANCELLED),
+          },
+        });
+        if (legacySettlement) return null;
         const lockedUseAllocation =
           useAllocation ||
           Boolean(
@@ -347,6 +378,14 @@ export class InvoiceService {
         const itemEntities = items.map((i) =>
           manager.create(InvoiceItemEntity, {
             ...i,
+            chargeKey:
+              i.itemType === InvoiceItemType.WATER && lockedAllocation
+                ? `water:${lockedAllocation.id}`
+                : `${contract.id}:${dto.period}:${i.itemType}:${i.serviceId ?? ''}`,
+            activeChargeKey:
+              i.itemType === InvoiceItemType.WATER && lockedAllocation
+                ? `water:${lockedAllocation.id}`
+                : `${contract.id}:${dto.period}:${i.itemType}:${i.serviceId ?? ''}`,
             invoiceId: savedInv.id,
           }),
         );

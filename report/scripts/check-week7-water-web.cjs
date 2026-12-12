@@ -21,7 +21,7 @@ fs.mkdirSync(out,{recursive:true});
     const r=await api.post('admin/contracts',{headers,data:{roomId:room.id,startDate,endDate,monthlyRent:1500000,occupants:1,electricStartReading,tenants:[{tenantId,isRepresentative:true}]}});assert.equal(r.status(),201);return(await r.json()).data;
   };
   const old=await create('2026-11-01','2026-11-10',1,120);
-  assert.equal((await api.post('admin/contracts/'+old.id+'/terminate',{headers,data:{terminatedAt:'2026-11-10',depositRefund:0}})).status(),201);
+  assert.equal((await api.post('admin/contracts/'+old.id+'/checkout',{headers,data:{checkoutDate:'2026-11-10',electricReading:160,note:'Trả phòng mô phỏng',idempotencyKey:require('node:crypto').randomUUID()}})).status(),201);
   const current=await create('2026-11-11',day(90),2,160);
   browser=await chromium.launch({channel:'chrome',headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>report.errors.push(e.message));

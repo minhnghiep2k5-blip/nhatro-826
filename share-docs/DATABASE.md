@@ -711,3 +711,14 @@ room_month_charges: id BIGINT PK tự tăng; room_id BIGINT FK rooms; period CHA
 room_month_allocations: id BIGINT PK tự tăng; charge_id FK room_month_charges; contract_id FK contracts; occupied_days INT CHECK >0; amount DECIMAL(12,0) CHECK >=0; segment_start/segment_end DATE; electric_old/electric_new INT CHECK new>=old và old>=0; invoice_item_id nullable UNIQUE FK invoice_items. UNIQUE(charge_id,contract_id). Tất cả FK ON DELETE RESTRICT. Tổng allocation=15000 kiểm ở service trước ghi, không dùng CHECK liên bảng.
 
 Snapshot đoạn sử dụng và chỉ số điện bổ sung để hóa đơn lập lại không lấy mốc mới. Hủy hóa đơn giải phóng invoice_item_id trong cùng transaction; invoice_items đã hủy giữ nguyên. Khóa phòng trước chốt/sinh hóa đơn; chặn sửa ngày ở/mốc điện trong kỳ chốt. down từ chối nếu đã có quỹ để tránh xóa dữ liệu tài chính. Chưa có financial_events/charge_key/closing/deposit_received; không coi đây là quyết toán cọc hoàn chỉnh.
+
+
+## Schema tuần 7 đợt 4 — 12/12/2026
+
+Migration DepositSettlement1797071000000 thêm một bảng: hiện 28 bảng nghiệp vụ + 2 kỹ thuật trên schema thử, chưa hosting.
+
+- contracts.deposit_received DECIMAL(12,0) NOT NULL DEFAULT 0 CHECK >=0: tổng cọc đã ghi nhận, không suy từ deposit. Trạng thái mới closing giữ nghĩa vụ tài chính sau trả phòng; terminated sau quyết toán mới. deposit_refund là tổng hoàn đã ghi khi chốt. Hồ sơ terminated cũ không chứng minh đã có sổ mới.
+- invoice_items.charge_key VARCHAR(150) NULL lưu nguồn khoản; active_charge_key cùng kiểu, UNIQUE uq_active_charge_key. Khoản mới theo contract/period/type/service hoặc water:allocationId. Hủy chỉ xóa active_charge_key và liên kết allocation, không xóa charge_key/items; dữ liệu cũ để NULL.
+- financial_events: id BIGINT PK; contract_id NOT NULL FK; invoice_id/payment_id nullable FK (payment_id UNIQUE); event_kind VARCHAR(32); amount DECIMAL(12,0) CHECK >=0; balance_before/balance_after DECIMAL(12,0), after CHECK >=0; idempotency_key VARCHAR(64); request_hash CHAR(64); reference VARCHAR(100) NULL; note VARCHAR(500); actor_id FK users; response_json JSON; created_at DATETIME. UNIQUE(contract_id,idempotency_key). Tất cả FK ON DELETE RESTRICT. Loại sự kiện: deposit_received, checkout (amount=0), deposit_applied, settlement_confirmed (amount=tiền hoàn).
+
+Số dư cọc đọc từ sự kiện = nhận − bù nợ − hoàn. Payment method mới deposit chỉ ghi qua nghiệp vụ bù nợ, không nhận qua endpoint thu tiền thường. Chưa có bút toán reversal; không xóa/sửa sổ cọc qua API. down từ chối khi đã có sự kiện, cọc thực nhận, closing hoặc charge_key. Không backfill tiền/khóa khoản lịch sử. Cần nâng cả bốn migration tuần 7 trước triển khai.
