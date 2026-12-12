@@ -13,3 +13,5 @@ Môi trường kiểm dùng schema mới riêng. Các quyết định về gia h
 Kết quả đợt 1: W7-01/02 đạt các ca phạm vi đã nêu. W7-03 đạt luồng tháng thông thường, chưa đủ quyết toán. W7-04 đạt tool DB, chưa kiểm provider/fallback đợt này. W7-05 đã có báo cáo Markdown và kiểm cục bộ, chưa deploy/xuất Word. Xem TUAN_7_TICH_HOP_NGHIEP_VU.md.
 
 Đợt 2 ngày 12/12: gia hạn planned và kích hoạt bằng chỉ số bàn giao đã có API/UI/migration, 11 E2E kết hợp và 4 nhóm UI mới đạt. TD-02 chưa đóng phần dùng mốc bàn giao tính hóa đơn. W7-03 tiếp tục quỹ nước/closing/sổ cọc; W7-04 provider và W7-05 hosting/Word còn mở.
+
+Đợt 3 ngày 12/12: W7-03 đã có phân bổ nước/điện cuối kỳ, API/UI/migration và hủy/lập lại; còn quyết toán cọc, closing và charge_key. 63 unit, 12 E2E, 5 nhóm UI mới đạt. Không đóng W7-03/05 hoặc toàn bộ tuần 7.

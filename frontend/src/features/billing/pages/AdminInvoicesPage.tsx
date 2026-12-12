@@ -1,3 +1,4 @@
+import { RoomMonthPanel } from "../components/RoomMonthPanel";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -153,6 +154,8 @@ export const AdminInvoicesPage = () => {
           </Button>
         </div>
       </div>
+
+      <RoomMonthPanel period={genPeriod} />
 
       {generationIssues.length > 0 && (
         <section aria-label="Hóa đơn chưa được tạo" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">

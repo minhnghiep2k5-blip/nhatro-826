@@ -184,3 +184,14 @@ export const billingService = {
   getMyMeterReadings: () =>
     axiosClient.get<ApiResponse<TenantMeterReading[]>>('/my/meter-readings'),
 };
+
+export interface RoomMonthPreview {
+  id: number | null; roomId: number; roomCode: string; period: string; version: string;
+  totalAmount: number; status: string; ready: boolean; issues: string[];
+  allocations: Array<{contractId:number;occupiedDays:number;amount:number;segmentStart:string;segmentEnd:string;electricOld:number|null;electricNew:number|null}>;
+}
+export const roomMonthService = {
+  preview: (roomId:number,period:string)=>axiosClient.post<ApiResponse<RoomMonthPreview>>('/admin/room-month-charges/preview',{roomId,period}),
+  finalize: (roomId:number,period:string,expectedVersion:string)=>axiosClient.post<ApiResponse<RoomMonthPreview>>('/admin/room-month-charges/finalize',{roomId,period,expectedVersion}),
+  recordBoundary: (contractId:number,boundaryDate:string,readingValue:number)=>axiosClient.post('/admin/meter-events',{contractId,boundaryDate,readingValue}),
+};

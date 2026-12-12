@@ -1,3 +1,7 @@
+import { RoomMonthChargeEntity } from './entities/room-month-charge.entity';
+import { RoomMonthAllocationEntity } from './entities/room-month-allocation.entity';
+import { RoomMonthService } from './services/room-month.service';
+import { RoomMonthRepository } from './repositories/room-month.repository';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ContractModule } from '../contract/contract.module';
@@ -17,6 +21,8 @@ import { PricingService } from './services/pricing.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
+      RoomMonthChargeEntity,
+      RoomMonthAllocationEntity,
       UtilityPriceEntity,
       ServiceEntity,
       MeterReadingEntity,
@@ -29,6 +35,8 @@ import { PricingService } from './services/pricing.service';
   ],
   controllers: [BillingController],
   providers: [
+    RoomMonthService,
+    RoomMonthRepository,
     PricingService,
     MeterReadingService,
     InvoiceService,

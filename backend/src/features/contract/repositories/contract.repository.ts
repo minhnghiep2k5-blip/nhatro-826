@@ -15,6 +15,23 @@ export class ContractRepository {
     private readonly repo: Repository<ContractEntity>,
   ) {}
 
+  async assertOpenTimeline(
+    manager: EntityManager,
+    roomId: number,
+    fromDate: string,
+  ) {
+    const raw: unknown = await manager.query(
+      "SELECT id FROM room_month_charges WHERE room_id=? AND period>=? AND status='finalized' LIMIT 1",
+      [roomId, fromDate.slice(0, 7)],
+    );
+    if ((raw as unknown[]).length)
+      throw new AppException(
+        ERROR_CODES.CON_005,
+        HttpStatus.CONFLICT,
+        'Kỳ đã chốt phân bổ nước/điện; không thay đổi ngày ở đã chốt',
+      );
+  }
+
   findRenewalOverlap(
     manager: EntityManager,
     roomId: number,

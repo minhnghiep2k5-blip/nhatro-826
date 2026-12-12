@@ -135,6 +135,11 @@ export class ContractService {
           );
         }
 
+        await this.contractRepo.assertOpenTimeline(
+          manager,
+          Number(room.id),
+          dto.startDate,
+        );
         const existingActive = await manager.findOne(ContractEntity, {
           where: { roomId: room.id, status: ContractStatus.ACTIVE },
         });
@@ -413,6 +418,11 @@ export class ContractService {
           HttpStatus.BAD_REQUEST,
           'Ngày kết thúc phải sau ngày bắt đầu hợp đồng kế tiếp',
         );
+      await this.contractRepo.assertOpenTimeline(
+        manager,
+        Number(old.roomId),
+        nextStart,
+      );
       const overlaps = await this.contractRepo.findRenewalOverlap(
         manager,
         old.roomId,
@@ -535,6 +545,11 @@ export class ContractService {
           HttpStatus.CONFLICT,
           'Khoảng thời gian hợp đồng không hợp lệ',
         );
+      await this.contractRepo.assertOpenTimeline(
+        manager,
+        Number(next.roomId),
+        next.startDate,
+      );
       await this.contractRepo.recordHandover(
         manager,
         old,
@@ -592,6 +607,11 @@ export class ContractService {
         );
       }
 
+      await this.contractRepo.assertOpenTimeline(
+        manager,
+        Number(contract.roomId),
+        dto.terminatedAt,
+      );
       const unpaidRows: unknown = await manager.query(
         `SELECT COUNT(*) AS cnt FROM invoices WHERE contract_id = ? AND status IN ('unpaid', 'partially_paid', 'overdue')`,
         [contract.id],

@@ -24,6 +24,7 @@ describe('Invoice cancellation transaction (TD-04)', () => {
       {},
       { transaction },
       {},
+      { releaseInvoice: jest.fn().mockResolvedValue(undefined) },
     ] as unknown as ConstructorParameters<typeof InvoiceService>;
     const service = new InvoiceService(...dependencies);
     jest

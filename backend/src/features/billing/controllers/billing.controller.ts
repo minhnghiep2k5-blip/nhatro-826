@@ -1,3 +1,9 @@
+import { RoomMonthService } from '../services/room-month.service';
+import {
+  RoomMonthDto,
+  FinalizeRoomMonthDto,
+  RecordMeterBoundaryDto,
+} from '../dto/billing.dto';
 import {
   Body,
   Controller,
@@ -47,7 +53,42 @@ import { PricingService } from '../services/pricing.service';
 @ApiTags('billing')
 @Controller()
 export class BillingController {
+  @Roles(Role.ADMIN)
+  @Post('admin/room-month-charges/preview')
+  previewRoomMonth(@Body() dto: RoomMonthDto) {
+    return this.roomMonthService.preview(dto.roomId, dto.period);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin/room-month-charges/finalize')
+  finalizeRoomMonth(
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: FinalizeRoomMonthDto,
+  ) {
+    return this.roomMonthService.finalize(
+      admin.id,
+      dto.roomId,
+      dto.period,
+      dto.expectedVersion,
+    );
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin/meter-events')
+  recordMeterBoundary(
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: RecordMeterBoundaryDto,
+  ) {
+    return this.roomMonthService.recordBoundary(
+      admin.id,
+      dto.contractId,
+      dto.boundaryDate,
+      dto.readingValue,
+    );
+  }
+
   constructor(
+    private readonly roomMonthService: RoomMonthService,
     private readonly pricingService: PricingService,
     private readonly meterService: MeterReadingService,
     private readonly invoiceService: InvoiceService,

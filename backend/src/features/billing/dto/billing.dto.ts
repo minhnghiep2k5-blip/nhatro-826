@@ -243,3 +243,18 @@ export class RecordPaymentDto {
 }
 
 export type InvoiceStatusFilter = InvoiceStatus;
+
+export class RoomMonthDto {
+  @IsInt() @Min(1) roomId: number;
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) period: string;
+}
+export class FinalizeRoomMonthDto extends RoomMonthDto {
+  @Matches(/^[a-f0-9]{64}$/) expectedVersion: string;
+}
+export class RecordMeterBoundaryDto {
+  @IsInt() @Min(1) contractId: number;
+  @IsDateString({ strict: true })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  boundaryDate: string;
+  @IsInt() @Min(0) @Max(2147483647) readingValue: number;
+}

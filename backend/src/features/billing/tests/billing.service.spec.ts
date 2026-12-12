@@ -206,6 +206,10 @@ describe('Monthly water charge', () => {
           ),
         },
         {},
+        {
+          charge: jest.fn().mockResolvedValue(undefined),
+          isShared: jest.fn().mockResolvedValue(false),
+        },
       ] as unknown as ConstructorParameters<typeof InvoiceService>;
       const service = new InvoiceService(...dependencies);
       const result = await service.generateMonthly(1, { period: '2026-10' });

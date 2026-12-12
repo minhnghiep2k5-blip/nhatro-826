@@ -17,3 +17,8 @@ Bằng chứng cục bộ: tasks/week7-preflight-ready.json và week7-preflight-
 ## Bổ sung gia hạn ngày 12/12/2026
 
 Bản tuần 7 mới còn phụ thuộc PlannedRenewal1796993000000, sau ReservationOwnership1796992000000. Preflight kiểm thêm unique hợp đồng active/phòng, unique successor, nullable chỉ số đầu và meter_events. Kiểm duplicate active/successor trước DDL; không tự sửa dữ liệu trùng. Sau nâng cả hai migration mới triển khai backend/frontend cùng phiên bản hiểu trạng thái planned. Không quay lại frontend cũ nếu đã có planned: bảng nhãn trạng thái cũ chưa hỗ trợ giá trị này. Quay lui ứng dụng cần đối chiếu trạng thái/dữ liệu mới, không chạy down để ép tương thích. Chưa có kiểm hosting cho hai migration này.
+
+
+## Bổ sung phân bổ nước ngày 12/12/2026
+
+Bản mới cần thêm RoomMonthWater1797070000000 sau hai migration tuần 7 trước. Preflight đã kiểm waterReady (hai bảng và hai unique chính). Nâng schema hosting trước khi triển khai vì luồng hợp đồng/hóa đơn nay truy vấn room_month_charges. Không seed/reset DB; migration thêm bảng rỗng, không tự phân bổ hoặc sửa hóa đơn cũ. Sau nâng, kiểm thêm xem trước một phòng/tháng và response roomId kiểu số; không chốt dữ liệu thực nếu chưa đối chiếu ngày ở/mốc điện. down chặn khi quỹ đã có dữ liệu. Chưa có bằng chứng nâng cấp hosting.

@@ -27,9 +27,12 @@ const { AppDataSource } = require('../src/core/database/data-source');
     const [activeDuplicates] = await db.query("SELECT room_id,COUNT(*) AS count FROM contracts WHERE status='active' GROUP BY room_id HAVING COUNT(*)>1");
     const [successorDuplicates] = await db.query("SELECT parent_contract_id,COUNT(*) AS count FROM contracts WHERE parent_contract_id IS NOT NULL GROUP BY parent_contract_id HAVING COUNT(*)>1");
     const renewalReady=renewalKeys.length===2 && Number(events[0].count)===1 && opening[0]?.nullable==='YES';
-    const ready = columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
+    const [waterTables] = await db.query("SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('room_month_charges','room_month_allocations')");
+    const [waterKeys] = await db.query("SELECT CONSTRAINT_NAME AS name FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME IN ('uq_room_month_charge','uq_month_allocation_contract')");
+    const waterReady=waterTables.length===2 && waterKeys.length===2;
+    const ready = waterReady && columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
     console.log(JSON.stringify({
-      readOnly: true, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
+      readOnly: true, waterReady, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
       columns, constraints: keys, reservedRooms: Number(legacy[0].count),
       migrationPreflight: duplicates.length || activeDuplicates.length || successorDuplicates.length ? 'blocked' : 'passed',
       backendSchemaReady: ready,

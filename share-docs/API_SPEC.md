@@ -1144,3 +1144,15 @@ POST /admin/contracts/:id/renew giữ request cũ, response status=planned, star
 POST /admin/contracts/:id/activate (admin): body {electricReading: số nguyên không âm}. Đến ngày bắt đầu và chưa quá ngày kết thúc mới được kích hoạt. Chỉ số phải không giảm so với các mốc trước và không vượt mốc sau đã ghi. Thiếu/sai chỉ số 400; trạng thái/ngày chưa hợp lệ hoặc kích hoạt lặp 409. Transaction lưu meter_events handover ở 00:00:00 ngày bắt đầu kế tiếp (giờ nghiệp vụ Việt Nam), chuyển cũ ended và mới active. Giá trị là chỉ số được quản trị xác nhận tại mốc đó, không tự suy ra từ ngày nhập. Không tự thu/chuyển cọc hoặc thanh toán hóa đơn khi kích hoạt.
 
 DTO electricStartReading có thể null trên planned. Các API /my/contracts và hóa đơn lịch sử tiếp tục kiểm tư cách tham gia. Chưa có endpoint hủy/sửa planned. Chưa deploy hosting; xem báo cáo tuần 7 đợt 2.
+
+
+## Điện bàn giao và nước theo phòng tuần 7 đợt 3
+
+Các endpoint sau chỉ admin, đã kiểm cục bộ, chưa deploy:
+
+- POST /admin/meter-events: {contractId, boundaryDate: YYYY-MM-DD, readingValue: số nguyên 0..2147483647}. boundaryDate là mốc đầu ngày Việt Nam; UI nhập ngày cuối đoạn rồi cộng một ngày. Không ở tương lai/ngoài đoạn sử dụng. Kiểm không giảm trước/sau, mốc cùng ngày phải cùng giá trị. Mốc đã có và cùng giá trị trả lại, không sửa. Mốc sau khi kỳ chốt bị chặn. Lưu event_type monthly; handover từ kích hoạt gia hạn vẫn giữ loại handover.
+- POST /admin/room-month-charges/preview: {roomId, period}. Chỉ đọc. Response {id|null,roomId:number,roomCode,period,version,totalAmount,status,ready,issues,allocations}; mỗi allocation gồm contractId, occupiedDays, amount, segmentStart, segmentEnd, electricOld/electricNew nullable. Bản chốt có id; version là hash của nội dung phân bổ, không phải bí mật.
+- POST /admin/room-month-charges/finalize: {roomId,period,expectedVersion}. Đối chiếu version và kiểm tháng kết thúc, không chồng ngày, đủ chỉ số và chưa có hóa đơn cần đối chiếu. Sai version/thiếu điều kiện 409; cùng version đã chốt trả cùng kết quả. Ghi quỹ 15.000 và phân bổ trong transaction khóa phòng, không thu tiền.
+- POST /admin/invoices/generate: nhiều hợp đồng cùng phòng/kỳ cần allocation đã chốt; dùng mốc điện và nước snapshot, meterReadingId có thể null. Cùng khoản đã liên kết hóa đơn chưa hủy thì skipped. Hủy hóa đơn giải phóng liên kết allocation, giữ items; sinh lại nhận liên kết mới.
+
+Luồng hóa đơn một hợp đồng cũ vẫn tồn tại. Không tự sửa/hủy hóa đơn đã có để áp dụng phân bổ mới. Chưa có endpoint điều chỉnh quỹ đã chốt; quyết toán cọc/closing/financial_events còn chưa triển khai.

@@ -104,6 +104,16 @@ export class MeterReadingService {
           where: { id: row.roomId },
           lock: { mode: 'pessimistic_write' },
         });
+        const closed: unknown = await manager.query(
+          "SELECT id FROM room_month_charges WHERE room_id=? AND period=? AND status='finalized' LIMIT 1",
+          [row.roomId, dto.period],
+        );
+        if ((closed as unknown[]).length)
+          throw new AppException(
+            ERROR_CODES.MTR_002,
+            HttpStatus.CONFLICT,
+            'Kỳ đã chốt phân bổ; không sửa chỉ số',
+          );
         if (
           activeContracts.filter((c) => Number(c.roomId) === row.roomId)
             .length > 1

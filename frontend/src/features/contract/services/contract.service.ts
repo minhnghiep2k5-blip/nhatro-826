@@ -55,6 +55,7 @@ export const contractService = {
     axiosClient.get<ApiResponse<ContractItem[]>>('/my/contracts'),
 
   getAdminList: (params?: {
+    room_id?: number;
     status?: ContractStatus;
     expiring?: boolean;
     keyword?: string;

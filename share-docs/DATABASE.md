@@ -700,3 +700,14 @@ Migration 1796993000000_planned_renewal: contracts.electric_start_reading INT NU
 meter_events: id BIGINT PK tự tăng; room_id BIGINT NOT NULL FK rooms; contract_id BIGINT nullable FK contracts; reading_at DATETIME NOT NULL; reading_value DECIMAL(12,2) NOT NULL CHECK >=0; event_type VARCHAR(20) NOT NULL; recorded_by BIGINT NOT NULL FK users; created_at DATETIME NOT NULL. UNIQUE(room_id,reading_at), INDEX(contract_id,reading_at); ba FK ON DELETE RESTRICT. API kích hoạt hiện chỉ nhận số nguyên kWh để khớp công tơ/contract hiện có. Entity đặt tại contract/entities vì luồng kích hoạt đang ghi; Billing có thể đọc mốc khi tích hợp tính điện tiếp theo, không thêm import BillingModule vào ContractModule.
 
 Tổng hiện tại trên DB thử: 25 bảng nghiệp vụ + 2 kỹ thuật. room_month_charges, room_month_allocations, financial_events và closing/deposit_received vẫn thiết kế chưa triển khai. Không backfill mốc giả từ các dữ liệu thiếu. down chặn khi có planned/chỉ số NULL/meter_events để giữ dữ liệu nghiệp vụ. Chưa áp dụng hosting.
+
+
+## Schema tuần 7 đợt 3
+
+Migration 1797070000000_room_month_water thêm hai bảng, hiện 27 bảng nghiệp vụ + 2 kỹ thuật trên schema thử riêng.
+
+room_month_charges: id BIGINT PK tự tăng; room_id BIGINT FK rooms; period CHAR(7); total_amount DECIMAL(12,0) CHECK >=0; status VARCHAR(20) default finalized; version CHAR(64) hash nội dung xem trước; finalized_at DATETIME nullable; created_by BIGINT FK users. UNIQUE(room_id,period). Bản xem trước draft chỉ tính toán, không ghi DB; finalize ghi total_amount=15000 khi có ngày ở.
+
+room_month_allocations: id BIGINT PK tự tăng; charge_id FK room_month_charges; contract_id FK contracts; occupied_days INT CHECK >0; amount DECIMAL(12,0) CHECK >=0; segment_start/segment_end DATE; electric_old/electric_new INT CHECK new>=old và old>=0; invoice_item_id nullable UNIQUE FK invoice_items. UNIQUE(charge_id,contract_id). Tất cả FK ON DELETE RESTRICT. Tổng allocation=15000 kiểm ở service trước ghi, không dùng CHECK liên bảng.
+
+Snapshot đoạn sử dụng và chỉ số điện bổ sung để hóa đơn lập lại không lấy mốc mới. Hủy hóa đơn giải phóng invoice_item_id trong cùng transaction; invoice_items đã hủy giữ nguyên. Khóa phòng trước chốt/sinh hóa đơn; chặn sửa ngày ở/mốc điện trong kỳ chốt. down từ chối nếu đã có quỹ để tránh xóa dữ liệu tài chính. Chưa có financial_events/charge_key/closing/deposit_received; không coi đây là quyết toán cọc hoàn chỉnh.

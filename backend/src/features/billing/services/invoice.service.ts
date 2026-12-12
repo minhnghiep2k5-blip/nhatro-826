@@ -1,3 +1,4 @@
+import { RoomMonthRepository } from '../repositories/room-month.repository';
 import { randomUUID } from 'node:crypto';
 import { RoomEntity } from '../../room/entities/room.entity';
 import { HttpStatus, Injectable } from '@nestjs/common';
@@ -82,6 +83,7 @@ export class InvoiceService {
     private readonly pdfService: PdfService,
     private readonly dataSource: DataSource,
     private readonly eventEmitter: EventEmitter2,
+    private readonly roomMonthRepo: RoomMonthRepository,
   ) {}
 
   async generateMonthly(adminId: number, dto: GenerateInvoicesDto) {
@@ -132,16 +134,32 @@ export class InvoiceService {
         );
       }
 
-      if (
+      const sharedRoomMonth =
         activeContracts.filter(
           (c) => Number(c.roomId) === Number(contract.roomId),
-        ).length > 1
-      ) {
+        ).length > 1;
+      const hasFinalizedPool = Boolean(
+        await this.roomMonthRepo.charge(
+          this.dataSource.manager,
+          Number(contract.roomId),
+          dto.period,
+        ),
+      );
+      const useAllocation = sharedRoomMonth || hasFinalizedPool;
+      const allocation = useAllocation
+        ? await this.roomMonthRepo.allocation(
+            this.dataSource.manager,
+            Number(contract.roomId),
+            dto.period,
+            Number(contract.id),
+          )
+        : null;
+      if (useAllocation && !allocation) {
         skipped.push({
           contractId: Number(contract.id),
           roomCode: contract.room?.code ?? '',
           reason:
-            'Cần chốt điện bàn giao và phân bổ nước khi nhiều hợp đồng cùng phòng/kỳ; chưa tự lập để tránh thu trùng',
+            'Cần xem trước và chốt phân bổ nước/điện của phòng trong kỳ, hoặc khoản đã có hóa đơn',
         });
         continue;
       }
@@ -167,7 +185,10 @@ export class InvoiceService {
       let meter = await this.meterRepo.findOne({
         where: { roomId: contract.roomId, period: dto.period },
       });
-      if (!meter || Number(meter.contractId) !== Number(contract.id)) {
+      if (
+        !allocation &&
+        (!meter || Number(meter.contractId) !== Number(contract.id))
+      ) {
         skipped.push({
           contractId: Number(contract.id),
           roomCode: contract.room?.code ?? '',
@@ -190,15 +211,52 @@ export class InvoiceService {
           },
         });
         if (concurrent) return null;
+        const lockedUseAllocation =
+          useAllocation ||
+          Boolean(
+            await this.roomMonthRepo.charge(
+              manager,
+              Number(contract.roomId),
+              dto.period,
+            ),
+          );
+        if (
+          !lockedUseAllocation &&
+          (await this.roomMonthRepo.isShared(
+            manager,
+            Number(contract.roomId),
+            dto.period + '-01',
+            periodEnd,
+          ))
+        )
+          return null;
+        const lockedAllocation = lockedUseAllocation
+          ? await this.roomMonthRepo.allocation(
+              manager,
+              Number(contract.roomId),
+              dto.period,
+              Number(contract.id),
+            )
+          : null;
+        if (lockedUseAllocation && !lockedAllocation) return null;
         meter = await manager.findOne(MeterReadingEntity, {
           where: { roomId: contract.roomId, period: dto.period },
         });
-        if (!meter || Number(meter.contractId) !== Number(contract.id))
+        if (
+          !lockedAllocation &&
+          (!meter || Number(meter.contractId) !== Number(contract.id))
+        )
           throw new AppException(
             ERROR_CODES.INV_003,
             HttpStatus.CONFLICT,
-            'Chỉ số điện của hợp đồng đã thay đổi, vui lòng tải lại',
+            'Chỉ số điện đã thay đổi, vui lòng tải lại',
           );
+        const electricOld = lockedAllocation
+          ? Number(lockedAllocation.electricOld)
+          : meter!.electricOld;
+        const electricNew = lockedAllocation
+          ? Number(lockedAllocation.electricNew)
+          : meter!.electricNew;
         const items: Partial<InvoiceItemEntity>[] = [];
         let sortOrder = 0;
 
@@ -220,13 +278,13 @@ export class InvoiceService {
         });
 
         // 2. Electric (snapshot BR-10)
-        const electricUsed = meter.electricNew - meter.electricOld;
+        const electricUsed = electricNew - electricOld;
         const electricUnit = Number(electricPrice.unitPrice);
         items.push({
           itemType: InvoiceItemType.ELECTRIC,
-          description: `Tiền điện (${meter.electricOld} → ${meter.electricNew})`,
-          oldReading: meter.electricOld,
-          newReading: meter.electricNew,
+          description: `Tiền điện (${electricOld} → ${electricNew})`,
+          oldReading: electricOld,
+          newReading: electricNew,
           quantity: electricUsed,
           unitPrice: electricUnit,
           amount: Math.round(electricUsed * electricUnit),
@@ -234,10 +292,14 @@ export class InvoiceService {
         });
 
         // One water charge per room and billing month (BR-10 snapshot).
-        const waterUnit = Number(waterPrice.unitPrice);
+        const waterUnit = lockedAllocation
+          ? Number(lockedAllocation.amount)
+          : Number(waterPrice.unitPrice);
         items.push({
           itemType: InvoiceItemType.WATER,
-          description: 'Tiền nước (1 phòng/tháng)',
+          description: lockedAllocation
+            ? `Tiền nước phân bổ ${lockedAllocation.occupiedDays} ngày từ tổng 15.000 đồng/phòng/tháng`
+            : 'Tiền nước (1 phòng/tháng)',
           quantity: 1,
           unitPrice: waterUnit,
           amount: waterUnit,
@@ -270,7 +332,7 @@ export class InvoiceService {
           code,
           contractId: contract.id,
           roomId: contract.roomId,
-          meterReadingId: meter.id,
+          meterReadingId: lockedAllocation ? null : meter!.id,
           period: dto.period,
           type: InvoiceType.MONTHLY,
           subtotal,
@@ -288,7 +350,17 @@ export class InvoiceService {
             invoiceId: savedInv.id,
           }),
         );
-        await manager.save(InvoiceItemEntity, itemEntities);
+        const savedItems = await manager.save(InvoiceItemEntity, itemEntities);
+        if (lockedAllocation) {
+          const water = savedItems.find(
+            (i) => i.itemType === InvoiceItemType.WATER,
+          )!;
+          await this.roomMonthRepo.attach(
+            manager,
+            Number(lockedAllocation.id),
+            Number(water.id),
+          );
+        }
         return savedInv;
       });
 
@@ -545,6 +617,7 @@ export class InvoiceService {
       inv.status = InvoiceStatus.CANCELLED;
       inv.cancelReason = reason;
       await manager.save(InvoiceEntity, inv);
+      await this.roomMonthRepo.releaseInvoice(manager, Number(inv.id));
     });
     return this.findOneAdmin(id);
   }
