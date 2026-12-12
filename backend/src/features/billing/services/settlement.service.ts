@@ -21,6 +21,7 @@ import { RoomMonthRepository } from '../repositories/room-month.repository';
 import { computeProratedRent, InvoiceService } from './invoice.service';
 import { nextDay, periodBounds } from './room-month-calculation';
 import {
+  FinancialActionDto,
   CheckoutDto,
   ConfirmSettlementDto,
   DepositApplicationDto,
@@ -573,6 +574,93 @@ export class SettlementService {
         dto.reference,
         Number(invoice.id),
         Number(payment.id),
+      );
+    });
+  }
+  async reversePayment(
+    paymentId: number,
+    actor: number,
+    dto: FinancialActionDto,
+  ) {
+    const original = await this.db.manager.findOne(PaymentEntity, {
+      where: { id: paymentId },
+      relations: ['invoice'],
+    });
+    if (!original)
+      throw new AppException(
+        ERROR_CODES.PAY_003,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy khoản thu',
+      );
+    const id = Number(original.invoice.contractId);
+    return this.db.transaction('READ COMMITTED', async (m) => {
+      const { contract } = await this.locked(m, id);
+      const replay = await this.replay(
+        m,
+        id,
+        dto.idempotencyKey,
+        'payment_reversed',
+        { ...dto, paymentId },
+      );
+      if (replay.result) return replay.result;
+      if (contract.status === ContractStatus.TERMINATED)
+        throw conflict('Hợp đồng đã quyết toán; không hoàn tác khoản thu');
+      const invoice = (await m.findOne(InvoiceEntity, {
+        where: { id: original.invoiceId },
+        lock: { mode: 'pessimistic_write' },
+      }))!;
+      const payment = (await m.findOne(PaymentEntity, {
+        where: { id: paymentId },
+        lock: { mode: 'pessimistic_write' },
+      }))!;
+      if (payment.method === PaymentMethod.DEPOSIT)
+        throw conflict(
+          'Khoản bù nợ từ cọc cần nghiệp vụ hoàn tác sổ cọc riêng',
+        );
+      if (payment.reversedAt) throw conflict('Khoản thu đã được hoàn tác');
+      if (
+        ![
+          InvoiceStatus.PAID,
+          InvoiceStatus.PARTIALLY_PAID,
+          InvoiceStatus.UNPAID,
+          InvoiceStatus.OVERDUE,
+        ].includes(invoice.status) ||
+        Number(invoice.paidAmount) < Number(payment.amount)
+      )
+        throw conflict('Số liệu hóa đơn không khớp khoản thu, cần đối chiếu');
+      const before = Number(invoice.paidAmount);
+      invoice.paidAmount = before - Number(payment.amount);
+      invoice.status =
+        invoice.paidAmount >= Number(invoice.totalAmount)
+          ? InvoiceStatus.PAID
+          : invoice.dueDate && invoice.dueDate < today()
+            ? InvoiceStatus.OVERDUE
+            : invoice.paidAmount > 0
+              ? InvoiceStatus.PARTIALLY_PAID
+              : InvoiceStatus.UNPAID;
+      payment.reversedAt = new Date();
+      payment.reversalReason = dto.note;
+      await m.save(PaymentEntity, payment);
+      await m.save(InvoiceEntity, invoice);
+      return this.record(
+        m,
+        id,
+        actor,
+        'payment_reversed',
+        dto,
+        replay.requestHash,
+        before,
+        Number(payment.amount),
+        {
+          paymentId,
+          invoiceId: Number(invoice.id),
+          paidAmount: invoice.paidAmount,
+          remainingAmount: Number(invoice.totalAmount) - invoice.paidAmount,
+          status: invoice.status,
+        },
+        payment.referenceCode,
+        Number(invoice.id),
+        paymentId,
       );
     });
   }

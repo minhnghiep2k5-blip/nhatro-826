@@ -722,3 +722,10 @@ Migration DepositSettlement1797071000000 thêm một bảng: hiện 28 bảng ng
 - financial_events: id BIGINT PK; contract_id NOT NULL FK; invoice_id/payment_id nullable FK (payment_id UNIQUE); event_kind VARCHAR(32); amount DECIMAL(12,0) CHECK >=0; balance_before/balance_after DECIMAL(12,0), after CHECK >=0; idempotency_key VARCHAR(64); request_hash CHAR(64); reference VARCHAR(100) NULL; note VARCHAR(500); actor_id FK users; response_json JSON; created_at DATETIME. UNIQUE(contract_id,idempotency_key). Tất cả FK ON DELETE RESTRICT. Loại sự kiện: deposit_received, checkout (amount=0), deposit_applied, settlement_confirmed (amount=tiền hoàn).
 
 Số dư cọc đọc từ sự kiện = nhận − bù nợ − hoàn. Payment method mới deposit chỉ ghi qua nghiệp vụ bù nợ, không nhận qua endpoint thu tiền thường. Chưa có bút toán reversal; không xóa/sửa sổ cọc qua API. down từ chối khi đã có sự kiện, cọc thực nhận, closing hoặc charge_key. Không backfill tiền/khóa khoản lịch sử. Cần nâng cả bốn migration tuần 7 trước triển khai.
+
+
+## Schema tuần 7 đợt 5
+
+PaymentReversal1797150000000 thêm payments.reversed_at DATETIME NULL và reversal_reason VARCHAR(500) NULL. Không đổi số tiền gốc hoặc xóa phiếu/minh chứng; dữ liệu cũ NULL. down chặn nếu có reversed_at. Không thêm bảng, giữ 28 nghiệp vụ + 2 kỹ thuật.
+
+financial_events thêm loại payment_reversed: amount là khoản thu gốc, balance_before/after là paidAmount hóa đơn trước/sau (khác nhóm cọc); liên kết payment_id UNIQUE/invoice_id, actor_id, note, idempotency_key và request_hash. Tổng cọc chỉ tính deposit_received/deposit_applied/settlement_confirmed, không cộng/trừ payment_reversed. Reporting payments phải lọc reversed_at IS NULL; sửa ghi nhầm làm giảm doanh thu tháng paid_at gốc. Chưa hỗ trợ đảo bù cọc hoặc hoàn tiền đã quyết toán.

@@ -27,7 +27,7 @@ export class DashboardService {
         }>(
           `
           SELECT
-            COALESCE((SELECT SUM(amount) FROM payments WHERE DATE_FORMAT(paid_at, '%Y-%m') = ?), 0) AS revenue,
+            COALESCE((SELECT SUM(amount) FROM payments WHERE reversed_at IS NULL AND DATE_FORMAT(paid_at, '%Y-%m') = ?), 0) AS revenue,
             COALESCE((SELECT SUM(total_amount) FROM invoices WHERE period = ? AND status NOT IN ('draft', 'cancelled')), 0) AS invoicedAmount
           `,
           [currentPeriod, currentPeriod],
@@ -112,7 +112,7 @@ export class DashboardService {
       `
       SELECT MONTH(paid_at) AS month, COALESCE(SUM(amount), 0) AS revenue
       FROM payments
-      WHERE YEAR(paid_at) = ?
+      WHERE reversed_at IS NULL AND YEAR(paid_at) = ?
       GROUP BY MONTH(paid_at)
       ORDER BY month ASC
       `,

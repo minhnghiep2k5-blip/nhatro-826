@@ -9,6 +9,7 @@ import { DataSource, Not, Repository } from 'typeorm';
 import { PdfService } from '../../../core/pdf/pdf.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import {
+  PaymentMethod,
   ContractStatus,
   InvoiceItemType,
   InvoiceStatus,
@@ -827,6 +828,13 @@ export class InvoiceService {
         referenceCode: p.referenceCode,
         hasProof: Boolean(p.proofUrl),
         note: p.note,
+        reversedAt: p.reversedAt,
+        canReverse:
+          !p.reversedAt &&
+          p.method !== PaymentMethod.DEPOSIT &&
+          inv.contract?.status !== ContractStatus.TERMINATED &&
+          inv.status !== InvoiceStatus.CANCELLED,
+        reversalReason: p.reversalReason,
       })),
     };
   }

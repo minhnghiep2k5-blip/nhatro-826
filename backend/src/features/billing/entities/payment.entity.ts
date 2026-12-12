@@ -53,6 +53,17 @@ export class PaymentEntity {
   @Column({ name: 'recorded_by', type: 'bigint' })
   recordedBy: number;
 
+  @Column({ name: 'reversed_at', type: 'datetime', nullable: true })
+  reversedAt: Date | null;
+
+  @Column({
+    name: 'reversal_reason',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
+  reversalReason: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }

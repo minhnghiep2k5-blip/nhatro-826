@@ -1,3 +1,10 @@
+## Cập nhật tuần 7 đợt 5 — 13/12/2026
+
+Đã thay xóa khoản thu bằng hoàn tác có lý do và lịch sử cho cash/bank_transfer. Phiếu gốc/minh chứng giữ nguyên; công nợ cập nhật một lần dưới khóa, doanh thu loại khoản đã hoàn tác. UI Lịch sử thu yêu cầu đối chiếu trước xác nhận. Chặn khoản từ cọc, hợp đồng đã quyết toán và hoàn tác lần hai; gửi lại cùng idempotencyKey trả cùng kết quả.
+
+Migration 1797150000000 thêm reversed_at/reversal_reason trên payments, đã áp dụng schema thử riêng; không thêm bảng (28 nghiệp vụ + 2 kỹ thuật). Bằng chứng tasks/week7-reversal-*.json; ảnh report/images/week7-reversal; báo cáo chi tiết report/weekly/TUAN_7_TICH_HOP_NGHIEP_VU.md đợt 5. Dữ liệu kiểm mô phỏng. TD-04 còn đảo sổ cọc, liên kết thay thế và kiểm sâu tuần 8. AI/SMTP/hosting chưa nghiệm thu, chưa đóng tuần 7; Word chưa xuất lại. Hosting cần đủ năm migration tuần 7 trước triển khai.
+
+
 ## Cập nhật tuần 7 đợt 4 — 12/12/2026
 
 Đã triển khai cọc thực nhận, trả phòng → closing, đối chiếu hóa đơn thiếu, bù nợ từ cọc, hoàn cọc có chứng từ và chốt quyết toán. Không suy cọc thực nhận từ cọc thỏa thuận; nước vẫn 15.000 đồng/phòng/tháng, chờ hết tháng mới chốt phân bổ. Có financial_events/idempotency, charge_key và khóa khoản hoạt động; không tạo trùng khoản từ hóa đơn lịch sử. Quyết toán khách cũ giữ nguyên phòng đang có khách mới. Dữ liệu kiểm là mô phỏng.
@@ -243,3 +250,6 @@ Cần xác nhận khảo sát, nội quy, liên hệ, tiện ích và ảnh vớ
 ## 4. Quy tắc làm việc thống nhất với người dùng
 - Đóng vai chuyên gia phần mềm 15 năm kinh nghiệm: rà soát từng tuần / từng nội dung, chỉ rõ cái gì **Giữ nguyên**, **Sửa/Tối ưu**, **Bổ sung**, rồi triển khai trực tiếp và kiểm chứng (`read_file` ảnh, chạy script/test/build).
 - Bám sát 100% cấu trúc 4 chương (Mục 8) và bảng PI (Mục 6, 7) của Đề cương ĐATN H01.
+
+
+Kiểm đợt 5 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome, build backend/frontend và lint đạt; preflight thử reversalReady=true. Báo cáo doanh thu đã kiểm tăng 200.000 khi ghi thu và trở lại mức trước khi hoàn tác.

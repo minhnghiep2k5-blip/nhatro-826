@@ -100,3 +100,25 @@ Bằng chứng hiện hành: tasks/week7-settlement-unit-result.json, week7-sett
 Giới hạn còn mở: chưa có hoàn tác/reversal sổ cọc, liên kết hóa đơn thay thế đầy đủ, sửa mốc điện/quỹ đã chốt, chuyển cọc sang hợp đồng gia hạn hoặc UI riêng cho khấu trừ hư hỏng; không tự sửa hồ sơ cũ. Không coi sổ cọc là audit toàn bộ thanh toán. Chưa nghiệm thu provider AI/SMTP, hiệu năng và hồi quy sâu tuần 8–9. TD-03 đã triển khai luồng quyết toán cơ bản; TD-04 có khóa khoản và sổ cọc nhưng vẫn mở reversal/audit. Tuần 7 chưa hoàn tất toàn bộ.
 
 Hosting chưa áp dụng bốn migration tuần 7 (1796992000000, 1796993000000, 1797070000000, 1797071000000). Cần quản trị DB để xác minh backup/preflight trước nâng schema rồi mới triển khai mã đồng bộ. Lưu trên nhánh week7-integration, không merge main tự deploy. Báo cáo Markdown cập nhật; bản Word tổng/tuần chưa xuất lại trong đợt này. Các đoạn đợt 1–3 phía trên là lịch sử tại thời điểm ghi, được cập nhật bởi đợt 4 này.
+
+
+## Tuần 7 đợt 5 — Hoàn tác khoản thu, ngày 13/12/2026
+
+Tiếp tục PI 3.1–3.4 và UC4/TK-05/TD-04 theo H01. Hoàn tác khoản thu thông thường thay cho xóa cứng: giữ phiếu gốc, số tiền, phương thức, tham chiếu và minh chứng riêng tư; ghi thời điểm, lý do và sự kiện payment_reversed có người thực hiện. Đây là sửa ghi nhầm trên sổ, không chuyển tiền hoàn qua ngân hàng và không tự đảo giao dịch cọc.
+
+POST /admin/payments/:id/reverse chỉ admin, body {idempotencyKey UUID, note 3–500 ký tự}. Transaction READ COMMITTED khóa phòng → hợp đồng → hóa đơn → khoản thu; trừ paidAmount một lần, trả trạng thái paid/partially_paid/unpaid/overdue theo số còn lại và hạn trả. Cùng khóa/cùng nội dung trả cùng sự kiện; khóa dùng cho nội dung khác, khoản đã hoàn tác hoặc hợp đồng đã quyết toán trả 409. Khoản method=deposit vẫn chặn, chờ nghiệp vụ đảo sổ cọc riêng. DELETE /admin/payments/:id nay trả 409 hướng dẫn hoàn tác, không xóa dữ liệu.
+
+Migration PaymentReversal1797150000000 thêm payments.reversed_at và reversal_reason nullable; dữ liệu trước đó vẫn hợp lệ, không xóa/suy diễn lịch sử. Không thêm bảng: 28 bảng nghiệp vụ + 2 kỹ thuật trên schema thử. Sự kiện payment_reversed dùng balance_before/after là tổng đã thu hợp lệ của hóa đơn, không phải số dư cọc; phép tổng hợp cọc bỏ qua loại này. Ghi payment_id và invoice_id để truy vết; chỉ một sự kiện gắn phiếu nhờ khóa duy nhất hiện có. down chặn nếu đã có khoản hoàn tác.
+
+Báo cáo doanh thu và tổng quan chỉ cộng payments chưa reversed_at. Khoản ghi nhầm bị loại khỏi tháng paid_at ban đầu, không tính thành chi tiền của tháng hoàn tác; lịch sử sổ vẫn giữ thời điểm sửa. Công nợ dùng invoices.paidAmount đã cập nhật. Tiền cọc nhận chưa phân bổ vẫn không nằm trong doanh thu; bù cọc vào hóa đơn giữ xử lý riêng.
+
+React có nút Lịch sử thu ở từng hóa đơn. Hộp thoại hiển thị số đã thu hợp lệ/còn nợ và từng phiếu; hoàn tác bắt buộc lý do, đánh dấu đã đối chiếu rồi xác nhận. Phiếu hoàn tác vẫn hiện số tiền/tham chiếu/lý do, không còn nút hoàn tác lần hai. API canReverse giúp ẩn thao tác trên khoản cọc/hợp đồng kết thúc; API vẫn kiểm lại trạng thái, không dựa vào UI. Sổ đối soát hợp đồng ghi rõ hoàn tác khoản thu không đổi cọc.
+
+Ví dụ mô phỏng: hóa đơn 655.000, ghi nhầm thu 200.000 thì còn nợ 455.000; hoàn tác khôi phục đã thu 0, còn nợ 655.000. Số cọc không đổi. Kiểm dữ liệu chỉ trên nhatro826_w7_1796991127910, không seed/reset DB hoạt động hoặc hosting.
+
+Bằng chứng: tasks/week7-reversal-unit-result.json, week7-reversal-combined-api-result.json, week7-reversal-browser-check.json, week7-reversal-preflight.json. Bộ E2E cọc được mở rộng kiểm quyền, lý do rỗng, hoàn tác đồng thời, khóa trùng khác nội dung, từ chối lần hai, giữ phiếu, doanh thu trước/sau, chặn DELETE và chặn sau quyết toán. UI Chrome đạt 4 nhóm ở 360/1280px; đã xem ảnh trong report/images/week7-reversal, không lỗi trang hoặc tràn ngang hộp thoại.
+
+TD-04 hoàn thành nhánh hoàn tác khoản thu cash/bank_transfer trong phạm vi trên; vẫn mở đảo giao dịch cọc/hoàn cọc, liên kết hóa đơn thay thế và kiểm sâu cạnh tranh với thu/phát hành/hủy ở tuần 8. Không đánh dấu toàn tuần 7 hoàn tất. AI provider/SMTP, backup và hosting còn mở. Hosting cần thêm migration 1797150000000 sau bốn migration tuần 7 trước; chưa merge main/deploy. Word chưa xuất lại, Markdown là nguồn hiện hành.
+
+
+Kiểm đợt 5 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome, build backend/frontend và lint đạt; preflight thử reversalReady=true. Báo cáo doanh thu đã kiểm tăng 200.000 khi ghi thu và trở lại mức trước khi hoàn tác.

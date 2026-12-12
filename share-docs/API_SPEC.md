@@ -1172,3 +1172,10 @@ Tất cả endpoint dưới đây chỉ ADMIN; POST thành công 201, sai DTO 40
 | POST /admin/contracts/:id/settlements | expectedVersion SHA256, refundReference khi còn cọc hoàn | Hết nợ, đủ hóa đơn đã phát hành, đủ điều kiện kỳ, version đúng; ghi hoàn, terminated; không sửa phòng khách mới |
 
 POST /admin/contracts/:id/terminate đã ngừng, trả 409 hướng dẫn luồng mới. POST payments thường với method=deposit trả 400. DELETE payment từ cọc hoặc thuộc hợp đồng đã terminated trả 409; chờ nghiệp vụ reversal có nhật ký. Nhận/hoàn chỉ ghi chứng từ đã thực hiện, không có chuyển khoản tự động. Khi tháng chưa kết thúc, preview.ready=false; không hoàn sớm toàn bộ cọc. Hợp đồng cũ mặc định cọc thực nhận 0 cho tới khi có chứng từ được nhập, không suy từ giá thỏa thuận. Hóa đơn lịch sử cần đối chiếu được giữ nguyên.
+
+
+## Hoàn tác khoản thu — tuần 7 đợt 5
+
+POST /api/v1/admin/payments/:id/reverse: ADMIN, body {idempotencyKey: UUID, note: chuỗi trim 3–500}. Thành công 201 {id (sự kiện),paymentId,invoiceId,paidAmount,remainingAmount,status}. Trả 400 khi sai DTO, 403 không quyền, 404 thiếu khoản thu; 409 nếu đã hoàn tác, từ cọc, hợp đồng terminated hoặc dữ liệu không khớp. Cùng key/nội dung trả kết quả cũ, khác nội dung 409. DELETE /admin/payments/:id ngừng xóa, luôn 409 sau kiểm quyền.
+
+Chi tiết hóa đơn bổ sung payments[].reversedAt, reversalReason, canReverse. Danh sách vẫn giữ khoản bị hoàn tác; paidAmount/remainingAmount chỉ phản ánh thu hợp lệ. Sổ hợp đồng có event kind payment_reversed, không đổi số dư cọc. Dashboard/revenue loại reversedAt khác null theo tháng paidAt ban đầu. Hoàn tác sửa sổ, không thực hiện ngân hàng. Chưa triển khai hosting.

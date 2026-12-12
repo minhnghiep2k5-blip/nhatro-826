@@ -1,15 +1,15 @@
-import { axiosClient } from '@/shared/lib/axios';
+import { axiosClient } from "@/shared/lib/axios";
 import type {
   ApiResponse,
   InvoiceStatus,
   PaginatedResponse,
   PaymentMethod,
-} from '@/shared/types/api.types';
+} from "@/shared/types/api.types";
 
 export interface UtilityPriceItem {
   id: number;
-  type: 'electric' | 'water';
-  pricingMethod: 'per_room' | 'per_unit' | 'per_person';
+  type: "electric" | "water";
+  pricingMethod: "per_room" | "per_unit" | "per_person";
   unitPrice: number;
   effectiveFrom: string;
   note: string | null;
@@ -18,7 +18,7 @@ export interface UtilityPriceItem {
 export interface ServiceItem {
   id: number;
   name: string;
-  unitType: 'per_room' | 'per_person' | 'per_vehicle' | 'per_unit';
+  unitType: "per_room" | "per_person" | "per_vehicle" | "per_unit";
   unitPrice: number;
   description: string | null;
   isActive: boolean;
@@ -46,7 +46,7 @@ export interface InvoiceSummary {
   roomId: number;
   room?: { id: number; code: string; name: string };
   period: string;
-  type: 'monthly' | 'settlement';
+  type: "monthly" | "settlement";
   subtotal: number;
   discountAmount: number;
   totalAmount: number;
@@ -75,6 +75,9 @@ export interface InvoiceDetail extends InvoiceSummary {
     paidAt: string;
     referenceCode: string | null;
     hasProof: boolean;
+    reversedAt: string | null;
+    reversalReason: string | null;
+    canReverse: boolean;
     note: string | null;
   }>;
   vietQr?: {
@@ -102,25 +105,25 @@ export interface TenantMeterReading {
 
 export const billingService = {
   getUtilityPrices: () =>
-    axiosClient.get<ApiResponse<UtilityPriceItem[]>>('/admin/utility-prices'),
+    axiosClient.get<ApiResponse<UtilityPriceItem[]>>("/admin/utility-prices"),
   createUtilityPrice: (payload: {
-    type: 'electric' | 'water';
-    pricingMethod: 'per_room' | 'per_unit' | 'per_person';
+    type: "electric" | "water";
+    pricingMethod: "per_room" | "per_unit" | "per_person";
     unitPrice: number;
     effectiveFrom: string;
     note?: string;
-  }) => axiosClient.post('/admin/utility-prices', payload),
+  }) => axiosClient.post("/admin/utility-prices", payload),
 
   getAdminServices: () =>
-    axiosClient.get<ApiResponse<ServiceItem[]>>('/admin/services'),
+    axiosClient.get<ApiResponse<ServiceItem[]>>("/admin/services"),
   createService: (payload: {
     name: string;
-    unitType: ServiceItem['unitType'];
+    unitType: ServiceItem["unitType"];
     unitPrice: number;
-  }) => axiosClient.post('/admin/services', payload),
+  }) => axiosClient.post("/admin/services", payload),
 
   getMeterGrid: (period: string) =>
-    axiosClient.get<ApiResponse<MeterGridRow[]>>('/admin/meter-readings', {
+    axiosClient.get<ApiResponse<MeterGridRow[]>>("/admin/meter-readings", {
       params: { period },
     }),
   bulkSaveMeters: (payload: {
@@ -133,15 +136,19 @@ export const billingService = {
       waterOld?: number;
       waterNew?: number;
     }>;
-  }) => axiosClient.put('/admin/meter-readings/bulk', payload),
+  }) => axiosClient.put("/admin/meter-readings/bulk", payload),
 
   generateInvoices: (period: string) =>
     axiosClient.post<
       ApiResponse<{
         generated: Array<{ id: number; code: string }>;
-        skipped: Array<{ contractId: number; roomCode: string; reason: string }>;
+        skipped: Array<{
+          contractId: number;
+          roomCode: string;
+          reason: string;
+        }>;
       }>
-    >('/admin/invoices/generate', { period }),
+    >("/admin/invoices/generate", { period }),
 
   getAdminInvoices: (params?: {
     period?: string;
@@ -150,15 +157,14 @@ export const billingService = {
     page?: number;
     limit?: number;
   }) =>
-    axiosClient.get<PaginatedResponse<InvoiceSummary>>('/admin/invoices', {
+    axiosClient.get<PaginatedResponse<InvoiceSummary>>("/admin/invoices", {
       params,
     }),
 
   getAdminInvoiceDetail: (id: number) =>
     axiosClient.get<ApiResponse<InvoiceDetail>>(`/admin/invoices/${id}`),
 
-  issueInvoice: (id: number) =>
-    axiosClient.post(`/admin/invoices/${id}/issue`),
+  issueInvoice: (id: number) => axiosClient.post(`/admin/invoices/${id}/issue`),
 
   cancelInvoice: (id: number, cancelReason: string) =>
     axiosClient.post(`/admin/invoices/${id}/cancel`, { cancelReason }),
@@ -173,8 +179,13 @@ export const billingService = {
     },
   ) => axiosClient.post(`/admin/invoices/${invoiceId}/payments`, payload),
 
+  reversePayment: (
+    id: number,
+    payload: { idempotencyKey: string; note: string },
+  ) => axiosClient.post(`/admin/payments/${id}/reverse`, payload),
+
   getMyInvoices: (params?: { page?: number; limit?: number }) =>
-    axiosClient.get<PaginatedResponse<InvoiceSummary>>('/my/invoices', {
+    axiosClient.get<PaginatedResponse<InvoiceSummary>>("/my/invoices", {
       params,
     }),
 
@@ -182,16 +193,48 @@ export const billingService = {
     axiosClient.get<ApiResponse<InvoiceDetail>>(`/my/invoices/${id}`),
 
   getMyMeterReadings: () =>
-    axiosClient.get<ApiResponse<TenantMeterReading[]>>('/my/meter-readings'),
+    axiosClient.get<ApiResponse<TenantMeterReading[]>>("/my/meter-readings"),
 };
 
 export interface RoomMonthPreview {
-  id: number | null; roomId: number; roomCode: string; period: string; version: string;
-  totalAmount: number; status: string; ready: boolean; issues: string[];
-  allocations: Array<{contractId:number;occupiedDays:number;amount:number;segmentStart:string;segmentEnd:string;electricOld:number|null;electricNew:number|null}>;
+  id: number | null;
+  roomId: number;
+  roomCode: string;
+  period: string;
+  version: string;
+  totalAmount: number;
+  status: string;
+  ready: boolean;
+  issues: string[];
+  allocations: Array<{
+    contractId: number;
+    occupiedDays: number;
+    amount: number;
+    segmentStart: string;
+    segmentEnd: string;
+    electricOld: number | null;
+    electricNew: number | null;
+  }>;
 }
 export const roomMonthService = {
-  preview: (roomId:number,period:string)=>axiosClient.post<ApiResponse<RoomMonthPreview>>('/admin/room-month-charges/preview',{roomId,period}),
-  finalize: (roomId:number,period:string,expectedVersion:string)=>axiosClient.post<ApiResponse<RoomMonthPreview>>('/admin/room-month-charges/finalize',{roomId,period,expectedVersion}),
-  recordBoundary: (contractId:number,boundaryDate:string,readingValue:number)=>axiosClient.post('/admin/meter-events',{contractId,boundaryDate,readingValue}),
+  preview: (roomId: number, period: string) =>
+    axiosClient.post<ApiResponse<RoomMonthPreview>>(
+      "/admin/room-month-charges/preview",
+      { roomId, period },
+    ),
+  finalize: (roomId: number, period: string, expectedVersion: string) =>
+    axiosClient.post<ApiResponse<RoomMonthPreview>>(
+      "/admin/room-month-charges/finalize",
+      { roomId, period, expectedVersion },
+    ),
+  recordBoundary: (
+    contractId: number,
+    boundaryDate: string,
+    readingValue: number,
+  ) =>
+    axiosClient.post("/admin/meter-events", {
+      contractId,
+      boundaryDate,
+      readingValue,
+    }),
 };

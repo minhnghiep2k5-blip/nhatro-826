@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-13",
+  "environment": "Local React/NestJS/isolated MySQL; simulated data",
+  "checks": [
+    "Reversal requires reason and explicit confirmation",
+    "Desktop/mobile dialog has no horizontal overflow",
+    "Receipt remains visible as reversed; debt restored to 655000; no second reversal button",
+    "Reload preserves original amount, reference, reversal reason and corrected debt"
+  ],
+  "errors": [],
+  "status": "passed"
+}

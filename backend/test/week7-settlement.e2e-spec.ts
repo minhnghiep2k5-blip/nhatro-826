@@ -188,6 +188,71 @@ describe('Week 7 deposit and checkout with real MySQL', () => {
       amount: 1,
       method: 'deposit',
     }).expect(400);
+    const revenue = async () => {
+      const r = await request(app.getHttpServer())
+        .get('/api/v1/admin/reports/revenue?year=' + today.slice(0, 4))
+        .auth(admin, { type: 'bearer' })
+        .expect(200);
+      return (r.body as { data: Array<{ revenue: number }> }).data.reduce(
+        (sum, row) => sum + Number(row.revenue),
+        0,
+      );
+    };
+    const revenueBefore = await revenue();
+    const cash = await post(`/admin/invoices/${inv.id}/payments`, admin, {
+      amount: 200000,
+      method: 'cash',
+      referenceCode: 'MO-PHONG-NHAM',
+    }).expect(201);
+    expect(await revenue()).toBe(revenueBefore + 200000);
+    const cashId = (cash.body as { data: { payment: { id: number } } }).data
+      .payment.id;
+    const reverse = {
+      idempotencyKey: randomUUID(),
+      note: 'Hoàn tác ghi nhầm mô phỏng',
+    };
+    await post(`/admin/payments/${cashId}/reverse`, a, reverse).expect(403);
+    await post(`/admin/payments/${cashId}/reverse`, admin, {
+      ...reverse,
+      note: ' ',
+    }).expect(400);
+    const reversed = await Promise.all(
+      [1, 2].map(() =>
+        post(`/admin/payments/${cashId}/reverse`, admin, reverse),
+      ),
+    );
+    expect(reversed.map((v) => v.status)).toEqual([201, 201]);
+    expect(data(reversed[0]).id).toBe(data(reversed[1]).id);
+    expect(await revenue()).toBe(revenueBefore);
+    await post(`/admin/payments/${cashId}/reverse`, admin, {
+      ...reverse,
+      note: 'Nội dung khác',
+    }).expect(409);
+    await post(`/admin/payments/${cashId}/reverse`, admin, {
+      ...reverse,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    const receiptHistory = await request(app.getHttpServer())
+      .get(`/api/v1/admin/invoices/${inv.id}`)
+      .auth(admin, { type: 'bearer' })
+      .expect(200);
+    expect(receiptHistory.body).toMatchObject({
+      data: {
+        paidAmount: 0,
+        remainingAmount: 655000,
+        payments: [
+          {
+            id: cashId,
+            amount: 200000,
+            reversedAt: expect.any(String) as unknown,
+          },
+        ],
+      },
+    });
+    await request(app.getHttpServer())
+      .delete(`/api/v1/admin/payments/${cashId}`)
+      .auth(admin, { type: 'bearer' })
+      .expect(409);
     const apply = {
       invoiceId: inv.id,
       amount: 655000,
@@ -255,6 +320,10 @@ describe('Week 7 deposit and checkout with real MySQL', () => {
         depositRefunded: 345000,
       },
     });
+    await post(`/admin/payments/${paymentId}/reverse`, admin, {
+      idempotencyKey: randomUUID(),
+      note: 'Thử hoàn tác sau quyết toán',
+    }).expect(409);
     const roomState = await request(app.getHttpServer())
       .get(`/api/v1/admin/rooms/${r.id}`)
       .auth(admin, { type: 'bearer' })

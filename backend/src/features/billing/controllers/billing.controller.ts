@@ -1,5 +1,6 @@
 import { SettlementService } from '../services/settlement.service';
 import {
+  FinancialActionDto,
   CheckoutDto,
   ConfirmSettlementDto,
   DepositApplicationDto,
@@ -380,6 +381,16 @@ export class BillingController {
   }
 
   @ApiBearerAuth()
+  @Roles(Role.ADMIN)
+  @Post('admin/payments/:id/reverse')
+  reversePayment(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: FinancialActionDto,
+  ) {
+    return this.settlements.reversePayment(id, admin.id, dto);
+  }
+
   @Roles(Role.ADMIN)
   @Delete('admin/payments/:id')
   deletePayment(@Param('id', ParseIntPipe) id: number) {

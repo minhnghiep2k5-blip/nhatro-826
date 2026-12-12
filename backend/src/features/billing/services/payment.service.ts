@@ -1,4 +1,3 @@
-import { ContractEntity } from '../../contract/entities/contract.entity';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,11 +5,7 @@ import * as fs from 'node:fs';
 import { DataSource, Repository } from 'typeorm';
 import { StorageService } from '../../../core/storage/storage.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
-import {
-  ContractStatus,
-  PaymentMethod,
-  InvoiceStatus,
-} from '../../../shared/enums';
+import { PaymentMethod, InvoiceStatus } from '../../../shared/enums';
 import { AppException } from '../../../shared/exceptions/app.exception';
 import { RecordPaymentDto } from '../dto/billing.dto';
 import { InvoiceEntity } from '../entities/invoice.entity';
@@ -133,59 +128,13 @@ export class PaymentService {
     return result;
   }
 
-  async deletePayment(paymentId: number) {
-    return this.dataSource.transaction('READ COMMITTED', async (manager) => {
-      const payment = await manager.findOne(PaymentEntity, {
-        where: { id: paymentId },
-      });
-      if (!payment) {
-        throw new AppException(
-          ERROR_CODES.PAY_003,
-          HttpStatus.NOT_FOUND,
-          'Không tìm thấy giao dịch thanh toán',
-        );
-      }
-
-      const invoice = await manager.findOne(InvoiceEntity, {
-        where: { id: payment.invoiceId },
-        lock: { mode: 'pessimistic_write' },
-      });
-
-      if (payment.method === PaymentMethod.DEPOSIT)
-        throw new AppException(
-          ERROR_CODES.PAY_002,
-          HttpStatus.CONFLICT,
-          'Khoản bù nợ từ cọc có đối soát, không được xóa trực tiếp',
-        );
-      const contract = invoice
-        ? await manager.findOne(ContractEntity, {
-            where: { id: invoice.contractId },
-          })
-        : null;
-      if (contract?.status === ContractStatus.TERMINATED)
-        throw new AppException(
-          ERROR_CODES.PAY_002,
-          HttpStatus.CONFLICT,
-          'Hợp đồng đã quyết toán; cần nghiệp vụ hoàn tác có nhật ký',
-        );
-      await manager.delete(PaymentEntity, { id: payment.id });
-
-      if (invoice) {
-        const newPaid = Math.max(
-          0,
-          Number(invoice.paidAmount) - Number(payment.amount),
-        );
-        invoice.paidAmount = newPaid;
-        if (newPaid === 0) {
-          invoice.status = InvoiceStatus.UNPAID;
-        } else if (newPaid < Number(invoice.totalAmount)) {
-          invoice.status = InvoiceStatus.PARTIALLY_PAID;
-        }
-        await manager.save(InvoiceEntity, invoice);
-      }
-
-      return { deleted: true };
-    });
+  deletePayment(paymentId: number) {
+    void paymentId;
+    throw new AppException(
+      ERROR_CODES.PAY_002,
+      HttpStatus.CONFLICT,
+      'Không xóa khoản thu; dùng Hoàn tác khoản thu với lý do để giữ lịch sử',
+    );
   }
 
   async getProofFilePath(paymentId: number): Promise<string> {

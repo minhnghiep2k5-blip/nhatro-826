@@ -29,3 +29,8 @@ Bản mới cần thêm RoomMonthWater1797070000000 sau hai migration tuần 7 t
 Phải áp dụng thêm DepositSettlement1797071000000 sau ba migration tuần 7 trước. Bản mới truy vấn deposit_received, financial_events và khóa khoản invoice_items. Preflight kiểm settlementReady (3 cột, 1 bảng, 6 unique/FK chính); backendSchemaReady nay yêu cầu cả bốn đợt. Kết quả cục bộ: tasks/week7-settlement-preflight.json. Không coi kết quả cục bộ là xác nhận hosting.
 
 Migration thêm cọc mặc định 0 và sổ rỗng, không suy tiền nhận/hoàn lịch sử; không seed/reset. Kiểm backup và danh sách pending migration trước DDL. Sau nâng, triển khai backend/frontend đồng bộ vì có closing và method deposit; kiểm preview hợp đồng không ghi dữ liệu, giá nước và quyền truy cập. Các giao dịch kiểm thật chỉ làm khi đã đối chiếu dữ liệu. Không quay về app cũ nếu đã có closing/sổ cọc; down chặn dữ liệu mới, không xóa cột để ép rollback. Chưa có bằng chứng backup/migration hosting, vì vậy chưa merge main tự deploy.
+
+
+## Bổ sung hoàn tác khoản thu ngày 13/12/2026
+
+Bản mới cần PaymentReversal1797150000000 sau bốn migration tuần 7 trước. Preflight thêm reversalReady kiểm hai cột payments; backendSchemaReady yêu cầu cả năm đợt. Đã kiểm trên schema thử qua tasks/week7-reversal-preflight.json, chưa hosting. Migration chỉ thêm cột nullable, không backfill/xóa phiếu. Sau backup/xem pending migrations/nâng schema, triển khai app đồng bộ để dashboard biết loại khoản hoàn tác. Không quay app cũ về tính tổng mọi payments khi đã có reversed_at; không down/xóa bằng chứng để ép rollback.

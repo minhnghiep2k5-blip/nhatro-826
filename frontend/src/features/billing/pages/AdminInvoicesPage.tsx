@@ -1,3 +1,4 @@
+import { PaymentHistoryModal } from "../components/PaymentHistoryModal";
 import { RoomMonthPanel } from "../components/RoomMonthPanel";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
@@ -32,9 +33,14 @@ export const AdminInvoicesPage = () => {
   const queryClient = useQueryClient();
   const { download, isDownloading } = useBlobDownload();
 
-  const [generationIssues, setGenerationIssues] = useState<Array<{contractId:number;roomCode:string;reason:string}>>([]);
+  const [generationIssues, setGenerationIssues] = useState<
+    Array<{ contractId: number; roomCode: string; reason: string }>
+  >([]);
   const [genPeriod, setGenPeriod] = useState(() =>
     new Date().toISOString().slice(0, 7),
+  );
+  const [historyTarget, setHistoryTarget] = useState<InvoiceSummary | null>(
+    null,
   );
   const [payTarget, setPayTarget] = useState<InvoiceSummary | null>(null);
   const [payAmount, setPayAmount] = useState("");
@@ -63,6 +69,8 @@ export const AdminInvoicesPage = () => {
   });
 
   const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["admin-invoice-detail"] });
+    queryClient.invalidateQueries({ queryKey: ["settlement"] });
     queryClient.invalidateQueries({ queryKey: ["admin-invoices"] });
     queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
   };
@@ -158,9 +166,24 @@ export const AdminInvoicesPage = () => {
       <RoomMonthPanel period={genPeriod} />
 
       {generationIssues.length > 0 && (
-        <section aria-label="Hóa đơn chưa được tạo" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+        <section
+          aria-label="Hóa đơn chưa được tạo"
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+        >
           <h2 className="font-semibold">Các hợp đồng chưa được tạo hóa đơn</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5">{generationIssues.map(item => <li key={item.contractId}>{item.roomCode || `Hợp đồng #${item.contractId}`}: {item.reason === 'INV_002' ? 'Đã có hóa đơn hợp lệ trong kỳ.' : item.reason === 'INV_003' ? 'Thiếu chỉ số điện đúng hợp đồng trong kỳ.' : item.reason}</li>)}</ul>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {generationIssues.map((item) => (
+              <li key={item.contractId}>
+                {item.roomCode || `Hợp đồng #${item.contractId}`}:{" "}
+                {item.reason === "INV_002"
+                  ? "Đã có hóa đơn hợp lệ trong kỳ."
+                  : item.reason === "INV_003"
+                    ? "Thiếu chỉ số điện đúng hợp đồng trong kỳ."
+                    : item.reason}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -257,6 +280,13 @@ export const AdminInvoicesPage = () => {
                       <div className="flex justify-end gap-1">
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={() => setHistoryTarget(inv)}
+                        >
+                          Lịch sử thu
+                        </Button>
+                        <Button
+                          size="sm"
                           variant="ghost"
                           disabled={isDownloading}
                           aria-label="PDF"
@@ -294,19 +324,19 @@ export const AdminInvoicesPage = () => {
                         )}
                         {(inv.status === "draft" || inv.status === "unpaid") &&
                           Number(inv.paidAmount) === 0 && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label={`Hủy hóa đơn ${inv.code}`}
-                            disabled={cancelMutation.isPending}
-                            onClick={() => {
-                              setCancelTarget(inv);
-                              setCancelReason("");
-                            }}
-                          >
-                            <XCircle className="h-4 w-4 text-red-600" />
-                          </Button>
-                        )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Hủy hóa đơn ${inv.code}`}
+                              disabled={cancelMutation.isPending}
+                              onClick={() => {
+                                setCancelTarget(inv);
+                                setCancelReason("");
+                              }}
+                            >
+                              <XCircle className="h-4 w-4 text-red-600" />
+                            </Button>
+                          )}
                       </div>
                     </td>
                   </tr>
@@ -325,15 +355,26 @@ export const AdminInvoicesPage = () => {
         />
       )}
 
+      {historyTarget && (
+        <PaymentHistoryModal
+          key={historyTarget.id}
+          invoiceId={historyTarget.id}
+          code={historyTarget.code}
+          onClose={() => setHistoryTarget(null)}
+        />
+      )}
+
       <Modal
         isOpen={Boolean(cancelTarget)}
-        onClose={() => { if (!cancelMutation.isPending) setCancelTarget(null); }}
+        onClose={() => {
+          if (!cancelMutation.isPending) setCancelTarget(null);
+        }}
         title={`Hủy hóa đơn — ${cancelTarget?.code ?? ""}`}
       >
         <div className="space-y-4">
           <p className="text-sm text-slate-600">
-            Chỉ hủy hóa đơn nháp hoặc chưa thanh toán và chưa nhận tiền.
-            Hóa đơn đã hủy vẫn được giữ trong lịch sử.
+            Chỉ hủy hóa đơn nháp hoặc chưa thanh toán và chưa nhận tiền. Hóa đơn
+            đã hủy vẫn được giữ trong lịch sử.
           </p>
           <Input
             label="Lý do hủy"
@@ -342,7 +383,11 @@ export const AdminInvoicesPage = () => {
             disabled={cancelMutation.isPending}
           />
           <div className="flex justify-end gap-2">
-            <Button variant="outline" disabled={cancelMutation.isPending} onClick={() => setCancelTarget(null)}>
+            <Button
+              variant="outline"
+              disabled={cancelMutation.isPending}
+              onClick={() => setCancelTarget(null)}
+            >
               Quay lại
             </Button>
             <Button
@@ -350,7 +395,10 @@ export const AdminInvoicesPage = () => {
               disabled={!cancelReason.trim()}
               onClick={() => {
                 if (cancelTarget && cancelReason.trim()) {
-                  cancelMutation.mutate({ id: cancelTarget.id, reason: cancelReason.trim() });
+                  cancelMutation.mutate({
+                    id: cancelTarget.id,
+                    reason: cancelReason.trim(),
+                  });
                 }
               }}
             >
@@ -380,7 +428,10 @@ export const AdminInvoicesPage = () => {
               onChange={(e) => setPayAmount(e.target.value)}
             />
             <div className="space-y-1">
-              <label htmlFor="payment-method" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="payment-method"
+                className="block text-sm font-medium text-slate-700"
+              >
                 Phương thức
               </label>
               <select
@@ -404,7 +455,11 @@ export const AdminInvoicesPage = () => {
               </Button>
               <Button
                 isLoading={paymentMutation.isPending}
-                disabled={!Number.isFinite(Number(payAmount)) || Number(payAmount) <= 0 || Number(payAmount) > Number(payTarget.remainingAmount)}
+                disabled={
+                  !Number.isFinite(Number(payAmount)) ||
+                  Number(payAmount) <= 0 ||
+                  Number(payAmount) > Number(payTarget.remainingAmount)
+                }
                 onClick={() => paymentMutation.mutate()}
               >
                 Xác nhận thu tiền
