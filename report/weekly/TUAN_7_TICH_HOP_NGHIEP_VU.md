@@ -162,3 +162,14 @@ Bằng chứng tasks/week7-deposit-reversal-*.json, week7-provider-check.json, w
 
 
 Kiểm hosting chỉ đọc 13/12/2026: lần đầu timeout 30 giây, thử lại đạt giá nước công khai và chi tiết phòng 15.000 đồng/phòng/tháng. Bằng chứng tasks/week7-hosting-public-check.json; không suy đã nâng schema hoặc triển khai tuần 7 từ kiểm công khai này.
+
+
+## Kiểm điểm chặn môi trường — 13/12/2026
+
+Đã kiểm lại công cụ: CUA vẫn không có app/browser, native pipe/browser access host unavailable; không có CLI gcloud/avn/render hoặc biến môi trường quản trị tương ứng. Chỉ tìm thấy backend/.env với DB localhost, SMTP_USER/PASS trống. Không dùng kết nối cục bộ để chạy migration hosting.
+
+Probe Gemini dùng endpoint Vertex Express. Đã đọc phản hồi lỗi dưới dạng nhãn cố định, không ghi message/metadata thô hoặc khóa. HTTP 403 phân loại API_NOT_ENABLED: API chưa được dùng/bật hoặc bị tắt trong project gắn với khóa. Đây là chẩn đoán cụ thể hơn ACCESS_DENIED, không khẳng định quota/khóa rò rỉ. Cần chủ tài khoản bật aiplatform.googleapis.com trong đúng project hoặc cấp cấu hình hợp lệ; chưa có quyền thực hiện từ phiên này. Ba ca kiểm classifier đạt: nhận diện key-leaked qua thông báo giả mà không lộ dữ liệu, không suy sai từ 403 chung, phân loại API tắt/quota. Không tính ba ca này vào 66 unit của hệ thống.
+
+Đã tạo .local/hosting-week7.env nếu chưa tồn tại, có các trường Aiven/SMTP/Render trống để người dùng điền trên máy. Git check-ignore xác nhận file bị bỏ qua; không ghi giá trị vào chat/Git. Không nạp file hoặc chạy migration/gửi email khi thiếu cấu hình. Đã hỏi người dùng bật API và bổ sung thông tin tại file; đây là thiếu quyền/kết nối, không phải chờ duyệt sửa mã. Giữ nhánh week7-integration, chưa triển khai hosting hoặc gửi thư thật. Không đánh dấu TD-08/tuần 7 hoàn tất.
+
+Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnostics.cjs và provider-diagnostics.test.cjs. Chỉ có kiểm chẩn đoán mới; không báo chạy lại toàn bộ E2E/build trong lượt này.

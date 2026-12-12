@@ -10,11 +10,15 @@
     "sent": false
   },
   "hosting": {
-    "adminBrowserAvailable": false,
-    "migrationApplied": false
+    "checkedByThisScript": false
   },
   "provider": "gemini",
   "model": "gemini-2.5-flash",
+  "endpointFamily": "vertex-express",
+  "failure": {
+    "httpStatus": 403,
+    "category": "API_NOT_ENABLED"
+  },
   "status": "blocked",
   "reason": "Provider HTTP 403"
 }

@@ -48,3 +48,13 @@ Cần DepositReversal1797152000000 sau sáu migration tuần 7 trước. Preflig
 SMTP đã có mã gửi thật và unit mock, chưa xác minh hộp thư. Chỉ kiểm gửi khi có tài khoản hợp lệ và người nhận được xác nhận. Gemini probe dùng cấu hình hiện tại trả 403, cần kiểm project/quyền/khóa; không ghi khóa vào báo cáo hoặc đổi provider giả để báo đạt. CUA không truy cập được browser quản trị, chưa có kết nối Render/Aiven. Không dùng DB localhost làm bằng chứng hosting.
 
 Tham chiếu cấu hình transport: [Nodemailer SMTP](https://nodemailer.com/smtp). Audit production ngày 13/12: 3 moderate, không high/critical; bằng chứng tasks/week7-production-dependency-audit.json, đánh giá tiếp TD-06, không tự chạy sửa phiên bản lớn hàng loạt.
+
+
+## Bước cần quyền tài khoản để gỡ chặn
+
+1. Google Cloud: chọn project gắn với khóa Vertex Express hiện tại, mở [API Library — AI Platform](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com), kiểm/bật API nếu được phép. Không bật ở project khác rồi coi đã sửa. Probe hiện trả API_NOT_ENABLED; không thay bằng dữ liệu giả hoặc tự đăng ký gói trả phí. Tham chiếu [quản lý API key của Google](https://docs.cloud.google.com/docs/authentication/api-keys).
+2. Điền kết nối Aiven hiện hữu vào .local/hosting-week7.env trên máy: DB_HOST/PORT/USERNAME/PASSWORD/NAME, DB_SSL=true và đường dẫn CA nếu có. File đã bị Git bỏ qua; không gửi bí mật vào chat. Phải kiểm SSL/backup/preflight của đúng DB trước khi áp dụng bảy migration đã liệt kê.
+3. Điền SMTP_HOST/PORT/USER/PASS/FROM hợp lệ; SMTP_TEST_RECIPIENT là hộp thư người dùng sở hữu và xác nhận cho kiểm gửi. Có credentials không đồng nghĩa đã nghiệm thu gửi/nhận.
+4. Kết nối lại browser quản trị Render/Aiven, hoặc cung cấp quyền API hiện hữu trong file riêng. Hiện CUA và CLI quản trị không dùng được. Chưa có quyền chạy upgrade/deploy, không merge main khi schema chưa sẵn sàng.
+
+Sau khi người dùng bổ sung, đọc cấu hình riêng trong tiến trình, không in giá trị; kiểm provider, xác minh backup và preflight, nâng schema theo thứ tự rồi deploy backend/frontend đồng bộ. Không tự sửa/xóa dữ liệu hoặc seed hosting để vượt lỗi.
