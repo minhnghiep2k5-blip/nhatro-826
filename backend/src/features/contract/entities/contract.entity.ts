@@ -67,8 +67,13 @@ export class ContractEntity {
   @Column({ name: 'payment_due_days', type: 'tinyint', default: 5 })
   paymentDueDays: number;
 
-  @Column({ name: 'electric_start_reading', type: 'int', default: 0 })
-  electricStartReading: number;
+  @Column({
+    name: 'electric_start_reading',
+    type: 'int',
+    nullable: true,
+    default: 0,
+  })
+  electricStartReading: number | null;
 
   @Column({ name: 'water_start_reading', type: 'int', default: 0 })
   waterStartReading: number;

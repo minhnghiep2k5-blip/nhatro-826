@@ -12,3 +12,8 @@ Trạng thái ngày 11/12/2026: kiểm cục bộ đạt; chưa áp dụng hosti
 Nếu ứng dụng lỗi, có thể quay lại revision tuần 6 trong khi giữ schema mở rộng. Không chạy down hoặc xóa cột khi đã có dữ liệu quyền giữ chỗ; việc quay lui dữ liệu cần kế hoạch riêng. Script preflight không thay kiểm backup, SSL hoặc toàn bộ tương thích schema.
 
 Bằng chứng cục bộ: tasks/week7-preflight-ready.json và week7-preflight-blocked.json. Chưa có bằng chứng preflight/backup/migration hosting; chưa đủ điều kiện merge bản phụ thuộc schema vào main tự deploy.
+
+
+## Bổ sung gia hạn ngày 12/12/2026
+
+Bản tuần 7 mới còn phụ thuộc PlannedRenewal1796993000000, sau ReservationOwnership1796992000000. Preflight kiểm thêm unique hợp đồng active/phòng, unique successor, nullable chỉ số đầu và meter_events. Kiểm duplicate active/successor trước DDL; không tự sửa dữ liệu trùng. Sau nâng cả hai migration mới triển khai backend/frontend cùng phiên bản hiểu trạng thái planned. Không quay lại frontend cũ nếu đã có planned: bảng nhãn trạng thái cũ chưa hỗ trợ giá trị này. Quay lui ứng dụng cần đối chiếu trạng thái/dữ liệu mới, không chạy down để ép tương thích. Chưa có kiểm hosting cho hai migration này.

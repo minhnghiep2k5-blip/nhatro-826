@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
@@ -14,6 +15,7 @@ import { RentalRequestEntity } from '../../rental-request/entities/rental-reques
 import { RoomEntity } from '../../room/entities/room.entity';
 import { TenantEntity } from '../../tenant/entities/tenant.entity';
 import {
+  ActivateContractDto,
   CreateContractDto,
   QueryContractsDto,
   RenewContractDto,
@@ -298,42 +300,69 @@ export class ContractService {
   }
 
   async update(id: number, dto: UpdateContractDto) {
-    const contract = await this.contractRepo.findById(id);
-    if (!contract) {
+    const original = await this.contractRepo.findById(id);
+    if (!original)
       throw new AppException(
         ERROR_CODES.CON_001,
         HttpStatus.NOT_FOUND,
         'Không tìm thấy hợp đồng',
       );
-    }
-    if (contract.status !== ContractStatus.ACTIVE) {
-      throw new AppException(
-        ERROR_CODES.CON_005,
-        HttpStatus.BAD_REQUEST,
-        'Chỉ có thể cập nhật hợp đồng đang hiệu lực',
-      );
-    }
-    if (dto.billingDay !== undefined) contract.billingDay = dto.billingDay;
-    if (dto.paymentDueDays !== undefined)
-      contract.paymentDueDays = dto.paymentDueDays;
-    if (dto.occupants !== undefined) {
-      if (contract.room && dto.occupants > contract.room.maxOccupants) {
+    await this.dataSource.transaction(async (manager) => {
+      const room = await manager.findOne(RoomEntity, {
+        where: { id: original.roomId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const contract = await manager.findOne(ContractEntity, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!contract) {
         throw new AppException(
-          ERROR_CODES.CON_006,
-          HttpStatus.BAD_REQUEST,
-          'Số người ở vượt quá sức chứa phòng',
+          ERROR_CODES.CON_001,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy hợp đồng',
         );
       }
-      contract.occupants = dto.occupants;
-    }
-    if (dto.terms !== undefined) contract.terms = dto.terms;
+      if (contract.status !== ContractStatus.ACTIVE) {
+        throw new AppException(
+          ERROR_CODES.CON_005,
+          HttpStatus.BAD_REQUEST,
+          'Chỉ có thể cập nhật hợp đồng đang hiệu lực',
+        );
+      }
+      if (dto.billingDay !== undefined) contract.billingDay = dto.billingDay;
+      if (dto.paymentDueDays !== undefined)
+        contract.paymentDueDays = dto.paymentDueDays;
+      if (dto.occupants !== undefined) {
+        if (room && dto.occupants > room.maxOccupants) {
+          throw new AppException(
+            ERROR_CODES.CON_006,
+            HttpStatus.BAD_REQUEST,
+            'Số người ở vượt quá sức chứa phòng',
+          );
+        }
+        contract.occupants = dto.occupants;
+      }
+      if (dto.terms !== undefined) contract.terms = dto.terms;
 
-    await this.contractRepo.save(contract);
+      await manager.save(ContractEntity, contract);
+    });
     return this.findOneAdmin(id);
   }
 
   async renew(id: number, adminId: number, dto: RenewContractDto) {
+    const original = await this.contractRepo.findById(id);
+    if (!original)
+      throw new AppException(
+        ERROR_CODES.CON_001,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy hợp đồng',
+      );
     const newId = await this.dataSource.transaction(async (manager) => {
+      await manager.findOne(RoomEntity, {
+        where: { id: original.roomId },
+        lock: { mode: 'pessimistic_write' },
+      });
       const old = await manager.findOne(ContractEntity, {
         where: { id },
         relations: ['contractTenants', 'contractServices'],
@@ -361,23 +390,56 @@ export class ContractService {
         );
       }
 
-      old.status = ContractStatus.ENDED;
-      await manager.save(ContractEntity, old);
-
+      const successor = await manager.findOne(ContractEntity, {
+        where: { parentContractId: old.id },
+      });
+      if (successor)
+        throw new AppException(
+          ERROR_CODES.CON_005,
+          HttpStatus.CONFLICT,
+          'Hợp đồng đã có bản gia hạn',
+        );
+      const nextStart = new Date(
+        Date.parse(old.endDate + 'T00:00:00Z') + 86400000,
+      )
+        .toISOString()
+        .slice(0, 10);
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(dto.newEndDate) ||
+        dto.newEndDate <= nextStart
+      )
+        throw new AppException(
+          ERROR_CODES.CON_003,
+          HttpStatus.BAD_REQUEST,
+          'Ngày kết thúc phải sau ngày bắt đầu hợp đồng kế tiếp',
+        );
+      const overlaps = await this.contractRepo.findRenewalOverlap(
+        manager,
+        old.roomId,
+        id,
+        nextStart,
+        dto.newEndDate,
+      );
+      if (overlaps)
+        throw new AppException(
+          ERROR_CODES.CON_002,
+          HttpStatus.CONFLICT,
+          'Thời hạn gia hạn chồng hợp đồng đã có',
+        );
       const renewed = manager.create(ContractEntity, {
-        code: `HD-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`,
+        code: `HD-${randomUUID().slice(0, 20)}`,
         roomId: old.roomId,
-        startDate: old.endDate,
+        startDate: nextStart,
         endDate: dto.newEndDate,
         monthlyRent: dto.monthlyRent ?? Number(old.monthlyRent),
         deposit: Number(old.deposit),
         billingDay: old.billingDay,
         paymentDueDays: old.paymentDueDays,
-        electricStartReading: old.electricStartReading,
+        electricStartReading: null,
         waterStartReading: old.waterStartReading,
         occupants: old.occupants,
         terms: dto.terms ?? old.terms,
-        status: ContractStatus.ACTIVE,
+        status: ContractStatus.PLANNED,
         parentContractId: old.id,
         createdBy: adminId,
       });
@@ -390,7 +452,7 @@ export class ContractService {
             contractId: saved.id,
             tenantId: ct.tenantId,
             isRepresentative: ct.isRepresentative,
-            joinedAt: old.endDate,
+            joinedAt: nextStart,
           }),
         );
       if (newTenants.length) {
@@ -415,8 +477,102 @@ export class ContractService {
     return this.findOneAdmin(newId);
   }
 
-  async terminate(id: number, dto: TerminateContractDto) {
+  async activate(id: number, adminId: number, dto: ActivateContractDto) {
+    const original = await this.contractRepo.findById(id);
+    if (!original)
+      throw new AppException(
+        ERROR_CODES.CON_001,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy hợp đồng',
+      );
     await this.dataSource.transaction(async (manager) => {
+      const room = await manager.findOne(RoomEntity, {
+        where: { id: original.roomId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const contracts = await manager.find(ContractEntity, {
+        where: { roomId: original.roomId },
+        order: { id: 'ASC' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const next = contracts.find((c) => Number(c.id) === id);
+      const old = contracts.find(
+        (c) => Number(c.id) === Number(next?.parentContractId),
+      );
+      const today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+      }).format(new Date());
+      if (
+        !room ||
+        room.status !== RoomStatus.OCCUPIED ||
+        !next ||
+        next.status !== ContractStatus.PLANNED ||
+        !old ||
+        old.status !== ContractStatus.ACTIVE
+      )
+        throw new AppException(
+          ERROR_CODES.CON_005,
+          HttpStatus.CONFLICT,
+          'Không thể kích hoạt: kiểm tra phòng và hợp đồng trước đó',
+        );
+      if (next.startDate > today || next.endDate < today)
+        throw new AppException(
+          ERROR_CODES.CON_003,
+          HttpStatus.CONFLICT,
+          'Chưa đến ngày hiệu lực hoặc thời hạn gia hạn đã hết',
+        );
+      if (
+        old.endDate >= next.startDate ||
+        contracts.some(
+          (c) =>
+            c.id !== old.id &&
+            c.id !== next.id &&
+            c.status === ContractStatus.ACTIVE,
+        )
+      )
+        throw new AppException(
+          ERROR_CODES.CON_002,
+          HttpStatus.CONFLICT,
+          'Khoảng thời gian hợp đồng không hợp lệ',
+        );
+      await this.contractRepo.recordHandover(
+        manager,
+        old,
+        next,
+        dto.electricReading,
+        adminId,
+      );
+      old.status = ContractStatus.ENDED;
+      await manager.save(ContractEntity, old);
+      next.status = ContractStatus.ACTIVE;
+      next.electricStartReading = dto.electricReading;
+      await manager.save(ContractEntity, next);
+    });
+    return this.findOneAdmin(id);
+  }
+
+  async terminate(id: number, dto: TerminateContractDto) {
+    const original = await this.contractRepo.findById(id);
+    if (!original)
+      throw new AppException(
+        ERROR_CODES.CON_001,
+        HttpStatus.NOT_FOUND,
+        'Không tìm thấy hợp đồng',
+      );
+    await this.dataSource.transaction(async (manager) => {
+      const room = await manager.findOne(RoomEntity, {
+        where: { id: original.roomId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const successor = await manager.findOne(ContractEntity, {
+        where: { parentContractId: id, status: ContractStatus.PLANNED },
+      });
+      if (successor)
+        throw new AppException(
+          ERROR_CODES.CON_005,
+          HttpStatus.CONFLICT,
+          'Đang có hợp đồng gia hạn chờ hiệu lực; cần xử lý gia hạn trước khi thanh lý',
+        );
       const contract = await manager.findOne(ContractEntity, {
         where: { id },
         lock: { mode: 'pessimistic_write' },
@@ -450,11 +606,6 @@ export class ContractService {
           'Vẫn còn hóa đơn chưa thanh toán đủ, không thể thanh lý hợp đồng',
         );
       }
-
-      const room = await manager.findOne(RoomEntity, {
-        where: { id: contract.roomId },
-        lock: { mode: 'pessimistic_write' },
-      });
 
       contract.status = ContractStatus.TERMINATED;
       contract.terminatedAt = dto.terminatedAt;
@@ -495,7 +646,7 @@ export class ContractService {
       `Giá thuê hàng tháng: ${contract.monthlyRent.toLocaleString('vi-VN')} đồng`,
       `Tiền đặt cọc: ${contract.deposit.toLocaleString('vi-VN')} đồng`,
       `Ngày chốt hóa đơn là ngày ${contract.billingDay} hàng tháng (hạn thanh toán ${contract.paymentDueDays} ngày)`,
-      `Chỉ số điện ban đầu: ${contract.electricStartReading} kWh`,
+      `Chỉ số điện ban đầu: ${contract.electricStartReading === null ? 'Chờ xác nhận bàn giao' : contract.electricStartReading + ' kWh'}`,
       `Trạng thái ${contract.status}`,
       '--------------------------------------------------------------------',
       `Điều khoản bổ sung: ${contract.terms || 'Theo nội quy chung Nhà trọ 826.'}`,

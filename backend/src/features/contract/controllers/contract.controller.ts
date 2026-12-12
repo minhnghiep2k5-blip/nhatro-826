@@ -22,6 +22,7 @@ import { Role } from '../../../shared/enums';
 import { TenantGuard } from '../../../shared/guards/tenant.guard';
 import type { JwtUser } from '../../../shared/types';
 import {
+  ActivateContractDto,
   CreateContractDto,
   QueryContractsDto,
   RenewContractDto,
@@ -103,13 +104,25 @@ export class ContractController {
 
   @Roles(Role.ADMIN)
   @Post('admin/contracts/:id/renew')
-  @ApiOperation({ summary: 'Renew contract into a new active contract' })
+  @ApiOperation({
+    summary: 'Plan a renewal without ending the current contract',
+  })
   renew(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() admin: JwtUser,
     @Body() dto: RenewContractDto,
   ) {
     return this.contractService.renew(id, admin.id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/activate')
+  activate(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: ActivateContractDto,
+  ) {
+    return this.contractService.activate(id, admin.id, dto);
   }
 
   @Roles(Role.ADMIN)

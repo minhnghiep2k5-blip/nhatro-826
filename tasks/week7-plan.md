@@ -11,3 +11,5 @@ Lịch 24–30/12/2026; thực hiện sớm 11/12/2026. Căn cứ mục 9 H01, P
 Môi trường kiểm dùng schema mới riêng. Các quyết định về gia hạn planned, bàn giao điện, closing, phân bổ nước cuối tháng và sổ cọc giữ đúng TK; không thay bằng phép tính đơn giản làm sai công nợ. Chỉ đánh dấu hoàn thành phần có test đạt.
 
 Kết quả đợt 1: W7-01/02 đạt các ca phạm vi đã nêu. W7-03 đạt luồng tháng thông thường, chưa đủ quyết toán. W7-04 đạt tool DB, chưa kiểm provider/fallback đợt này. W7-05 đã có báo cáo Markdown và kiểm cục bộ, chưa deploy/xuất Word. Xem TUAN_7_TICH_HOP_NGHIEP_VU.md.
+
+Đợt 2 ngày 12/12: gia hạn planned và kích hoạt bằng chỉ số bàn giao đã có API/UI/migration, 11 E2E kết hợp và 4 nhóm UI mới đạt. TD-02 chưa đóng phần dùng mốc bàn giao tính hóa đơn. W7-03 tiếp tục quỹ nước/closing/sổ cọc; W7-04 provider và W7-05 hosting/Word còn mở.

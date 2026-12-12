@@ -21,14 +21,20 @@ const { AppDataSource } = require('../src/core/database/data-source');
       FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
       AND CONSTRAINT_NAME IN ('uq_request_open','fk_room_reserved_request')`);
     const [legacy] = await db.query(`SELECT COUNT(*) AS count FROM rooms WHERE status='reserved'`);
-    const ready = columns.length === 3 && keys.length === 2 && duplicates.length === 0;
+    const [renewalKeys] = await db.query(`SELECT CONSTRAINT_NAME AS name FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME IN ('uq_contract_active_room','uq_contract_successor')`);
+    const [events] = await db.query("SELECT COUNT(*) AS count FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='meter_events'");
+    const [opening] = await db.query("SELECT IS_NULLABLE AS nullable FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='contracts' AND COLUMN_NAME='electric_start_reading'");
+    const [activeDuplicates] = await db.query("SELECT room_id,COUNT(*) AS count FROM contracts WHERE status='active' GROUP BY room_id HAVING COUNT(*)>1");
+    const [successorDuplicates] = await db.query("SELECT parent_contract_id,COUNT(*) AS count FROM contracts WHERE parent_contract_id IS NOT NULL GROUP BY parent_contract_id HAVING COUNT(*)>1");
+    const renewalReady=renewalKeys.length===2 && Number(events[0].count)===1 && opening[0]?.nullable==='YES';
+    const ready = columns.length === 3 && keys.length === 2 && duplicates.length === 0 && renewalReady && activeDuplicates.length === 0 && successorDuplicates.length === 0;
     console.log(JSON.stringify({
-      readOnly: true, duplicateOpenRequests: duplicates,
+      readOnly: true, renewalReady, activeDuplicates, successorDuplicates, duplicateOpenRequests: duplicates,
       columns, constraints: keys, reservedRooms: Number(legacy[0].count),
-      migrationPreflight: duplicates.length ? 'blocked' : 'passed',
+      migrationPreflight: duplicates.length || activeDuplicates.length || successorDuplicates.length ? 'blocked' : 'passed',
       backendSchemaReady: ready,
       note: 'Preflight does not apply migration. Legacy reserved rooms remain manual; do not infer ownership.',
     }, null, 2));
-    if (duplicates.length) process.exitCode = 2;
+    if (duplicates.length || activeDuplicates.length || successorDuplicates.length) process.exitCode = 2;
   } finally { await db.end(); }
 })().catch(e => { console.error(e.code || 'PREFLIGHT_FAILED'); process.exitCode = 1; });

@@ -44,6 +44,13 @@ export class MeterReadingService {
     for (const c of activeContracts) {
       const roomId = Number(c.roomId);
       const existing = currentByRoom.get(roomId);
+      if (c.electricStartReading === null) {
+        throw new AppException(
+          ERROR_CODES.MTR_003,
+          HttpStatus.CONFLICT,
+          'Hợp đồng chưa có chỉ số điện bàn giao',
+        );
+      }
       let electricOld = c.electricStartReading;
       let waterOld = c.waterStartReading;
 

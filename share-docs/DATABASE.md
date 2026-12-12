@@ -691,3 +691,12 @@ Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày k�
 Migration 1796992000000_reservation_ownership thêm rental_requests.open_flag (generated STORED: 1 cho pending/scheduled/approved, NULL cho trạng thái khác), UNIQUE uq_request_open(user_id, room_id, open_flag). rooms thêm reserved_request_id BIGINT NULL, reservation_note VARCHAR(500) NULL và FK fk_room_reserved_request → rental_requests.id, ON DELETE RESTRICT. Cả hai bảng vẫn giữ tên/khóa chính cũ; không thêm bảng, tổng vẫn 24 bảng nghiệp vụ + 2 kỹ thuật.
 
 Migration từ chối nếu đã có yêu cầu mở trùng; không xóa dữ liệu để vượt ràng buộc. Phòng giữ chỗ cũ không tự suy ra owner. Quỹ nước, meter_events và financial_events trong thiết kế đích chưa được migration này tạo. Metadata tuần 4/6 là ảnh chụp lịch sử; schema tuần 7 chỉ đã áp dụng trên DB thử riêng, chưa áp dụng hosting. Preflight và trình tự nâng cấp: deploy/WEEK7_UPGRADE.md.
+
+
+## Schema tuần 7 đợt 2
+
+Migration 1796993000000_planned_renewal: contracts.electric_start_reading INT NULL DEFAULT 0; active_room_id BIGINT generated IF(status='active',room_id,NULL), UNIQUE uq_contract_active_room; UNIQUE uq_contract_successor(parent_contract_id). Trạng thái planned đã triển khai. Chỉ số NULL nghĩa chưa có bàn giao, không phải 0.
+
+meter_events: id BIGINT PK tự tăng; room_id BIGINT NOT NULL FK rooms; contract_id BIGINT nullable FK contracts; reading_at DATETIME NOT NULL; reading_value DECIMAL(12,2) NOT NULL CHECK >=0; event_type VARCHAR(20) NOT NULL; recorded_by BIGINT NOT NULL FK users; created_at DATETIME NOT NULL. UNIQUE(room_id,reading_at), INDEX(contract_id,reading_at); ba FK ON DELETE RESTRICT. API kích hoạt hiện chỉ nhận số nguyên kWh để khớp công tơ/contract hiện có. Entity đặt tại contract/entities vì luồng kích hoạt đang ghi; Billing có thể đọc mốc khi tích hợp tính điện tiếp theo, không thêm import BillingModule vào ContractModule.
+
+Tổng hiện tại trên DB thử: 25 bảng nghiệp vụ + 2 kỹ thuật. room_month_charges, room_month_allocations, financial_events và closing/deposit_received vẫn thiết kế chưa triển khai. Không backfill mốc giả từ các dữ liệu thiếu. down chặn khi có planned/chỉ số NULL/meter_events để giữ dữ liệu nghiệp vụ. Chưa áp dụng hosting.

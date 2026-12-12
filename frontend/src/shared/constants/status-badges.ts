@@ -39,6 +39,7 @@ export const RENTAL_REQUEST_STATUS_BADGES: Record<
 
 export const CONTRACT_STATUS_BADGES: Record<ContractStatus, StatusBadgeConfig> =
   {
+    planned: { label: 'Chờ hiệu lực', variant: 'warning' },
     active: { label: 'Hiệu lực', variant: 'success' },
     ended: { label: 'Đã kết thúc', variant: 'neutral' },
     terminated: { label: 'Thanh lý trước hạn', variant: 'danger' },

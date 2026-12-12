@@ -1,3 +1,4 @@
+import { MeterEventEntity } from './entities/meter-event.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ContractController } from './controllers/contract.controller';
@@ -11,6 +12,7 @@ import { ContractService } from './services/contract.service';
   imports: [
     TypeOrmModule.forFeature([
       ContractEntity,
+      MeterEventEntity,
       ContractTenantEntity,
       ContractServiceEntity,
     ]),

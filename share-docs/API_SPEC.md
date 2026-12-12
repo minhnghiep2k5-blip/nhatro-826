@@ -1135,3 +1135,12 @@ Ngày kết thúc hợp đồng tính bao gồm, gia hạn bắt đầu ngày k�
 - remainingAmount của hóa đơn cancelled bằng 0; totalAmount và khoản mục giữ giá trị lịch sử. Không ghi nhận thu tiền trên hóa đơn hủy.
 
 Các bổ sung này đã kiểm cục bộ, chưa triển khai hosting. Chi tiết và giới hạn: report/weekly/TUAN_7_TICH_HOP_NGHIEP_VU.md.
+
+
+## Gia hạn tuần 7 đợt 2
+
+POST /admin/contracts/:id/renew giữ request cũ, response status=planned, startDate=endDate cũ + 1 ngày, electricStartReading=null. Không tự chuyển cũ ended. newEndDate phải sau startDate mới. Một successor cho mỗi hợp đồng; trùng trả 409.
+
+POST /admin/contracts/:id/activate (admin): body {electricReading: số nguyên không âm}. Đến ngày bắt đầu và chưa quá ngày kết thúc mới được kích hoạt. Chỉ số phải không giảm so với các mốc trước và không vượt mốc sau đã ghi. Thiếu/sai chỉ số 400; trạng thái/ngày chưa hợp lệ hoặc kích hoạt lặp 409. Transaction lưu meter_events handover ở 00:00:00 ngày bắt đầu kế tiếp (giờ nghiệp vụ Việt Nam), chuyển cũ ended và mới active. Giá trị là chỉ số được quản trị xác nhận tại mốc đó, không tự suy ra từ ngày nhập. Không tự thu/chuyển cọc hoặc thanh toán hóa đơn khi kích hoạt.
+
+DTO electricStartReading có thể null trên planned. Các API /my/contracts và hóa đơn lịch sử tiếp tục kiểm tư cách tham gia. Chưa có endpoint hủy/sửa planned. Chưa deploy hosting; xem báo cáo tuần 7 đợt 2.

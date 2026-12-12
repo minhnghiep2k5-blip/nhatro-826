@@ -1,0 +1,35 @@
+{
+  "readOnly": true,
+  "renewalReady": true,
+  "activeDuplicates": [],
+  "successorDuplicates": [],
+  "duplicateOpenRequests": [],
+  "columns": [
+    {
+      "tableName": "rental_requests",
+      "columnName": "open_flag"
+    },
+    {
+      "tableName": "rooms",
+      "columnName": "reserved_request_id"
+    },
+    {
+      "tableName": "rooms",
+      "columnName": "reservation_note"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "uq_request_open",
+      "type": "UNIQUE"
+    },
+    {
+      "name": "fk_room_reserved_request",
+      "type": "FOREIGN KEY"
+    }
+  ],
+  "reservedRooms": 6,
+  "migrationPreflight": "passed",
+  "backendSchemaReady": true,
+  "note": "Preflight does not apply migration. Legacy reserved rooms remain manual; do not infer ownership."
+}

@@ -17,7 +17,7 @@ export interface ContractItem {
   deposit: number;
   billingDay: number;
   paymentDueDays: number;
-  electricStartReading: number;
+  electricStartReading: number | null;
   waterStartReading: number;
   occupants: number;
   terms: string | null;
@@ -76,6 +76,9 @@ export const contractService = {
       `/admin/contracts/${id}/renew`,
       payload,
     ),
+
+  activate: (id: number, electricReading: number) =>
+    axiosClient.post<ApiResponse<ContractItem>>(`/admin/contracts/${id}/activate`, { electricReading }),
 
   terminate: (
     id: number,

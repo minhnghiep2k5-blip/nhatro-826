@@ -195,3 +195,9 @@ export class QueryContractsDto {
   @Max(100)
   limit?: number = 10;
 }
+
+export class ActivateContractDto {
+  @IsInt()
+  @Min(0)
+  electricReading: number;
+}

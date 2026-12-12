@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
+import { HttpStatus } from '@nestjs/common';
+import { AppException } from '../../../shared/exceptions/app.exception';
+import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { ContractStatus } from '../../../shared/enums';
 import { QueryContractsDto } from '../dto/contract.dto';
 import { ContractEntity } from '../entities/contract.entity';
@@ -11,6 +14,72 @@ export class ContractRepository {
     @InjectRepository(ContractEntity)
     private readonly repo: Repository<ContractEntity>,
   ) {}
+
+  findRenewalOverlap(
+    manager: EntityManager,
+    roomId: number,
+    excludedId: number,
+    start: string,
+    end: string,
+  ) {
+    return manager
+      .getRepository(ContractEntity)
+      .createQueryBuilder('c')
+      .where('c.room_id = :roomId AND c.id <> :excludedId', {
+        roomId,
+        excludedId,
+      })
+      .andWhere("c.status IN ('active','planned','ended','terminated')")
+      .andWhere(
+        'c.start_date <= :end AND LEAST(c.end_date, COALESCE(c.terminated_at,c.end_date)) >= :start',
+        { start, end },
+      )
+      .getOne();
+  }
+
+  async recordHandover(
+    manager: EntityManager,
+    old: ContractEntity,
+    next: ContractEntity,
+    value: number,
+    actor: number,
+  ) {
+    const at = next.startDate + ' 00:00:00';
+    const raw: unknown = await manager.query(
+      `
+      SELECT DATE_FORMAT(reading_at,'%Y-%m-%d %H:%i:%s') AS reading_at, reading_value
+      FROM meter_events WHERE room_id=?
+      UNION ALL
+      SELECT CONCAT(reading_date,' 23:59:59') AS reading_at, electric_new AS reading_value
+      FROM meter_readings WHERE room_id=?`,
+      [old.roomId, old.roomId],
+    );
+    const rows = raw as Array<{ reading_at: string; reading_value: string }>;
+    if (
+      old.electricStartReading === null ||
+      value < Number(old.electricStartReading) ||
+      rows.some((r) =>
+        r.reading_at < at
+          ? value < Number(r.reading_value)
+          : value > Number(r.reading_value),
+      )
+    )
+      throw new AppException(
+        ERROR_CODES.CON_003,
+        HttpStatus.BAD_REQUEST,
+        'Chỉ số bàn giao không khớp thứ tự chỉ số điện đã ghi',
+      );
+    if (rows.some((r) => r.reading_at === at))
+      throw new AppException(
+        ERROR_CODES.CON_005,
+        HttpStatus.CONFLICT,
+        'Mốc bàn giao đã tồn tại, cần đối chiếu trước khi kích hoạt',
+      );
+    await manager.query(
+      "INSERT INTO meter_events(room_id,contract_id,reading_at,reading_value,event_type,recorded_by) VALUES (?,?,?,?,'handover',?)",
+      [old.roomId, next.id, at, value, actor],
+    );
+  }
 
   findById(id: number): Promise<ContractEntity | null> {
     return this.repo.findOne({

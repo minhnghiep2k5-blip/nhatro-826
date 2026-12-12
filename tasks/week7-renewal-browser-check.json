@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-12",
+  "environment": "Local React/NestJS/isolated MySQL",
+  "checks": [
+    "Renewal is planned while previous contract remains active",
+    "Blank/negative values blocked and API rejects decreasing reading without closing dialog",
+    "Handover dialog fits 360px and 1280px",
+    "Activation persists and previous contract is ended after reload"
+  ],
+  "errors": [],
+  "status": "passed"
+}

@@ -30,6 +30,8 @@ export const AdminContractsPage = () => {
   const [createOpen, setCreateOpen] = useState(
     () => Boolean(searchParams.get('from_request')),
   );
+  const [activateTarget, setActivateTarget] = useState<ContractItem | null>(null);
+  const [electricReading, setElectricReading] = useState('');
   const [renewTarget, setRenewTarget] = useState<ContractItem | null>(null);
   const [terminateTarget, setTerminateTarget] = useState<ContractItem | null>(
     null,
@@ -104,7 +106,17 @@ export const AdminContractsPage = () => {
     onSuccess: () => {
       invalidate();
       setRenewTarget(null);
-      toast.success('Đã gia hạn hợp đồng');
+      toast.success('Đã lập gia hạn chờ hiệu lực; hợp đồng hiện tại vẫn giữ nguyên');
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });
+
+  const activateMutation = useMutation({
+    mutationFn: () => contractService.activate(activateTarget!.id, Number(electricReading)),
+    onSuccess: () => {
+      invalidate();
+      setActivateTarget(null);
+      toast.success('Đã xác nhận bàn giao và kích hoạt hợp đồng gia hạn');
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -163,6 +175,7 @@ export const AdminContractsPage = () => {
           onChange={(e) => updateParam('status', e.target.value)}
         >
           <option value="">Tất cả trạng thái</option>
+          <option value="planned">Chờ hiệu lực</option>
           <option value="active">Hiệu lực</option>
           <option value="ended">Đã kết thúc</option>
           <option value="terminated">Thanh lý trước hạn</option>
@@ -240,6 +253,11 @@ export const AdminContractsPage = () => {
                         >
                           <FileDown className="h-4 w-4" />
                         </Button>
+                        {c.status === 'planned' && (
+                          <Button size="sm" variant="outline" onClick={() => { setActivateTarget(c); setElectricReading(''); }}>
+                            Xác nhận bàn giao
+                          </Button>
+                        )}
                         {c.status === 'active' && (
                           <>
                             <Button
@@ -355,6 +373,7 @@ export const AdminContractsPage = () => {
         title={`Gia hạn hợp đồng ${renewTarget?.code ?? ''}`}
       >
         <div className="space-y-4">
+          <p className="text-sm text-slate-600">Gia hạn bắt đầu từ ngày kế tiếp ngày kết thúc hiện tại. Hợp đồng hiện tại vẫn có hiệu lực. Đến ngày bắt đầu, cần xác nhận chỉ số điện bàn giao để kích hoạt.</p>
           <Input
             label="Ngày kết thúc mới"
             type="date"
@@ -372,6 +391,18 @@ export const AdminContractsPage = () => {
             >
               Xác nhận gia hạn
             </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal isOpen={Boolean(activateTarget)} onClose={() => setActivateTarget(null)} title={`Bàn giao gia hạn ${activateTarget?.code ?? ''}`}>
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600">Ngày bắt đầu: {activateTarget ? formatDate(activateTarget.startDate) : ''}. Chỉ xác nhận khi đến ngày hiệu lực và đã đối chiếu chỉ số tại thời điểm bàn giao. Không dùng lại chỉ số đầu hợp đồng cũ.</p>
+          <Input label="Chỉ số điện bàn giao (kWh)" type="number" min="0" step="1" value={electricReading} onChange={(e) => setElectricReading(e.target.value)} />
+          <p className="text-sm text-slate-500">Thao tác này kết thúc hợp đồng cũ và kích hoạt gia hạn; lịch sử hóa đơn được giữ nguyên. Tiền cọc thỏa thuận không được tự ghi thành khoản đã nhận.</p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setActivateTarget(null)}>Đóng</Button>
+            <Button isLoading={activateMutation.isPending} disabled={electricReading.trim() === '' || !Number.isInteger(Number(electricReading)) || Number(electricReading) < 0} onClick={() => activateMutation.mutate()}>Kích hoạt gia hạn</Button>
           </div>
         </div>
       </Modal>
