@@ -145,6 +145,17 @@ export class BillingController {
     return this.settlements.confirm(id, admin.id, dto);
   }
 
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/deposit-events/:eventId/reverse')
+  reverseDeposit(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('eventId', ParseIntPipe) eventId: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: FinancialActionDto,
+  ) {
+    return this.settlements.reverseDeposit(id, eventId, admin.id, dto);
+  }
+
   constructor(
     private readonly settlements: SettlementService,
     private readonly roomMonthService: RoomMonthService,

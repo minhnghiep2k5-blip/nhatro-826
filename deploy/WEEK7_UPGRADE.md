@@ -39,3 +39,12 @@ Bản mới cần PaymentReversal1797150000000 sau bốn migration tuần 7 trư
 ## Bổ sung liên kết hóa đơn ngày 13/12/2026
 
 Bản mới cần InvoiceReplacement1797151000000 sau năm migration tuần 7 trước; preflight thêm replacementReady kiểm cột/unique/FK. Cột nullable, không backfill hoặc xóa lịch sử. Sau backup/đối chiếu pending migrations/nâng schema mới triển khai. down chặn nếu đã có liên kết. Bằng chứng thử tasks/week7-replacement-preflight.json không thay cho kiểm DB hosting; chưa merge main/deploy.
+
+
+## Đợt 7 — đảo cọc và SMTP, 13/12/2026
+
+Cần DepositReversal1797152000000 sau sáu migration tuần 7 trước. Preflight thêm depositReversalReady kiểm cột/unique/FK, backendSchemaReady yêu cầu đủ bảy đợt. Chỉ mới chạy trên DB thử; chưa backup/migrate hosting. Không down khi có sự kiện đảo. Cấu hình SMTP_USER/SMTP_PASS/SMTP_FROM thuộc dịch vụ gửi thực, giữ ngoài Git; transporter bật TLS/STARTTLS bắt buộc, timeout hữu hạn, không log token/email. Cài dependency theo lockfile trước deploy.
+
+SMTP đã có mã gửi thật và unit mock, chưa xác minh hộp thư. Chỉ kiểm gửi khi có tài khoản hợp lệ và người nhận được xác nhận. Gemini probe dùng cấu hình hiện tại trả 403, cần kiểm project/quyền/khóa; không ghi khóa vào báo cáo hoặc đổi provider giả để báo đạt. CUA không truy cập được browser quản trị, chưa có kết nối Render/Aiven. Không dùng DB localhost làm bằng chứng hosting.
+
+Tham chiếu cấu hình transport: [Nodemailer SMTP](https://nodemailer.com/smtp). Audit production ngày 13/12: 3 moderate, không high/critical; bằng chứng tasks/week7-production-dependency-audit.json, đánh giá tiếp TD-06, không tự chạy sửa phiên bản lớn hàng loạt.

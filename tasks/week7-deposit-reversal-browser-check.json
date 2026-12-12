@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-13",
+  "environment": "Local React/NestJS/isolated MySQL; simulated data",
+  "checks": [
+    "Cannot reverse receipt while its deposit is allocated to invoice",
+    "Reverse allocation restores deposit and invoice debt once; original event retained",
+    "Reverse receipt sets net deposit zero; journal links original/reversal and persists after reload",
+    "Desktop/mobile controls require reason and confirmation without horizontal overflow"
+  ],
+  "errors": [],
+  "status": "passed"
+}

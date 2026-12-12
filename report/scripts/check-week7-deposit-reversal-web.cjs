@@ -1,0 +1,57 @@
+const {chromium,request}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright-core');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'),out=path.join(root,'report/images/week7-deposit-reversal');
+const expected=JSON.parse(fs.readFileSync(path.join(root,'tasks/week7-db-evidence.json'))).database;
+assert.equal(process.env.WEEK7_DATABASE,expected,'Isolated database acknowledgement required');
+const report={date:'2026-12-13',environment:'Local React/NestJS/isolated MySQL; simulated data',checks:[],errors:[]};
+fs.mkdirSync(out,{recursive:true});
+(async()=>{
+ const api=await request.newContext({baseURL:'http://127.0.0.1:3007/api/v1/'});let browser;
+ try {
+  const login=await api.post('auth/login',{data:{email:'admin@nhatro826.vn',password:'Admin@826'}});assert.equal(login.status(),200);
+  const headers={Authorization:'Bearer '+(await login.json()).data.accessToken};
+  const post=async(url,data)=>{const r=await api.post(url,{headers,data});assert.equal(r.status(),201,await r.text());return(await r.json()).data;};
+  const code='W7UNDO'+String(Date.now()).slice(-8);
+  const room=await post('admin/rooms',{code,name:'Phòng quyết toán mô phỏng',floor:1,area:20,price:1500000,deposit:1500000,maxOccupants:2});
+  const c=await post('admin/contracts',{roomId:room.id,startDate:'2026-11-01',endDate:'2027-03-31',monthlyRent:1500000,deposit:1500000,occupants:1,electricStartReading:120,tenants:[{tenantId:1,isRepresentative:true}]});
+  const uuid=()=>require('node:crypto').randomUUID();
+  await post(`admin/contracts/${c.id}/checkout`,{checkoutDate:'2026-11-10',electricReading:160,note:'Trả phòng mô phỏng',idempotencyKey:uuid()});
+  const pool=await post('admin/room-month-charges/preview',{roomId:room.id,period:'2026-11'});
+  await post('admin/room-month-charges/finalize',{roomId:room.id,period:'2026-11',expectedVersion:pool.version});
+  await post(`admin/contracts/${c.id}/settlement-invoices`,{});
+  const preview=await post(`admin/contracts/${c.id}/settlement-preview`,{}), inv=preview.invoices[0];
+  const receipt=await post(`admin/contracts/${c.id}/deposits`,{amount:1000000,method:'cash',reference:'MO-PHONG-COC-NHAM',note:'Cọc mô phỏng',idempotencyKey:uuid()});
+  await post(`admin/invoices/${inv.id}/issue`,{});
+  const applied=await post(`admin/contracts/${c.id}/deposit-applications`,{invoiceId:inv.id,amount:655000,reference:'MO-PHONG-BU-COC',note:'Bù nợ mô phỏng',idempotencyKey:uuid()});
+  browser=await chromium.launch({channel:'chrome',headless:true});
+  const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>report.errors.push(e.message));
+  await page.goto('http://127.0.0.1:5177/login');await page.getByLabel('Email',{exact:true}).fill('admin@nhatro826.vn');await page.getByLabel('Mật khẩu',{exact:true}).fill('Admin@826');await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await page.waitForURL('**/admin');
+  const open=async()=>{await page.goto('http://127.0.0.1:5177/admin/contracts?keyword='+code);await page.getByRole('button',{name:'Cọc / Quyết toán',exact:true}).click();await page.getByRole('dialog').getByLabel(`Giao dịch cọc ${receipt.id}`,{exact:true}).waitFor();};
+  await open();const dialog=page.getByRole('dialog');
+  assert.equal(await dialog.getByLabel(`Giao dịch cọc ${receipt.id}`,{exact:true}).getByRole('button',{name:'Hoàn tác giao dịch cọc',exact:true}).count(),0);
+  report.checks.push('Cannot reverse receipt while its deposit is allocated to invoice');
+  const undo=async(id,note)=>{
+    await dialog.getByLabel(`Giao dịch cọc ${id}`,{exact:true}).getByRole('button',{name:'Hoàn tác giao dịch cọc',exact:true}).click();
+    assert.ok(await dialog.getByRole('button',{name:'Xác nhận hoàn tác cọc',exact:true}).isDisabled());
+    await dialog.getByLabel('Lý do hoàn tác cọc',{exact:true}).fill(note);
+    await dialog.getByLabel('Tôi đã đối chiếu và xác nhận giao dịch cọc ghi nhầm',{exact:true}).check();
+    const response=page.waitForResponse(r=>r.url().endsWith(`/deposit-events/${id}/reverse`)&&r.request().method()==='POST');
+    await dialog.getByRole('button',{name:'Xác nhận hoàn tác cọc',exact:true}).click();assert.equal((await response).status(),201);
+    await dialog.getByLabel(`Giao dịch cọc ${id}`,{exact:true}).getByText(/Đã hoàn tác/).waitFor();
+  };
+  await undo(applied.id,'Hoàn tác bù nợ ghi nhầm mô phỏng');
+  let p=await post(`admin/contracts/${c.id}/settlement-preview`,{});assert.equal(p.depositBalance,1000000);assert.equal(p.totalDebt,655000);assert.equal(p.depositApplied,0);
+  report.checks.push('Reverse allocation restores deposit and invoice debt once; original event retained');
+  await dialog.evaluate(el=>{el.scrollTop=0;});await dialog.screenshot({path:path.join(out,'deposit-restored-1280.png')});
+  await page.setViewportSize({width:360,height:900});await page.waitForFunction(()=>document.querySelector('aside').getBoundingClientRect().right<=0);
+  assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));await dialog.screenshot({path:path.join(out,'deposit-restored-360.png')});
+  await undo(receipt.id,'Hoàn tác nhận cọc ghi nhầm mô phỏng');
+  await open();p=await post(`admin/contracts/${c.id}/settlement-preview`,{});assert.equal(p.depositReceived,0);assert.equal(p.depositBalance,0);assert.equal(p.totalDebt,655000);assert.equal(p.events.length,5);
+  await dialog.getByLabel(`Giao dịch cọc ${receipt.id}`,{exact:true}).getByText(/Đã hoàn tác/).waitFor();
+  assert.equal(await dialog.getByRole('button',{name:'Hoàn tác giao dịch cọc',exact:true}).count(),0);
+  await dialog.evaluate(el=>{el.scrollTop=el.scrollHeight;});await dialog.screenshot({path:path.join(out,'deposit-reversal-journal-360.png')});
+  report.checks.push('Reverse receipt sets net deposit zero; journal links original/reversal and persists after reload');
+  report.checks.push('Desktop/mobile controls require reason and confirmation without horizontal overflow');
+  assert.equal(report.errors.length,0);report.status='passed';console.log(JSON.stringify(report));
+ }finally{if(browser)await browser.close();await api.dispose();}
+})().catch(e=>{report.status='failed';report.error=e.message;console.error(e);process.exitCode=1}).finally(()=>fs.writeFileSync(path.join(root,'tasks/week7-deposit-reversal-browser-check.json'),JSON.stringify(report,null,2)));

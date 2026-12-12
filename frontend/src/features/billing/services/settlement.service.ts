@@ -32,6 +32,9 @@ export interface SettlementPreview {
   events: Array<{
     id: number;
     kind: string;
+    canReverse: boolean;
+    reversesEventId: number | null;
+    reversedByEventId: number | null;
     amount: number;
     reference: string | null;
     note: string;
@@ -75,6 +78,15 @@ export const settlementService = {
       idempotencyKey: string;
     },
   ) => axiosClient.post(`/admin/contracts/${id}/deposit-applications`, payload),
+  reverseDeposit: (
+    id: number,
+    eventId: number,
+    payload: { note: string; idempotencyKey: string },
+  ) =>
+    axiosClient.post(
+      `/admin/contracts/${id}/deposit-events/${eventId}/reverse`,
+      payload,
+    ),
   confirm: (
     id: number,
     payload: {

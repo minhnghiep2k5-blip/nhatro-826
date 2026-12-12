@@ -15,6 +15,8 @@ export class FinancialEventEntity {
   @Column({ name: 'payment_id', type: 'bigint', nullable: true }) paymentId:
     | number
     | null;
+  @Column({ name: 'reverses_event_id', type: 'bigint', nullable: true })
+  reversesEventId: number | null;
   @Column({ name: 'event_kind', type: 'varchar', length: 32 })
   eventKind: string;
   @Column({

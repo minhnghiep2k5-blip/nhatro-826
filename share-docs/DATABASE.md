@@ -734,3 +734,10 @@ financial_events thêm loại payment_reversed: amount là khoản thu gốc, ba
 ## Schema tuần 7 đợt 6
 
 InvoiceReplacement1797151000000 thêm invoices.replaces_invoice_id BIGINT NULL UNIQUE (uq_invoice_replacement), FK fk_invoice_replacement tới invoices.id ON DELETE RESTRICT. Khi sinh monthly mới, tham chiếu bản monthly hủy gần nhất cùng contract/period dưới khóa; một predecessor có tối đa một successor trực tiếp. Không backfill lịch sử. down chặn nếu có liên kết; giữ 28 bảng nghiệp vụ + 2 kỹ thuật. Các khóa khoản/phân bổ và active_flag vẫn giữ nguyên để chống nhiều khoản hoạt động.
+
+
+## Schema tuần 7 đợt 7
+
+DepositReversal1797152000000 thêm financial_events.reverses_event_id BIGINT NULL, UNIQUE uq_financial_reversal và FK fk_financial_reversal tự tham chiếu ON DELETE RESTRICT. Mỗi giao dịch gốc tối đa một lần đảo; không backfill lịch sử, down chặn khi có liên kết. Không thêm bảng.
+
+Loại deposit_receipt_reversed trừ cọc nhận hợp lệ; deposit_application_reversed trừ bù nợ hợp lệ và cộng cọc còn giữ. balance_before/after của hai loại là số dư cọc trước/sau. Sự kiện đảo bù dùng invoice_id, reverses_event_id tới sự kiện gốc; payment_id để NULL vì Payment gốc đã liên kết UNIQUE với deposit_applied. Payment gốc được đánh dấu reversed_at/reversal_reason, không xóa. contracts.deposit_received bằng nhận hợp lệ sau đảo. Khóa phòng/hợp đồng/hóa đơn/phiếu và idempotency bảo vệ cập nhật đồng thời.

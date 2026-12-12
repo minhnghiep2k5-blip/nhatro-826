@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-13",
+  "readOnly": true,
+  "baseUrl": "https://nhatro-826-api.onrender.com/api/v1",
+  "firstAttempt": "timeout after 30 seconds",
+  "retry": "passed",
+  "publicPricing": {
+    "unitPrice": 15000,
+    "pricingMethod": "per_room"
+  },
+  "roomDetailPricing": "passed",
+  "adminBrowserAvailable": false,
+  "hostingMigrationApplied": false,
+  "note": "Public read success is not evidence of week7 schema deployment."
+}

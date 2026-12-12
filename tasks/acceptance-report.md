@@ -235,3 +235,13 @@ TD-04 có liên kết thay thế cơ bản; còn đảo sổ cọc và kiểm s�
 
 
 Kiểm đợt 6 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome; build hai phía và lint đạt. Preflight schema thử replacementReady=true, backendSchemaReady=true. Đã xem ảnh 360px; chỉ bản C còn nợ, A/B giữ tổng gốc và nợ 0.
+
+
+## Cập nhật tuần 7 đợt 7 — 13/12/2026
+
+Đã hoàn tác nhận cọc/bù nợ ghi nhầm trước quyết toán, giữ giao dịch gốc và liên kết reverses_event_id UNIQUE. Cọc đã bù phải đảo bù trước khi đảo nhận; công nợ/số dư cập nhật nguyên tử. UI bắt buộc lý do/xác nhận. Migration 1797152000000 đã áp dụng DB thử, giữ 28 bảng nghiệp vụ + 2 kỹ thuật. 66/66 unit, 14/14 E2E và 4 nhóm UI đạt; build/lint/preflight đạt. Bằng chứng tasks/week7-deposit-reversal-*.json và report/images/week7-deposit-reversal.
+
+Đã thay SMTP stub bằng transport Nodemailer thực, bỏ log token/người nhận, kiểm 3 ca mock. Chưa gửi thư thật vì SMTP_USER/PASS trống. Probe Gemini thật với dữ liệu mô phỏng trả HTTP 403; chưa nghiệm thu AI. Công cụ trình duyệt không truy cập được Render/Aiven, chưa nâng DB hosting; không merge main. Đã hỏi bổ sung quyền truy cập/cấu hình cục bộ, không cần gửi mật khẩu vào chat. Bằng chứng tasks/week7-provider-check.json. TD-03/04 còn chuyển cọc gia hạn/điều chỉnh kỳ chốt và kiểm sâu tuần 8; TD-08 còn môi trường thật. Tuần 7 chưa hoàn tất, Word chưa xuất lại. Chi tiết báo cáo tuần 7 đợt 7.
+
+
+Kiểm hosting chỉ đọc 13/12/2026: lần đầu timeout 30 giây, thử lại đạt giá nước công khai và chi tiết phòng 15.000 đồng/phòng/tháng. Bằng chứng tasks/week7-hosting-public-check.json; không suy đã nâng schema hoặc triển khai tuần 7 từ kiểm công khai này.

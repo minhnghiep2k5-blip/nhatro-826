@@ -63,6 +63,9 @@ export interface SettlementPreview {
   events: Array<{
     id: number;
     kind: string;
+    canReverse: boolean;
+    reversesEventId: number | null;
+    reversedByEventId: number | null;
     amount: number;
     reference: string | null;
     note: string;
@@ -107,8 +110,10 @@ export class SettlementService {
       events
         .filter((e) => e.eventKind === kind)
         .reduce((n, e) => n + Number(e.amount), 0);
-    const depositReceived = sum('deposit_received'),
-      depositApplied = sum('deposit_applied'),
+    const depositReceived =
+        sum('deposit_received') - sum('deposit_receipt_reversed'),
+      depositApplied =
+        sum('deposit_applied') - sum('deposit_application_reversed'),
       depositRefunded = sum('settlement_confirmed');
     return {
       depositReceived,
@@ -153,9 +158,10 @@ export class SettlementService {
     reference: string | null = null,
     invoiceId: number | null = null,
     paymentId: number | null = null,
+    reversesEventId: number | null = null,
   ) {
     const after =
-      kind === 'deposit_received'
+      kind === 'deposit_received' || kind === 'deposit_application_reversed'
         ? before + amount
         : kind === 'checkout'
           ? before
@@ -175,6 +181,7 @@ export class SettlementService {
         reference,
         invoiceId,
         paymentId,
+        reversesEventId,
         responseJson: result,
       }),
     );
@@ -473,6 +480,21 @@ export class SettlementService {
       events: events.map((e) => ({
         id: Number(e.id),
         kind: e.eventKind,
+        reversesEventId: e.reversesEventId ? Number(e.reversesEventId) : null,
+        reversedByEventId:
+          Number(
+            events.find((r) => Number(r.reversesEventId) === Number(e.id))?.id,
+          ) || null,
+        canReverse:
+          [
+            ContractStatus.ACTIVE,
+            ContractStatus.CLOSING,
+            ContractStatus.ENDED,
+          ].includes(c.status) &&
+          ['deposit_received', 'deposit_applied'].includes(e.eventKind) &&
+          !events.some((r) => Number(r.reversesEventId) === Number(e.id)) &&
+          (e.eventKind !== 'deposit_received' ||
+            balances.depositBalance >= Number(e.amount)),
         amount: Number(e.amount),
         reference: e.reference,
         note: e.note,
@@ -574,6 +596,123 @@ export class SettlementService {
         dto.reference,
         Number(invoice.id),
         Number(payment.id),
+      );
+    });
+  }
+  async reverseDeposit(
+    id: number,
+    eventId: number,
+    actor: number,
+    dto: FinancialActionDto,
+  ) {
+    return this.db.transaction('READ COMMITTED', async (m) => {
+      const { contract } = await this.locked(m, id);
+      const original = await m.findOne(FinancialEventEntity, {
+        where: { id: eventId, contractId: id },
+      });
+      if (!original)
+        throw new AppException(
+          ERROR_CODES.PAY_003,
+          HttpStatus.NOT_FOUND,
+          'Không tìm thấy giao dịch cọc của hợp đồng',
+        );
+      const kind =
+        original.eventKind === 'deposit_received'
+          ? 'deposit_receipt_reversed'
+          : 'deposit_application_reversed';
+      const repeat = await this.replay(m, id, dto.idempotencyKey, kind, {
+        ...dto,
+        eventId,
+      });
+      if (repeat.result) return repeat.result;
+      if (
+        ![
+          ContractStatus.ACTIVE,
+          ContractStatus.CLOSING,
+          ContractStatus.ENDED,
+        ].includes(contract.status)
+      )
+        throw conflict(
+          'Hợp đồng đã quyết toán hoặc không cho phép hoàn tác cọc',
+        );
+      if (!['deposit_received', 'deposit_applied'].includes(original.eventKind))
+        throw conflict(
+          'Chỉ hoàn tác nhận cọc hoặc bù nợ từ cọc; không đảo trả phòng/hoàn cọc',
+        );
+      if (
+        await m.findOne(FinancialEventEntity, {
+          where: { reversesEventId: eventId },
+        })
+      )
+        throw conflict('Giao dịch cọc đã được hoàn tác');
+      const balance = this.balance(await this.events(m, id));
+      const amount = Number(original.amount);
+      let invoiceId: number | null = null;
+      if (original.eventKind === 'deposit_received') {
+        if (balance.depositBalance < amount)
+          throw conflict('Cọc đã dùng bù nợ; cần hoàn tác khoản bù nợ trước');
+        contract.depositReceived = balance.depositReceived - amount;
+        await m.save(ContractEntity, contract);
+      } else {
+        if (!original.invoiceId || !original.paymentId)
+          throw conflict('Giao dịch bù cọc thiếu liên kết, cần đối chiếu');
+        const invoice = await m.findOne(InvoiceEntity, {
+          where: { id: original.invoiceId, contractId: id },
+          lock: { mode: 'pessimistic_write' },
+        });
+        const payment = await m.findOne(PaymentEntity, {
+          where: { id: original.paymentId },
+          lock: { mode: 'pessimistic_write' },
+        });
+        if (
+          !invoice ||
+          !payment ||
+          payment.method !== PaymentMethod.DEPOSIT ||
+          payment.reversedAt ||
+          Number(payment.invoiceId) !== Number(invoice.id) ||
+          Number(payment.amount) !== amount ||
+          Number(invoice.paidAmount) < amount ||
+          [InvoiceStatus.CANCELLED, InvoiceStatus.DRAFT].includes(
+            invoice.status,
+          )
+        )
+          throw conflict('Hóa đơn hoặc phiếu bù cọc không khớp, cần đối chiếu');
+        invoice.paidAmount = Number(invoice.paidAmount) - amount;
+        invoice.status =
+          invoice.paidAmount >= Number(invoice.totalAmount)
+            ? InvoiceStatus.PAID
+            : invoice.dueDate && invoice.dueDate < today()
+              ? InvoiceStatus.OVERDUE
+              : invoice.paidAmount > 0
+                ? InvoiceStatus.PARTIALLY_PAID
+                : InvoiceStatus.UNPAID;
+        payment.reversedAt = new Date();
+        payment.reversalReason = dto.note;
+        await m.save(PaymentEntity, payment);
+        await m.save(InvoiceEntity, invoice);
+        invoiceId = Number(invoice.id);
+      }
+      return this.record(
+        m,
+        id,
+        actor,
+        kind,
+        dto,
+        repeat.requestHash,
+        balance.depositBalance,
+        amount,
+        {
+          contractId: id,
+          reversesEventId: eventId,
+          invoiceId,
+          depositBalance:
+            balance.depositBalance +
+            (original.eventKind === 'deposit_received' ? -amount : amount),
+        },
+        original.reference,
+        invoiceId,
+        null,
+        eventId,
       );
     });
   }

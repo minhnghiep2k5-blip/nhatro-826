@@ -7,6 +7,8 @@ import { settlementService } from "../services/settlement.service";
 import { billingService } from "../services/billing.service";
 const eventLabels: Record<string, string> = {
   payment_reversed: "Hoàn tác khoản thu (không đổi cọc)",
+  deposit_receipt_reversed: "Hoàn tác nhận cọc",
+  deposit_application_reversed: "Hoàn tác bù nợ từ cọc",
   deposit_received: "Nhận cọc",
   deposit_applied: "Bù nợ từ cọc",
   checkout: "Ghi trả phòng",
@@ -22,6 +24,9 @@ export function SettlementModal({
   onClose: () => void;
 }) {
   const query = useQueryClient();
+  const [reverseId, setReverseId] = useState<number | null>(null),
+    [reverseNote, setReverseNote] = useState(""),
+    [reverseChecked, setReverseChecked] = useState(false);
   const {
     data: p,
     isLoading,
@@ -59,14 +64,29 @@ export function SettlementModal({
       "admin-rooms",
       "rooms",
       "admin-invoices",
+      "admin-invoice-detail",
       "admin-dashboard",
     ])
       query.invalidateQueries({ queryKey: [q] });
   };
   const action = useMutation({
     mutationFn: async (
-      kind: "receipt" | "checkout" | "prepare" | "apply" | "confirm" | "issue",
+      kind:
+        | "receipt"
+        | "checkout"
+        | "prepare"
+        | "apply"
+        | "confirm"
+        | "issue"
+        | "reverse",
     ) => {
+      if (kind === "reverse") {
+        const payload = { eventId: reverseId!, note: reverseNote.trim() };
+        return settlementService.reverseDeposit(contractId, reverseId!, {
+          note: payload.note,
+          idempotencyKey: key(kind, payload),
+        });
+      }
       if (kind === "receipt") {
         const payload = {
           amount: Number(amount),
@@ -119,6 +139,9 @@ export function SettlementModal({
       refresh();
       keys.current.clear();
       setRefundChecked(false);
+      setReverseId(null);
+      setReverseChecked(false);
+      setReverseNote("");
       if (kind === "receipt") {
         setAmount("");
         setReference("");
@@ -423,16 +446,81 @@ export function SettlementModal({
                 </p>
               ) : (
                 p.events.map((e) => (
-                  <div key={e.id} className="rounded border p-2 text-sm">
+                  <div
+                    key={e.id}
+                    aria-label={`Giao dịch cọc ${e.id}`}
+                    className="space-y-2 rounded border border-slate-200 p-2 text-sm"
+                  >
                     <strong>
                       {eventLabels[e.kind] ?? e.kind} · {formatVnd(e.amount)}
                     </strong>
                     <p>
                       {e.reference ?? "—"} · {e.note}
                     </p>
+                    {e.reversedByEventId && (
+                      <p className="text-amber-800">
+                        Đã hoàn tác · giao dịch #{e.reversedByEventId}
+                      </p>
+                    )}
+                    {e.reversesEventId && (
+                      <p className="text-slate-500">
+                        Đảo giao dịch gốc #{e.reversesEventId}
+                      </p>
+                    )}
+                    {e.canReverse && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          setReverseId(e.id);
+                          setReverseNote("");
+                          setReverseChecked(false);
+                        }}
+                      >
+                        Hoàn tác giao dịch cọc
+                      </Button>
+                    )}
                   </div>
                 ))
               )}
+              <p className="text-xs text-slate-500">
+                Chỉ sửa giao dịch cọc ghi nhầm trước quyết toán. Cọc đã dùng
+                phải hoàn tác bù nợ trước khi đảo nhận cọc. Không chuyển tiền
+                ngân hàng hoặc mở lại khoản hoàn cọc đã chốt.
+              </p>
+              {reverseId &&
+                p.events.some((e) => e.id === reverseId && e.canReverse) && (
+                  <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                    <h4 className="font-semibold">
+                      Hoàn tác giao dịch cọc #{reverseId}
+                    </h4>
+                    <Input
+                      label="Lý do hoàn tác cọc"
+                      value={reverseNote}
+                      onChange={(e) => setReverseNote(e.target.value)}
+                      maxLength={500}
+                      disabled={busy}
+                    />
+                    <label className="flex gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={reverseChecked}
+                        onChange={(e) => setReverseChecked(e.target.checked)}
+                        disabled={busy}
+                      />
+                      Tôi đã đối chiếu và xác nhận giao dịch cọc ghi nhầm
+                    </label>
+                    <Button
+                      disabled={
+                        busy || !reverseChecked || reverseNote.trim().length < 3
+                      }
+                      onClick={() => action.mutate("reverse")}
+                    >
+                      Xác nhận hoàn tác cọc
+                    </Button>
+                  </div>
+                )}
             </section>
           </div>
         )

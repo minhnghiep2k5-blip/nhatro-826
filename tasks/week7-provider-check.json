@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-13",
+  "syntheticOnly": true,
+  "httpStatuses": [
+    403
+  ],
+  "smtp": {
+    "credentialsPresent": false,
+    "transportImplemented": true,
+    "sent": false
+  },
+  "hosting": {
+    "adminBrowserAvailable": false,
+    "migrationApplied": false
+  },
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "status": "blocked",
+  "reason": "Provider HTTP 403"
+}

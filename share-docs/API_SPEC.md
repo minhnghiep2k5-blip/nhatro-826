@@ -1184,3 +1184,12 @@ Chi tiết hóa đơn bổ sung payments[].reversedAt, reversalReason, canRevers
 ## Liên kết hóa đơn thay thế — tuần 7 đợt 6
 
 POST /admin/invoices/generate giữ DTO; khi lập lại monthly đã hủy, tự lưu replacesInvoiceId tới bản hủy mới nhất cùng hợp đồng/kỳ. Không chấp nhận ID thay thế do client chỉ định. GET /admin/invoices/:id thêm replacesInvoiceId:number|null, replacesInvoice:{id,code}|null và replacementInvoice:{id,code}|null. Quan hệ trực tiếp để đi qua chuỗi; bản cũ vẫn giữ tổng gốc/lý do và remainingAmount=0. Quyền /my/invoices không đổi, vẫn 404 cho nháp/hủy và ngoài hợp đồng. Dữ liệu lịch sử chưa liên kết để null; không coi null là khẳng định chưa từng lập lại.
+
+
+## Hoàn tác cọc — tuần 7 đợt 7
+
+POST /admin/contracts/:id/deposit-events/:eventId/reverse (ADMIN) nhận {idempotencyKey UUID,note 3–500}. Chỉ đảo toàn bộ deposit_received/deposit_applied trước quyết toán; cọc còn giữ phải đủ để đảo nhận. Thành công 201 {id,contractId,reversesEventId,invoiceId|null,depositBalance}. Lỗi DTO 400, không quyền 403, sai giao dịch/hợp đồng 404; không đủ điều kiện/đã đảo/nội dung khác cùng key 409. Cùng key/nội dung trả kết quả cũ. Không nhận amount tùy ý, không đảo checkout/hoàn cọc đã chốt.
+
+Settlement preview events thêm canReverse, reversesEventId, reversedByEventId. depositReceived/depositApplied là số hợp lệ sau đảo; nhật ký giữ nguyên giao dịch gốc. Đảo bù làm Payment deposit reversedAt, khôi phục nợ và cọc cùng transaction; endpoint reverse-payment thông thường vẫn chặn deposit. Không sửa tiền thực tế ngoài hệ thống.
+
+Quên mật khẩu nay dùng SMTP thực khi đủ cấu hình; phản hồi chung không xác nhận giao thư. Thiếu cấu hình/lỗi gửi không lộ email/token trong log; chưa kiểm hộp thư thật.

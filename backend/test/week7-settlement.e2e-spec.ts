@@ -275,6 +275,52 @@ describe('Week 7 deposit and checkout with real MySQL', () => {
       admin,
       apply,
     ).expect(201);
+    const applicationEvent = data(applied).id;
+    const receiptEvent = data(receipts[0]).id;
+    const reverseDeposit = (eventId: number, token: string, payload: object) =>
+      post(
+        `/admin/contracts/${c.id}/deposit-events/${eventId}/reverse`,
+        token,
+        payload,
+      );
+    const undo = {
+      idempotencyKey: randomUUID(),
+      note: 'Hoàn tác bù cọc mô phỏng',
+    };
+    await reverseDeposit(applicationEvent, a, undo).expect(403);
+    await reverseDeposit(receiptEvent, admin, {
+      ...undo,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    const undoResults = await Promise.all(
+      [1, 2].map(() => reverseDeposit(applicationEvent, admin, undo)),
+    );
+    expect(undoResults.map((v) => v.status)).toEqual([201, 201]);
+    expect(data(undoResults[0]).id).toBe(data(undoResults[1]).id);
+    expect((await preview().expect(201)).body).toMatchObject({
+      data: { depositBalance: 1000000, depositApplied: 0, totalDebt: 655000 },
+    });
+    await reverseDeposit(applicationEvent, admin, {
+      ...undo,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    const undoReceipt = {
+      idempotencyKey: randomUUID(),
+      note: 'Hoàn tác nhận cọc ghi nhầm mô phỏng',
+    };
+    await reverseDeposit(receiptEvent, admin, undoReceipt).expect(201);
+    expect((await preview().expect(201)).body).toMatchObject({
+      data: { depositReceived: 0, depositBalance: 0, totalDebt: 655000 },
+    });
+    await post(`/admin/contracts/${c.id}/deposits`, admin, {
+      ...receipt,
+      idempotencyKey: randomUUID(),
+    }).expect(201);
+    await post(`/admin/contracts/${c.id}/deposit-applications`, admin, {
+      ...apply,
+      idempotencyKey: randomUUID(),
+    }).expect(201);
+
     const paymentId = (applied.body as { data: { paymentId: number } }).data
       .paymentId;
     await request(app.getHttpServer())

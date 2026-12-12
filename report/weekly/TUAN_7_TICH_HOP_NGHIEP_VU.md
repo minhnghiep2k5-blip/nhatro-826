@@ -138,3 +138,27 @@ Phạm vi: chuỗi thay thế hóa đơn tháng cùng hợp đồng/kỳ; không
 
 
 Kiểm đợt 6 ngày 13/12/2026: 63/63 unit (10 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome; build hai phía và lint đạt. Preflight schema thử replacementReady=true, backendSchemaReady=true. Đã xem ảnh 360px; chỉ bản C còn nợ, A/B giữ tổng gốc và nợ 0.
+
+
+## Tuần 7 đợt 7 — Hoàn tác cọc và kiểm môi trường, ngày 13/12/2026
+
+Tiếp tục TK-04/05, TD-03/04/08 và PI 3.1–3.4 theo H01. Đã triển khai hoàn tác toàn bộ một giao dịch nhận cọc hoặc bù nợ từ cọc ghi nhầm trước quyết toán. Không sửa/xóa giao dịch gốc, không chuyển tiền ngân hàng và không mở lại khoản hoàn cọc/hợp đồng đã quyết toán.
+
+POST /admin/contracts/:id/deposit-events/:eventId/reverse chỉ ADMIN, body {idempotencyKey UUID, note 3–500}. Khóa phòng → hợp đồng → hóa đơn → phiếu thu trong transaction READ COMMITTED. Đảo nhận cọc chỉ khi cọc còn giữ đủ khoản gốc; nếu đã dùng bù nợ phải đảo khoản bù trước. Đảo bù nợ đánh dấu Payment deposit đã hoàn tác, khôi phục công nợ và cộng lại cọc còn giữ cùng transaction; dashboard đã lọc khoản thu hoàn tác. Cùng key/nội dung trả cùng sự kiện, đổi nội dung hoặc đảo lần hai bị chặn. Sự kiện gốc không thuộc hợp đồng trả 404. Không đảo checkout, payment_reversed hoặc settlement_confirmed qua endpoint này.
+
+Migration DepositReversal1797152000000 thêm financial_events.reverses_event_id nullable UNIQUE, FK tự tham chiếu ON DELETE RESTRICT; một giao dịch gốc tối đa một giao dịch đảo. Hai loại mới deposit_receipt_reversed và deposit_application_reversed. Cọc thực nhận hợp lệ = tổng deposit_received − tổng deposit_receipt_reversed; cọc bù nợ hợp lệ = tổng deposit_applied − tổng deposit_application_reversed; cọc còn giữ = nhận hợp lệ − bù hợp lệ − đã hoàn. contracts.deposit_received cập nhật theo nhận hợp lệ. Nhật ký vẫn giữ tổng gốc để đối soát. down chặn nếu đã có giao dịch đảo. Không thêm bảng: 28 nghiệp vụ + 2 kỹ thuật.
+
+UI Cọc / Quyết toán hiển thị nút hoàn tác trên giao dịch đủ điều kiện, bắt buộc nhập lý do mới và xác nhận đã đối chiếu. Giao dịch gốc hiện Đã hoàn tác, giao dịch đảo hiện ID gốc; sau tải lại vẫn giữ chuỗi và số dư. Ví dụ mô phỏng: nhận 1.000.000, bù 655.000, cọc còn 345.000; đảo bù khôi phục cọc 1.000.000 và nợ 655.000; đảo nhận đưa cọc hợp lệ về 0, nợ vẫn 655.000. Không cho đảo nhận trước khi khôi phục phần đã bù.
+
+SMTP: phát hiện mã cũ chỉ log Queued/DEV MAIL, chưa gửi thư và từng ghi token reset vào log. Đã thay bằng Nodemailer transport thực, TLS bắt buộc, timeout hữu hạn, nội dung thuần văn bản; không log email người nhận, token, thông tin đăng nhập hoặc lỗi provider thô. Thiếu cấu hình thì cảnh báo chưa gửi, không báo đã xếp hàng giả. Lỗi gửi giữ phản hồi quên mật khẩu chung; SMTP chấp nhận thư không phải bằng chứng thư đã vào inbox. Ba unit test mock kiểm gửi/TLS, thiếu cấu hình không lộ token và lỗi provider được xử lý. Chưa gửi email ra ngoài trong đợt này vì SMTP_USER/SMTP_PASS trống.
+
+AI: kiểm LlmClientService với Gemini/gemini-2.5-flash thật bằng câu hỏi giá nước mô phỏng, không gửi dữ liệu khách/CCCD và không in khóa. Provider trả HTTP 403; chưa tới bước tool-call thành công, chưa nghiệm thu AI thật. Không suy chắc nguyên nhân là khóa sai/quota: cần đối chiếu quyền project/provider và khóa hợp lệ. Bằng chứng tasks/week7-provider-check.json; script backend/test/week7-provider-check.cjs chỉ thử dữ liệu giả, dùng cấu hình cục bộ, không gửi email.
+
+Hosting: CUA inventory không có browser/app và báo native pipe/browser access host unavailable; không có connector Render/Aiven phù hợp. DB trong cấu hình hiện có là localhost, không dùng thay cho DB hosting. Đã yêu cầu người dùng kết nối quản trị hoặc chỉ đường dẫn cấu hình cục bộ, không yêu cầu dán mật khẩu vào chat. Chưa có backup/migration hosting; không merge main tự deploy. Bản mới cần thêm migration 1797152000000 sau sáu migration tuần 7 trước.
+
+Kiểm đạt: 66/66 unit (11 suite), 14/14 E2E tuần 7 (4 suite), 4 nhóm UI Chrome 360/1280; build hai phía/lint đạt, preflight depositReversalReady=true trên DB thử. E2E kiểm quyền, đảo bù đồng thời, chặn đảo nhận khi cọc đã dùng, chặn lặp, nhận/bù lại rồi quyết toán đúng số còn giữ. SMTP chỉ kiểm mock, không tính là gửi email thật. Audit dependency production hiện 3 moderate, 0 high/critical; giữ TD-06 để đánh giá, không chạy audit fix --force. Đây không phải chứng nhận bảo mật.
+
+Bằng chứng tasks/week7-deposit-reversal-*.json, week7-provider-check.json, week7-production-dependency-audit.json; ảnh report/images/week7-deposit-reversal. Dữ liệu nghiệp vụ đều mô phỏng. TD-03/04 đã có hoàn tác nhận/bù cọc cơ bản; còn chuyển cọc gia hạn, điều chỉnh kỳ đã chốt và kiểm sâu tuần 8. TD-08 bị chặn bởi Gemini 403, SMTP credentials và quyền quản trị hosting. Tuần 7 chưa hoàn tất toàn bộ; Markdown đã cập nhật, Word chưa xuất lại.
+
+
+Kiểm hosting chỉ đọc 13/12/2026: lần đầu timeout 30 giây, thử lại đạt giá nước công khai và chi tiết phòng 15.000 đồng/phòng/tháng. Bằng chứng tasks/week7-hosting-public-check.json; không suy đã nâng schema hoặc triển khai tuần 7 từ kiểm công khai này.
