@@ -4,6 +4,7 @@
   "httpStatus": 200,
   "accepted": true,
   "recipientConfirmedByUser": true,
-  "inboxReceiptConfirmed": false,
-  "hostingMailConfigured": false
+  "inboxReceiptConfirmed": true,
+  "hostingMailConfigured": false,
+  "inboxConfirmationSource": "User confirmed receipt in chat"
 }

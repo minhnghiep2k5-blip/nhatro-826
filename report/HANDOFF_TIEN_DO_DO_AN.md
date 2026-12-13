@@ -1,3 +1,8 @@
+## Xác nhận nhận email thử — 13/12/2026
+
+- Người dùng xác nhận đã nhận thư thử Resend. Đã cập nhật tasks/week7-resend-live-check.json: inboxReceiptConfirmed=true. Đây là kiểm gửi từ máy cục bộ qua HTTPS; chưa nghiệm thu forgot-password trên hosting.
+- Kiểm file private trên ổ đĩa: CA tồn tại, SMTP nhầm đã bỏ, provider Resend và người nhận đúng, có khóa. IDE đang giữ buffer cũ gây save conflict; cần bỏ buffer cũ và mở lại bản trên đĩa, không ghi đè.
+
 ## Gửi thử Resend thành công — 13/12/2026
 
 - Theo yêu cầu rõ ràng của người dùng, dùng khóa hiện tại trong file private để gửi một thư kiểm thử đến hộp thư đã xác nhận. Resend trả HTTP 200 và message ID; dùng idempotency key để tránh gửi lặp.
