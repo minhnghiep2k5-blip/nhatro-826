@@ -182,3 +182,10 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Đã áp dụng đúng 7 migration tuần 7 trên Aiven. Kiểm sau nâng: `backendSchemaReady=true`; số dòng của 25 bảng nghiệp vụ cũ giữ nguyên; giá nước per_room 15000. Không chạy seed hoặc migration giá nước cũ.
 - Backend/frontend build đạt. Bằng chứng: `tasks/week7-hosting-migration-result.json`, `tasks/week7-hosting-preflight-ready.json`, `tasks/week7-hosting-data-check.json`.
 - CSDL đã sẵn sàng để triển khai. Render đang Suspend, cần Resume và Deploy latest commit sau khi push main; chưa xác nhận bản mới chạy online. AI/SMTP chưa nghiệm thu; các hạng mục tuần 7 khác giữ trạng thái đang theo dõi.
+
+## Kiểm tra sau Resume/Live — 13/12/2026
+
+- Sau người dùng báo Live, API /pricing và /rooms trả 200; kiểm giá nước công khai và chi tiết phòng đạt 15.000 đồng/phòng/tháng.
+- Hai route POST settlement-preview và deposit-events/reverse trả 401 khi chưa xác thực. Đây là kiểm tồn tại route và chặn truy cập, không phải nghiệm thu giao dịch.
+- Frontend Vercel có bundle quyết toán/đảo cọc và liên kết hóa đơn thay thế tuần 7. Trang chủ 360/1280px không có pageerror hoặc tràn ngang; đã xem ảnh mobile.
+- Bằng chứng: tasks/week7-hosting-live-check.json và tasks/week7-hosting-browser-check.json. Chưa đối chiếu revision backend từ dashboard, chưa kiểm nghiệp vụ có đăng nhập trên hosting; AI/SMTP vẫn chưa nghiệm thu.

@@ -1,3 +1,10 @@
+## Kiểm tra sau Resume/Live — 13/12/2026
+
+- Sau người dùng báo Live, API /pricing và /rooms trả 200; kiểm giá nước công khai và chi tiết phòng đạt 15.000 đồng/phòng/tháng.
+- Hai route POST settlement-preview và deposit-events/reverse trả 401 khi chưa xác thực. Đây là kiểm tồn tại route và chặn truy cập, không phải nghiệm thu giao dịch.
+- Frontend Vercel có bundle quyết toán/đảo cọc và liên kết hóa đơn thay thế tuần 7. Trang chủ 360/1280px không có pageerror hoặc tràn ngang; đã xem ảnh mobile.
+- Bằng chứng: tasks/week7-hosting-live-check.json và tasks/week7-hosting-browser-check.json. Chưa đối chiếu revision backend từ dashboard, chưa kiểm nghiệp vụ có đăng nhập trên hosting; AI/SMTP vẫn chưa nghiệm thu.
+
 ## Nâng CSDL hosting tuần 7 — 13/12/2026
 
 - Người dùng đã Suspend Render; xác minh API trả 503 cùng thông báo suspended.

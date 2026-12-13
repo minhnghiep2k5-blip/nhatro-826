@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-13",
+  "environment": "production",
+  "checks": [
+    {
+      "path": "/pricing",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/rooms",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/admin/contracts/0/settlement-preview",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "path": "/admin/contracts/0/deposit-events/0/reverse",
+      "method": "POST",
+      "status": 401
+    }
+  ],
+  "authenticatedWorkflowsChecked": false,
+  "frontendChunks": [
+    {
+      "chunk": "contract-D1EgLMRO.js",
+      "depositReversal": true,
+      "settlement": true,
+      "replacement": false
+    },
+    {
+      "chunk": "billing-QNlf2aQo.js",
+      "depositReversal": false,
+      "settlement": false,
+      "replacement": true
+    }
+  ],
+  "frontendWeek7Verified": true
+}

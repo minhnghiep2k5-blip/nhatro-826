@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-13",
+  "environment": "production public homepage",
+  "checks": [
+    {
+      "width": 1280,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "headings": [
+        "Tìm một căn phòng.Bắt đầu cuộc sống mới."
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "width": 360,
+      "title": "Nhà trọ 826 – Phòng cho thuê tại Thái Nguyên",
+      "headings": [
+        "Tìm một căn phòng.Bắt đầu cuộc sống mới."
+      ],
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": []
+}
