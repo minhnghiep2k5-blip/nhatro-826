@@ -1,3 +1,9 @@
+## Gửi thử Resend thành công — 13/12/2026
+
+- Theo yêu cầu rõ ràng của người dùng, dùng khóa hiện tại trong file private để gửi một thư kiểm thử đến hộp thư đã xác nhận. Resend trả HTTP 200 và message ID; dùng idempotency key để tránh gửi lặp.
+- Bằng chứng tasks/week7-resend-live-check.json. Chỉ xác nhận nhà cung cấp đã chấp nhận, chưa xác nhận thư đến hộp thư. Gửi từ máy cục bộ qua HTTPS, chưa phải luồng đặt lại mật khẩu trên hosting.
+- Mã tích hợp đã ở main f03a6e3; Render còn cần MAIL_PROVIDER=resend, RESEND_API_KEY, MAIL_FROM. Không đưa khóa hoặc message ID vào Git.
+
 ## Bổ sung Resend HTTPS — 13/12/2026
 
 - MailService hỗ trợ MAIL_PROVIDER=resend, RESEND_API_KEY, MAIL_FROM để gửi đặt lại mật khẩu qua HTTPS; giữ SMTP. Timeout 20 giây, không theo redirect, không log bí mật/lỗi thô; phản hồi public không thay đổi.

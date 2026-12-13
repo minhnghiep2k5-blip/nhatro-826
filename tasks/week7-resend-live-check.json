@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-13",
+  "environment": "local process to Resend HTTPS",
+  "httpStatus": 200,
+  "accepted": true,
+  "recipientConfirmedByUser": true,
+  "inboxReceiptConfirmed": false,
+  "hostingMailConfigured": false
+}
