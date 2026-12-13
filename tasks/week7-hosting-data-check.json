@@ -1,0 +1,10 @@
+{
+  "existingBusinessTablesUnchanged": 25,
+  "water": [
+    {
+      "method": "per_room",
+      "price": 15000
+    }
+  ],
+  "noSeedRun": true
+}

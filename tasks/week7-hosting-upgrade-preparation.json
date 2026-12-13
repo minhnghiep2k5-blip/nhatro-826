@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-13",
+  "tlsVerified": true,
+  "remoteTableCount": 26,
+  "remoteMigrations": [
+    "InitSchema1764000000000"
+  ],
+  "duplicateOpenRequests": 0,
+  "duplicateActiveContracts": 0,
+  "duplicateSuccessors": 0,
+  "remoteSchemaReady": false,
+  "backupBytes": 73259,
+  "backupSha256": "86a00d341027f0b34bc09f4d836d74a478bbd9d16c111cfd834e16cb62220318",
+  "restoreVerified": true,
+  "restoredTableCount": 26,
+  "rehearsedMigrations": [
+    "ReservationOwnership1796992000000",
+    "PlannedRenewal1796993000000",
+    "RoomMonthWater1797070000000",
+    "DepositSettlement1797071000000",
+    "PaymentReversal1797150000000",
+    "InvoiceReplacement1797151000000",
+    "DepositReversal1797152000000"
+  ],
+  "remoteMigrationsApplied": false,
+  "deployed": false,
+  "nextStep": "Arrange application write pause, refresh backup, recheck preflight, apply reviewed migrations and deploy. AI/SMTP remain unverified."
+}

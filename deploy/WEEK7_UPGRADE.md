@@ -58,3 +58,12 @@ Tham chiếu cấu hình transport: [Nodemailer SMTP](https://nodemailer.com/smt
 4. Kết nối lại browser quản trị Render/Aiven, hoặc cung cấp quyền API hiện hữu trong file riêng. Hiện CUA và CLI quản trị không dùng được. Chưa có quyền chạy upgrade/deploy, không merge main khi schema chưa sẵn sàng.
 
 Sau khi người dùng bổ sung, đọc cấu hình riêng trong tiến trình, không in giá trị; kiểm provider, xác minh backup và preflight, nâng schema theo thứ tự rồi deploy backend/frontend đồng bộ. Không tự sửa/xóa dữ liệu hoặc seed hosting để vượt lỗi.
+
+
+## Nâng CSDL hosting tuần 7 — 13/12/2026
+
+- Người dùng đã Suspend Render; xác minh API trả 503 cùng thông báo suspended.
+- Đã tạo backup mới qua VERIFY_IDENTITY, khôi phục vào DB cục bộ riêng và đối chiếu số dòng đủ 26 bảng trước nâng cấp. Backup và CA chỉ lưu `.local/`, không đưa Git.
+- Đã áp dụng đúng 7 migration tuần 7 trên Aiven. Kiểm sau nâng: `backendSchemaReady=true`; số dòng của 25 bảng nghiệp vụ cũ giữ nguyên; giá nước per_room 15000. Không chạy seed hoặc migration giá nước cũ.
+- Backend/frontend build đạt. Bằng chứng: `tasks/week7-hosting-migration-result.json`, `tasks/week7-hosting-preflight-ready.json`, `tasks/week7-hosting-data-check.json`.
+- CSDL đã sẵn sàng để triển khai. Render đang Suspend, cần Resume và Deploy latest commit sau khi push main; chưa xác nhận bản mới chạy online. AI/SMTP chưa nghiệm thu; các hạng mục tuần 7 khác giữ trạng thái đang theo dõi.

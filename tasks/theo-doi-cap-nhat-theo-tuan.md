@@ -167,3 +167,12 @@ Probe Gemini dùng endpoint Vertex Express. Đã đọc phản hồi lỗi dư�
 Đã tạo .local/hosting-week7.env nếu chưa tồn tại, có các trường Aiven/SMTP/Render trống để người dùng điền trên máy. Git check-ignore xác nhận file bị bỏ qua; không ghi giá trị vào chat/Git. Không nạp file hoặc chạy migration/gửi email khi thiếu cấu hình. Đã hỏi người dùng bật API và bổ sung thông tin tại file; đây là thiếu quyền/kết nối, không phải chờ duyệt sửa mã. Giữ nhánh week7-integration, chưa triển khai hosting hoặc gửi thư thật. Không đánh dấu TD-08/tuần 7 hoàn tất.
 
 Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnostics.cjs và provider-diagnostics.test.cjs. Chỉ có kiểm chẩn đoán mới; không báo chạy lại toàn bộ E2E/build trong lượt này.
+
+
+## Nâng CSDL hosting tuần 7 — 13/12/2026
+
+- Người dùng đã Suspend Render; xác minh API trả 503 cùng thông báo suspended.
+- Đã tạo backup mới qua VERIFY_IDENTITY, khôi phục vào DB cục bộ riêng và đối chiếu số dòng đủ 26 bảng trước nâng cấp. Backup và CA chỉ lưu `.local/`, không đưa Git.
+- Đã áp dụng đúng 7 migration tuần 7 trên Aiven. Kiểm sau nâng: `backendSchemaReady=true`; số dòng của 25 bảng nghiệp vụ cũ giữ nguyên; giá nước per_room 15000. Không chạy seed hoặc migration giá nước cũ.
+- Backend/frontend build đạt. Bằng chứng: `tasks/week7-hosting-migration-result.json`, `tasks/week7-hosting-preflight-ready.json`, `tasks/week7-hosting-data-check.json`.
+- CSDL đã sẵn sàng để triển khai. Render đang Suspend, cần Resume và Deploy latest commit sau khi push main; chưa xác nhận bản mới chạy online. AI/SMTP chưa nghiệm thu; các hạng mục tuần 7 khác giữ trạng thái đang theo dõi.

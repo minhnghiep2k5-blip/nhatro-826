@@ -1,3 +1,18 @@
+## Nâng CSDL hosting tuần 7 — 13/12/2026
+
+- Người dùng đã Suspend Render; xác minh API trả 503 cùng thông báo suspended.
+- Đã tạo backup mới qua VERIFY_IDENTITY, khôi phục vào DB cục bộ riêng và đối chiếu số dòng đủ 26 bảng trước nâng cấp. Backup và CA chỉ lưu `.local/`, không đưa Git.
+- Đã áp dụng đúng 7 migration tuần 7 trên Aiven. Kiểm sau nâng: `backendSchemaReady=true`; số dòng của 25 bảng nghiệp vụ cũ giữ nguyên; giá nước per_room 15000. Không chạy seed hoặc migration giá nước cũ.
+- Backend/frontend build đạt. Bằng chứng: `tasks/week7-hosting-migration-result.json`, `tasks/week7-hosting-preflight-ready.json`, `tasks/week7-hosting-data-check.json`.
+- CSDL đã sẵn sàng để triển khai. Render đang Suspend, cần Resume và Deploy latest commit sau khi push main; chưa xác nhận bản mới chạy online. AI/SMTP chưa nghiệm thu; các hạng mục tuần 7 khác giữ trạng thái đang theo dõi.
+
+## Cập nhật kết nối Aiven và sao lưu — 13/12/2026
+
+- Đã nhận CA, lưu trong `.local/aiven-ca.pem` bị Git bỏ qua; kết nối Aiven xác minh TLS thành công. Không đưa thông tin xác thực vào báo cáo.
+- Hosting có 26 bảng; migrations chỉ ghi InitSchema1764000000000. Preflight không phát hiện yêu cầu mở/hợp đồng active/successor trùng; chưa đủ schema tuần 7.
+- Đã dùng mysqldump với VERIFY_IDENTITY, sao lưu ở `.local/backups/`; khôi phục đủ 26 bảng vào DB thử riêng và chạy thành công 7 migration tuần 7 trên bản sao. Không chạy migration giá nước cũ.
+- Bằng chứng: `tasks/week7-hosting-upgrade-preparation.json`. Hosting chưa bị sửa; chưa deploy. Cần bố trí tạm dừng ghi của ứng dụng, làm mới backup/preflight trước nâng bản thật; AI/SMTP vẫn còn chặn như trước.
+
 ## Kiểm điểm chặn môi trường — 13/12/2026
 
 Đã kiểm lại công cụ: CUA vẫn không có app/browser, native pipe/browser access host unavailable; không có CLI gcloud/avn/render hoặc biến môi trường quản trị tương ứng. Chỉ tìm thấy backend/.env với DB localhost, SMTP_USER/PASS trống. Không dùng kết nối cục bộ để chạy migration hosting.

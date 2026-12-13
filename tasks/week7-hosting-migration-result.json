@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-13",
+  "tlsVerified": true,
+  "backupVerified": true,
+  "backupSha256": "921292a846fccce413b2afebb254c6374fd74b5ff3b1e954b5c647a0bfed3397",
+  "applied": [
+    "ReservationOwnership1796992000000",
+    "PlannedRenewal1796993000000",
+    "RoomMonthWater1797070000000",
+    "DepositSettlement1797071000000",
+    "PaymentReversal1797150000000",
+    "InvoiceReplacement1797151000000",
+    "DepositReversal1797152000000"
+  ],
+  "remoteMigrationsApplied": true,
+  "deployed": false
+}
