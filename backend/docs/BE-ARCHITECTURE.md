@@ -31,7 +31,7 @@ graph TB
         Storage[File Storage<br/>Public Rooms / Private CCCD & Proofs]
         PDF[PDF Generator<br/>Contracts & Invoices]
         LLM[LLM API<br/>Gemini / OpenAI]
-        Mail[SMTP Mailer<br/>Reset Password]
+        Mail[SMTP / Resend HTTPS<br/>Reset Password]
     end
 
     React -->|HTTPS / REST / SSE| Middleware

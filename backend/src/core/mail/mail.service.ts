@@ -14,8 +14,10 @@ export class MailService {
     const user = this.config.get<string>('mail.user', '');
     const pass = this.config.get<string>('mail.pass', '');
     const from = this.config.get<string>('mail.from', '');
-    if (!host || !user || !pass || !from) {
-      this.logger.warn('SMTP is not configured; reset message was not sent');
+    const provider = this.config.get<string>('mail.provider', 'smtp');
+    const apiKey = this.config.get<string>('mail.apiKey', '');
+    if (!from || (provider === 'resend' ? !apiKey : !host || !user || !pass)) {
+      this.logger.warn('Mail is not configured; reset message was not sent');
       return;
     }
     const port = this.config.get<number>('mail.port', 587);
@@ -26,6 +28,30 @@ export class MailService {
         .trim();
       const resetUrl = new URL('/reset-password', base);
       resetUrl.searchParams.set('token', resetToken);
+      const subject = 'Nhà trọ 826 — Đặt lại mật khẩu';
+      const text = `Xin chào ${fullName},\n\nBạn đã yêu cầu đặt lại mật khẩu. Mở liên kết sau trong vòng 15 phút:\n${resetUrl.toString()}\n\nNếu bạn không yêu cầu, hãy bỏ qua thư này. Không chia sẻ liên kết cho người khác.`;
+      if (provider === 'resend') {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          redirect: 'error',
+          signal: AbortSignal.timeout(20000),
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ from, to: [toEmail], subject, text }),
+        });
+        if (!response.ok) {
+          this.logger.error('Resend did not accept reset message');
+          return;
+        }
+        this.logger.log('Resend accepted reset message');
+        return;
+      }
+      if (provider !== 'smtp') {
+        this.logger.error('Unsupported mail provider');
+        return;
+      }
       const transport = nodemailer.createTransport({
         host,
         port,
@@ -43,8 +69,8 @@ export class MailService {
       const result = await transport.sendMail({
         from,
         to: toEmail,
-        subject: 'Nhà trọ 826 — Đặt lại mật khẩu',
-        text: `Xin chào ${fullName},\n\nBạn đã yêu cầu đặt lại mật khẩu. Mở liên kết sau trong vòng 15 phút:\n${resetUrl.toString()}\n\nNếu bạn không yêu cầu, hãy bỏ qua thư này. Không chia sẻ liên kết cho người khác.`,
+        subject,
+        text,
       });
       if (!result.accepted?.length) {
         this.logger.error('SMTP did not accept reset message');
@@ -54,7 +80,7 @@ export class MailService {
     } catch {
       // Keep the public forgot-password response uniform; never log token,
       // recipient, SMTP credentials, message content or raw provider errors.
-      this.logger.error('SMTP reset delivery failed');
+      this.logger.error('Mail reset delivery failed');
     }
   }
 }

@@ -1,3 +1,10 @@
+## Bổ sung Resend HTTPS — 13/12/2026
+
+- MailService hỗ trợ MAIL_PROVIDER=resend, RESEND_API_KEY, MAIL_FROM để gửi đặt lại mật khẩu qua HTTPS; giữ SMTP. Timeout 20 giây, không theo redirect, không log bí mật/lỗi thô; phản hồi public không thay đổi.
+- 68/68 unit tests (11 suites), build backend và eslint các file sửa đạt. Bằng chứng tasks/week7-resend-unit-result.json.
+- File private trên ổ đĩa chưa có RESEND_API_KEY khi kiểm; đã hỏi người dùng lưu lại đúng file. Chưa gửi email thật, chưa xác nhận hộp thư nhận. Hosting cần thêm ba biến Resend trong Render Environment; cấu hình private cục bộ không tự đồng bộ lên Render.
+- Gemini vẫn chặn như ghi nhận trước; không đánh dấu nghiệm thu toàn bộ tuần 7.
+
 ## Kiểm nghiệp vụ có đăng nhập và chẩn đoán AI/email — 13/12/2026
 
 - Đăng nhập quản trị hosting qua API và Chrome thành công. Dashboard, báo cáo doanh thu, chi tiết hợp đồng/hóa đơn trả 200; xem trước quyết toán và phân bổ nước trả 201. Không ghi giao dịch tài chính.

@@ -105,3 +105,65 @@ describe('Password reset SMTP', () => {
     );
   });
 });
+
+describe('Password reset Resend HTTPS', () => {
+  afterEach(() => jest.restoreAllMocks());
+  const make = () =>
+    new MailService(
+      new ConfigService({
+        mail: {
+          provider: 'resend',
+          apiKey: 'synthetic-key',
+          from: 'sender@example.invalid',
+        },
+        app: { corsOrigin: 'https://example.invalid' },
+      }),
+    );
+  it('sends reset mail through HTTPS without SMTP', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ id: 'test-id' }), { status: 200 }),
+      );
+    await make().sendPasswordResetEmail(
+      'test@example.invalid',
+      'Test',
+      'test-token',
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.resend.com/emails',
+      expect.objectContaining({
+        method: 'POST',
+        redirect: 'error',
+        signal: expect.any(AbortSignal) as unknown,
+        headers: expect.objectContaining({
+          Authorization: 'Bearer synthetic-key',
+        }) as unknown,
+        body: expect.stringContaining(
+          'reset-password?token=test-token',
+        ) as unknown,
+      }),
+    );
+  });
+  it('contains provider failures without logging sensitive response bodies', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response('private@example.invalid secret-token', { status: 403 }),
+      );
+    const error = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    await expect(
+      make().sendPasswordResetEmail(
+        'private@example.invalid',
+        'Test',
+        'secret-token',
+      ),
+    ).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    expect(JSON.stringify(error.mock.calls)).not.toMatch(
+      /private@|secret-token/,
+    );
+  });
+});

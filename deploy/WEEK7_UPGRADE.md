@@ -67,3 +67,9 @@ Sau khi người dùng bổ sung, đọc cấu hình riêng trong tiến trình,
 - Đã áp dụng đúng 7 migration tuần 7 trên Aiven. Kiểm sau nâng: `backendSchemaReady=true`; số dòng của 25 bảng nghiệp vụ cũ giữ nguyên; giá nước per_room 15000. Không chạy seed hoặc migration giá nước cũ.
 - Backend/frontend build đạt. Bằng chứng: `tasks/week7-hosting-migration-result.json`, `tasks/week7-hosting-preflight-ready.json`, `tasks/week7-hosting-data-check.json`.
 - CSDL đã sẵn sàng để triển khai. Render đang Suspend, cần Resume và Deploy latest commit sau khi push main; chưa xác nhận bản mới chạy online. AI/SMTP chưa nghiệm thu; các hạng mục tuần 7 khác giữ trạng thái đang theo dõi.
+
+## Email HTTPS qua Resend — 13/12/2026
+
+Backend hỗ trợ MAIL_PROVIDER=resend, RESEND_API_KEY và MAIL_FROM; SMTP cũ vẫn được hỗ trợ với MAIL_PROVIDER=smtp. Đặt biến trong Render > Environment để áp dụng cho hosting; file .local/hosting-week7.env chỉ dùng trên máy. Không đưa khóa vào Git.
+
+Dùng onboarding@resend.dev chỉ gửi thử đến email đăng ký Resend; gửi cho khách thuê cần tên miền đã xác minh. API: https://resend.com/docs/api-reference/emails/send-email . Request HTTPS timeout 20 giây, không theo redirect, không log khóa/nội dung trả về/token đặt lại mật khẩu. Chưa xác nhận gửi/nhận thật khi chưa có khóa khả dụng; phản hồi forgot-password vẫn không tiết lộ tài khoản tồn tại.
