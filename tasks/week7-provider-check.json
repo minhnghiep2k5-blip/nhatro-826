@@ -20,5 +20,5 @@
     "category": "API_NOT_ENABLED"
   },
   "status": "blocked",
-  "reason": "Provider HTTP 403"
+  "reason": "Provider HTTP 403 (API_NOT_ENABLED)"
 }

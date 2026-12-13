@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-13",
+  "environment": "production",
+  "browserLoginPassed": true,
+  "financialWrites": false,
+  "checks": [
+    {
+      "path": "/admin/contracts",
+      "loaded": true,
+      "rows": 10
+    },
+    {
+      "path": "/admin/invoices",
+      "loaded": true,
+      "rows": 10
+    },
+    {
+      "settlementDialogVisible": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-13",
+  "environment": "production",
+  "loginSucceeded": true,
+  "financialWrites": false,
+  "checks": [
+    {
+      "route": "/admin/dashboard/summary",
+      "status": 200,
+      "dataKeys": [
+        "rooms",
+        "currentMonth",
+        "debts",
+        "contractsExpiringSoon",
+        "pendingRentalRequests",
+        "flaggedChatMessages"
+      ]
+    },
+    {
+      "route": "/admin/reports/revenue?year=2026",
+      "status": 200,
+      "dataKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "route": "/admin/contracts/:id",
+      "status": 200,
+      "dataKeys": [
+        "id",
+        "code",
+        "roomId",
+        "room",
+        "rentalRequestId",
+        "startDate",
+        "endDate",
+        "monthlyRent",
+        "deposit",
+        "depositReceived",
+        "billingDay",
+        "paymentDueDays",
+        "electricStartReading",
+        "waterStartReading",
+        "occupants",
+        "terms",
+        "status",
+        "terminatedAt",
+        "depositRefund",
+        "terminationNote",
+        "parentContractId",
+        "tenants",
+        "services",
+        "createdAt"
+      ]
+    },
+    {
+      "route": "/admin/invoices/:id",
+      "status": 200,
+      "dataKeys": [
+        "id",
+        "code",
+        "contractId",
+        "roomId",
+        "room",
+        "period",
+        "type",
+        "subtotal",
+        "discountAmount",
+        "totalAmount",
+        "paidAmount",
+        "remainingAmount",
+        "status",
+        "issuedAt",
+        "dueDate",
+        "note",
+        "cancelReason",
+        "replacesInvoiceId",
+        "createdAt",
+        "items",
+        "replacesInvoice",
+        "replacementInvoice",
+        "payments"
+      ]
+    },
+    {
+      "route": "/admin/contracts/:id/settlement-preview",
+      "status": 201,
+      "dataKeys": [
+        "contractId",
+        "code",
+        "roomId",
+        "status",
+        "checkoutDate",
+        "agreedDeposit",
+        "depositReceived",
+        "depositApplied",
+        "depositRefunded",
+        "depositBalance",
+        "totalDebt",
+        "ready",
+        "issues",
+        "missingPeriods",
+        "version",
+        "invoices",
+        "events"
+      ]
+    },
+    {
+      "route": "/admin/room-month-charges/preview",
+      "status": 201,
+      "dataKeys": [
+        "id",
+        "roomId",
+        "roomCode",
+        "period",
+        "version",
+        "totalAmount",
+        "status",
+        "ready",
+        "issues",
+        "allocations"
+      ]
+    }
+  ]
+}

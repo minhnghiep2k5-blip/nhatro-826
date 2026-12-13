@@ -183,3 +183,12 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Hai route POST settlement-preview và deposit-events/reverse trả 401 khi chưa xác thực. Đây là kiểm tồn tại route và chặn truy cập, không phải nghiệm thu giao dịch.
 - Frontend Vercel có bundle quyết toán/đảo cọc và liên kết hóa đơn thay thế tuần 7. Trang chủ 360/1280px không có pageerror hoặc tràn ngang; đã xem ảnh mobile.
 - Bằng chứng: tasks/week7-hosting-live-check.json và tasks/week7-hosting-browser-check.json. Chưa đối chiếu revision backend từ dashboard, chưa kiểm nghiệp vụ có đăng nhập trên hosting; AI/SMTP vẫn chưa nghiệm thu.
+
+## Kiểm nghiệp vụ có đăng nhập và chẩn đoán AI/email — 13/12/2026
+
+- Đăng nhập quản trị hosting qua API và Chrome thành công. Dashboard, báo cáo doanh thu, chi tiết hợp đồng/hóa đơn trả 200; xem trước quyết toán và phân bổ nước trả 201. Không ghi giao dịch tài chính.
+- Trình duyệt mở danh sách hợp đồng/hóa đơn và hộp thoại Cọc / Quyết toán, không có pageerror. Bằng chứng: tasks/week7-hosting-authenticated-check.json, tasks/week7-hosting-admin-browser-check.json. Đây chưa phải kiểm toàn bộ luồng ghi thu tiền/hoàn tác trên production.
+- Chat public với câu hỏi mô phỏng trả đúng nước 15.000 đồng/phòng/tháng; chưa chứng minh Gemini thực thi. Probe khóa cục bộ vẫn 403 API_NOT_ENABLED.
+- Phát hiện SMTP trong file private điền nhầm kết nối MySQL Aiven; kiểm protocol thất bại EPROTOCOL. Đã xóa các trường SMTP sai trong file private, giữ nguyên DB. Chưa gửi thư.
+- Render Free chặn cổng SMTP 25/465/587: https://render.com/articles/can-i-send-email-over-smtp-from-render . Cần cấu hình nhà cung cấp email qua HTTPS hoặc đổi phương án hosting; không tự nâng gói trả phí. Đang chờ người dùng chỉ định hộp thư nhận thử.
+- AI/email chưa nghiệm thu; cần bật API đúng project Google và cấp cấu hình dịch vụ email đúng. Bằng chứng: tasks/week7-hosting-ai-mail-check.json và tasks/week7-smtp-connection-check.json.

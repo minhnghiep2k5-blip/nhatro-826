@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-13",
+  "environment": "production",
+  "syntheticQuestion": true,
+  "httpStatus": 200,
+  "waterPriceCorrect": true,
+  "geminiExecutionVerified": false,
+  "localGeminiProbe": "403 API_NOT_ENABLED",
+  "smtp": {
+    "misconfiguredAsDatabase": true,
+    "invalidSmtpFieldsCleared": true,
+    "sent": false,
+    "renderFreeBlocksStandardSmtpPorts": true,
+    "requires": "HTTPS email provider credentials and verified sender/recipient"
+  }
+}
