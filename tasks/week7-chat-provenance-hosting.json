@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "httpStatus": 200,
+  "responseSource": "llm",
+  "providerAttempted": true,
+  "providerFailed": false,
+  "waterCorrect": true
+}

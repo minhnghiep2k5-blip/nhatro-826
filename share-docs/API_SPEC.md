@@ -1197,3 +1197,9 @@ Quên mật khẩu nay dùng SMTP thực khi đủ cấu hình; phản hồi chu
 ### Metadata chatbot — cập nhật 15/12/2026
 
 Bản ghi assistant mới thêm responseSource: llm/database-local/database-fallback/privacy-guard/insufficient-information; providerAttempted và providerFailed là boolean. Giữ functionCalls/suggestedRoomIds/kbIds. Trường này hỗ trợ đối chiếu nguồn câu trả lời, không chứng nhận độ đúng; bản ghi cũ có thể thiếu, không suy fallback từ token null. Không đưa exception hoặc khóa provider vào metadata. API public không đổi.
+
+### Chuyển cọc sang gia hạn — 15/12/2026
+
+POST /admin/contracts/:id/deposit-transfers (admin): {targetContractId, amount, expectedVersion, note, idempotencyKey}. amount nguyên dương, note 3–500 ký tự, idempotencyKey UUID, expectedVersion SHA256 từ preview nguồn. Chỉ ended → active là successor trực tiếp cùng phòng/người đại diện/ngày kế tiếp. Preview nguồn phải ready (đủ kỳ, không nợ/nháp); không vượt dư nguồn hoặc cọc thỏa thuận còn nhận ở đích. 201 trả id nguồn, targetEventId và số dư nguồn mới; replay cùng mã/nội dung trả cùng kết quả; 409 khi sai trạng thái, stale version, vượt số dư hoặc mã trùng khác nội dung. Khách thường 403. Không tạo payment hoặc đổi trạng thái hợp đồng/phòng.
+
+Preview thêm depositTransferredIn, depositTransferredOut, renewalTarget ({id,code}|null). depositReceived gồm nhận tiền và chuyển vào trừ đảo nhận; depositBalance trừ thêm chuyển đi. Hai sự kiện deposit_transfer_in/out ghi nguyên tử; target lưu sourceContractId trong response_json, source lưu targetContractId/targetEventId. Chưa có API đảo chuyển.

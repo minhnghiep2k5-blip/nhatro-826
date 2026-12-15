@@ -6,6 +6,8 @@ import { formatVnd, getErrorMessage } from "@/shared/utils";
 import { settlementService } from "../services/settlement.service";
 import { billingService } from "../services/billing.service";
 const eventLabels: Record<string, string> = {
+  deposit_transfer_in: "Nhận cọc chuyển từ hợp đồng trước",
+  deposit_transfer_out: "Chuyển cọc sang hợp đồng gia hạn",
   payment_reversed: "Hoàn tác khoản thu (không đổi cọc)",
   deposit_receipt_reversed: "Hoàn tác nhận cọc",
   deposit_application_reversed: "Hoàn tác bù nợ từ cọc",
@@ -51,6 +53,7 @@ export function SettlementModal({
     [applyAmount, setApplyAmount] = useState("");
   const [refundReference, setRefundReference] = useState(""),
     [refundChecked, setRefundChecked] = useState(false);
+  const [transferAmount, setTransferAmount] = useState(""), [transferChecked, setTransferChecked] = useState(false);
   const keys = useRef(new Map<string, string>());
   const key = (action: string, payload: object) => {
     const k = action + JSON.stringify(payload);
@@ -72,6 +75,7 @@ export function SettlementModal({
   const action = useMutation({
     mutationFn: async (
       kind:
+        | "transfer"
         | "receipt"
         | "checkout"
         | "prepare"
@@ -80,6 +84,10 @@ export function SettlementModal({
         | "issue"
         | "reverse",
     ) => {
+      if (kind === "transfer") {
+        const payload = {targetContractId:p!.renewalTarget!.id,amount:Number(transferAmount),expectedVersion:p!.version,note:note.trim()};
+        return settlementService.transfer(contractId,{...payload,idempotencyKey:key(kind,payload)});
+      }
       if (kind === "reverse") {
         const payload = { eventId: reverseId!, note: reverseNote.trim() };
         return settlementService.reverseDeposit(contractId, reverseId!, {
@@ -139,6 +147,8 @@ export function SettlementModal({
       refresh();
       keys.current.clear();
       setRefundChecked(false);
+      setTransferChecked(false);
+      setTransferAmount("");
       setReverseId(null);
       setReverseChecked(false);
       setReverseNote("");
@@ -180,7 +190,7 @@ export function SettlementModal({
                 <strong>{formatVnd(p.agreedDeposit)}</strong>
               </p>
               <p>
-                Cọc thực nhận
+                Cọc nhận và chuyển vào
                 <br />
                 <strong>{formatVnd(p.depositReceived)}</strong>
               </p>
@@ -217,6 +227,18 @@ export function SettlementModal({
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={500}
               />
+            )}
+            <p className="text-sm">Cọc chuyển vào: {formatVnd(p.depositTransferredIn ?? 0)} · Cọc đã chuyển đi: {formatVnd(p.depositTransferredOut ?? 0)}</p>
+            {p.status === "ended" && p.renewalTarget && (
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer font-semibold">Chuyển cọc sang hợp đồng gia hạn</summary>
+                <div className="mt-3 space-y-3">
+                  <p>Hợp đồng nhận: <strong>{p.renewalTarget.code}</strong>. Chỉ chuyển sau khi đối chiếu đủ kỳ và hết nợ; không ghi nhận thu tiền mới.</p>
+                  <Input label="Số cọc chuyển gia hạn (đồng)" type="number" min="1" max={p.depositBalance} step="1" value={transferAmount} onChange={e=>setTransferAmount(e.target.value)} />
+                  <label className="flex gap-2"><input type="checkbox" checked={transferChecked} onChange={e=>setTransferChecked(e.target.checked)} />Tôi đã đối chiếu số dư và hợp đồng nhận cọc</label>
+                  <Button disabled={busy || !p.ready || !validNote || !transferChecked || !Number.isInteger(Number(transferAmount)) || Number(transferAmount)<=0 || Number(transferAmount)>p.depositBalance} onClick={()=>action.mutate("transfer")}>Xác nhận chuyển cọc</Button>
+                </div>
+              </details>
             )}
             {["active", "closing", "ended"].includes(p.status) && (
               <details className="rounded-lg border p-3">

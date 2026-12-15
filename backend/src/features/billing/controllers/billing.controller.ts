@@ -1,6 +1,7 @@
 import { SettlementService } from '../services/settlement.service';
 import {
   FinancialActionDto,
+  DepositTransferDto,
   CheckoutDto,
   ConfirmSettlementDto,
   DepositApplicationDto,
@@ -104,6 +105,16 @@ export class BillingController {
   ) {
     return this.settlements.receive(id, admin.id, dto);
   }
+  @Roles(Role.ADMIN)
+  @Post('admin/contracts/:id/deposit-transfers')
+  transferDeposit(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: DepositTransferDto,
+  ) {
+    return this.settlements.transferDeposit(id, admin.id, dto);
+  }
+
   @Roles(Role.ADMIN)
   @Post('admin/contracts/:id/checkout')
   checkout(

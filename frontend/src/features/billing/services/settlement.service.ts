@@ -14,6 +14,9 @@ export interface SettlementPreview {
   depositReceived: number;
   depositApplied: number;
   depositRefunded: number;
+  depositTransferredIn: number;
+  depositTransferredOut: number;
+  renewalTarget: {id:number;code:string} | null;
   depositBalance: number;
   totalDebt: number;
   ready: boolean;
@@ -87,6 +90,7 @@ export const settlementService = {
       `/admin/contracts/${id}/deposit-events/${eventId}/reverse`,
       payload,
     ),
+  transfer: (id: number, payload: {targetContractId:number;amount:number;expectedVersion:string;note:string;idempotencyKey:string}) => axiosClient.post(`/admin/contracts/${id}/deposit-transfers`,payload),
   confirm: (
     id: number,
     payload: {

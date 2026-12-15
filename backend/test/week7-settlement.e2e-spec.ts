@@ -414,4 +414,127 @@ describe('Week 7 deposit and checkout with real MySQL', () => {
       idempotencyKey: randomUUID(),
     }).expect(409);
   });
+
+  it('transfers renewal deposit once without creating a cash payment', async () => {
+    const r = await room('TRANSFER');
+    const c = data(
+      await post('/admin/contracts', admin, {
+        roomId: r.id,
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+        monthlyRent: 1500000,
+        deposit: 1500000,
+        occupants: 1,
+        electricStartReading: 120,
+        tenants: [{ tenantId: 1, isRepresentative: true }],
+      }).expect(201),
+    );
+    await post(`/admin/contracts/${c.id}/deposits`, admin, {
+      amount: 1000000,
+      method: 'cash',
+      reference: 'MO-PHONG-TRANSFER',
+      note: 'Cọc thử gia hạn',
+      idempotencyKey: randomUUID(),
+    }).expect(201);
+    await request(app.getHttpServer())
+      .put('/api/v1/admin/meter-readings/bulk')
+      .auth(admin, { type: 'bearer' })
+      .send({
+        period: '2026-11',
+        readingDate: '2026-11-30',
+        readings: [{ roomId: r.id, electricOld: 120, electricNew: 160 }],
+      })
+      .expect(200);
+    const gen = await post('/admin/invoices/generate', admin, {
+      period: '2026-11',
+      contractIds: [c.id],
+    }).expect(201);
+    const inv = (
+      gen.body as {
+        data: { generated: Array<{ id: number; totalAmount: number }> };
+      }
+    ).data.generated[0];
+    await post(`/admin/invoices/${inv.id}/issue`, admin, {}).expect(201);
+    const next = data(
+      await post(`/admin/contracts/${c.id}/renew`, admin, {
+        newEndDate: day(90),
+      }).expect(201),
+    );
+    await post(`/admin/contracts/${next.id}/activate`, admin, {
+      electricReading: 160,
+    }).expect(201);
+    const preview = async () =>
+      (
+        await post(
+          `/admin/contracts/${c.id}/settlement-preview`,
+          admin,
+          {},
+        ).expect(201)
+      ).body as { data: { version: string } };
+    const dto = {
+      targetContractId: next.id,
+      amount: 1000000,
+      note: 'Chuyển cọc gia hạn mô phỏng',
+      idempotencyKey: randomUUID(),
+      expectedVersion: (await preview()).data.version,
+    };
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, a, dto).expect(
+      403,
+    );
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, dto).expect(
+      409,
+    );
+    await post(`/admin/invoices/${inv.id}/payments`, admin, {
+      amount: inv.totalAmount,
+      method: 'cash',
+      note: 'Thanh toán mô phỏng trước gia hạn',
+    }).expect(201);
+    dto.expectedVersion = (await preview()).data.version;
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, {
+      ...dto,
+      amount: 1000001,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, {
+      ...dto,
+      targetContractId: c.id,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+
+    const results = await Promise.all(
+      [1, 2].map(() =>
+        post(`/admin/contracts/${c.id}/deposit-transfers`, admin, dto),
+      ),
+    );
+    expect(results.map((x) => x.status)).toEqual([201, 201]);
+    expect(data(results[0]).id).toBe(data(results[1]).id);
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, {
+      ...dto,
+      amount: 900000,
+    }).expect(409);
+    const invoiceAfter = await request(app.getHttpServer())
+      .get(`/api/v1/admin/invoices/${inv.id}`)
+      .auth(admin, { type: 'bearer' })
+      .expect(200);
+    expect(
+      (invoiceAfter.body as { data: { payments: unknown[] } }).data.payments,
+    ).toHaveLength(1);
+
+    expect(
+      (await post(`/admin/contracts/${c.id}/settlement-preview`, admin, {}))
+        .body,
+    ).toMatchObject({
+      data: { depositBalance: 0, depositTransferredOut: 1000000 },
+    });
+    expect(
+      (await post(`/admin/contracts/${next.id}/settlement-preview`, admin, {}))
+        .body,
+    ).toMatchObject({
+      data: { depositBalance: 1000000, depositTransferredIn: 1000000 },
+    });
+    await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, {
+      ...dto,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+  }, 60000);
 });

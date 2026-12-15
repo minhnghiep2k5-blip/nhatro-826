@@ -1,3 +1,4 @@
+import { ContractTenantEntity } from '../../contract/entities/contract-tenant.entity';
 import { createHash } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager, Not } from 'typeorm';
@@ -26,6 +27,7 @@ import {
   ConfirmSettlementDto,
   DepositApplicationDto,
   DepositReceiptDto,
+  DepositTransferDto,
 } from '../dto/settlement.dto';
 const conflict = (message: string) =>
   new AppException(ERROR_CODES.CON_008, HttpStatus.CONFLICT, message);
@@ -45,6 +47,9 @@ export interface SettlementPreview {
   depositReceived: number;
   depositApplied: number;
   depositRefunded: number;
+  depositTransferredIn: number;
+  depositTransferredOut: number;
+  renewalTarget: { id: number; code: string } | null;
   depositBalance: number;
   totalDebt: number;
   ready: boolean;
@@ -111,7 +116,9 @@ export class SettlementService {
         .filter((e) => e.eventKind === kind)
         .reduce((n, e) => n + Number(e.amount), 0);
     const depositReceived =
-        sum('deposit_received') - sum('deposit_receipt_reversed'),
+        sum('deposit_received') +
+        sum('deposit_transfer_in') -
+        sum('deposit_receipt_reversed'),
       depositApplied =
         sum('deposit_applied') - sum('deposit_application_reversed'),
       depositRefunded = sum('settlement_confirmed');
@@ -119,7 +126,13 @@ export class SettlementService {
       depositReceived,
       depositApplied,
       depositRefunded,
-      depositBalance: depositReceived - depositApplied - depositRefunded,
+      depositTransferredIn: sum('deposit_transfer_in'),
+      depositTransferredOut: sum('deposit_transfer_out'),
+      depositBalance:
+        depositReceived -
+        depositApplied -
+        depositRefunded -
+        sum('deposit_transfer_out'),
     };
   }
   private async replay(
@@ -161,7 +174,9 @@ export class SettlementService {
     reversesEventId: number | null = null,
   ) {
     const after =
-      kind === 'deposit_received' || kind === 'deposit_application_reversed'
+      kind === 'deposit_received' ||
+      kind === 'deposit_application_reversed' ||
+      kind === 'deposit_transfer_in'
         ? before + amount
         : kind === 'checkout'
           ? before
@@ -228,6 +243,110 @@ export class SettlementService {
           method: dto.method,
         },
         dto.reference,
+      );
+    });
+  }
+  async transferDeposit(id: number, actor: number, dto: DepositTransferDto) {
+    return this.db.transaction('READ COMMITTED', async (m) => {
+      const { contract: source } = await this.locked(m, id);
+      const repeat = await this.replay(
+        m,
+        id,
+        dto.idempotencyKey,
+        'deposit_transfer_out',
+        dto,
+      );
+      if (repeat.result) return repeat.result;
+      // Renewal IDs are created after their parent; room lock serializes both ledgers.
+      if (dto.targetContractId <= id)
+        throw conflict('Hợp đồng nhận phải là bản gia hạn kế tiếp');
+      const target = await m.findOne(ContractEntity, {
+        where: { id: dto.targetContractId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (
+        !target ||
+        Number(target.parentContractId) !== id ||
+        Number(target.roomId) !== Number(source.roomId) ||
+        target.status !== ContractStatus.ACTIVE ||
+        source.status !== ContractStatus.ENDED ||
+        nextDay(source.endDate) !== target.startDate
+      )
+        throw conflict(
+          'Chỉ chuyển từ hợp đồng đã hết hạn sang bản gia hạn đang hiệu lực cùng phòng',
+        );
+      const representatives = await m.find(ContractTenantEntity, {
+        where: [
+          { contractId: id, isRepresentative: true },
+          { contractId: target.id, isRepresentative: true },
+        ],
+      });
+      const oldRep = representatives.find((x) => Number(x.contractId) === id);
+      const newRep = representatives.find(
+        (x) => Number(x.contractId) === Number(target.id),
+      );
+      if (
+        !oldRep ||
+        !newRep ||
+        Number(oldRep.tenantId) !== Number(newRep.tenantId)
+      )
+        throw conflict('Người đại diện hai hợp đồng phải trùng nhau');
+      await m.find(InvoiceEntity, {
+        where: { contractId: id },
+        order: { id: 'ASC' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const preview = await this.preview(id, m);
+      if (preview.version !== dto.expectedVersion)
+        throw conflict('Số liệu đã thay đổi; xem trước quyết toán lại');
+      if (!preview.ready) throw conflict(preview.issues.join('; '));
+      const incoming = this.balance(await this.events(m, Number(target.id)));
+      if (
+        dto.amount > preview.depositBalance ||
+        incoming.depositReceived + dto.amount > Number(target.deposit)
+      )
+        throw conflict('Vượt số cọc còn giữ hoặc cọc thỏa thuận hợp đồng nhận');
+      const targetKey = 'renewal:' + dto.idempotencyKey;
+      if (
+        await m.findOne(FinancialEventEntity, {
+          where: { contractId: target.id, idempotencyKey: targetKey },
+        })
+      )
+        throw conflict('Mã chuyển cọc đã tồn tại ở hợp đồng nhận');
+      target.depositReceived = incoming.depositReceived + dto.amount;
+      await m.save(ContractEntity, target);
+      const received = await this.record(
+        m,
+        Number(target.id),
+        actor,
+        'deposit_transfer_in',
+        { ...dto, idempotencyKey: targetKey },
+        repeat.requestHash,
+        incoming.depositBalance,
+        dto.amount,
+        {
+          sourceContractId: id,
+          targetContractId: Number(target.id),
+          depositBalance: incoming.depositBalance + dto.amount,
+        },
+        'RENEWAL:' + id,
+      );
+      return this.record(
+        m,
+        id,
+        actor,
+        'deposit_transfer_out',
+        dto,
+        repeat.requestHash,
+        preview.depositBalance,
+        dto.amount,
+        {
+          sourceContractId: id,
+          targetContractId: Number(target.id),
+          targetEventId: received.id,
+          depositBalance: preview.depositBalance - dto.amount,
+        },
+        'RENEWAL:' + target.id,
       );
     });
   }
@@ -463,7 +582,13 @@ export class SettlementService {
       issues,
       missingPeriods,
     });
+    const successor = await m.findOne(ContractEntity, {
+      where: { parentContractId: id, status: ContractStatus.ACTIVE },
+    });
     return {
+      renewalTarget: successor
+        ? { id: Number(successor.id), code: successor.code }
+        : null,
       contractId: id,
       code: c.code,
       roomId: Number(c.roomId),

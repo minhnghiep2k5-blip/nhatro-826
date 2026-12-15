@@ -54,3 +54,9 @@ export class ConfirmSettlementDto extends FinancialActionDto {
   @Matches(/^[a-f0-9]{64}$/) expectedVersion: string;
   @IsOptional() @IsString() @MaxLength(100) refundReference?: string;
 }
+
+export class DepositTransferDto extends FinancialActionDto {
+  @IsInt() @Min(1) targetContractId: number;
+  @IsInt() @Min(1) @Max(999999999999) amount: number;
+  @Matches(/^[a-f0-9]{64}$/) expectedVersion: string;
+}

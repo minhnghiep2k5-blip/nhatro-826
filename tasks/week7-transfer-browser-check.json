@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-15",
+  "environment": "Local UI and isolated test DB, simulated data",
+  "checks": [
+    {
+      "width": 1280,
+      "transferButtonDisabled": true,
+      "noOverflow": true
+    },
+    {
+      "width": 360,
+      "transferButtonDisabled": true,
+      "noOverflow": true
+    }
+  ],
+  "errors": []
+}

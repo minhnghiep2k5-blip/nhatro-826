@@ -30,3 +30,7 @@ H01 mục 7 quy định PI 1.1–1.3 và 5 UC; mục 9 quy định tuần 2 lậ
 Các GT-01..14 là đường cơ sở nghiệp vụ phiên bản 1 cho mô phỏng, được lập theo yêu cầu người dùng. Không có xác nhận ngoài đời. Thay đổi giả định phải sửa đồng thời FR/NFR, UC, thiết kế, mã nguồn và ca kiểm thử liên quan. Danh sách công việc nối tiếp tại [Theo dõi cập nhật](../../tasks/theo-doi-cap-nhat-theo-tuan.md).
 
 Ví dụ chuẩn P101: 1.500.000 + (160 − 120) × 3.500 + 15.000 + 100.000 + 2 × 20.000 = 1.795.000 đồng. Thu 1.500.000, còn 295.000. Cọc 1.500.000 được ghi riêng.
+
+## Bổ sung GT-11 ngày 15/12/2026 — mô phỏng
+
+Khi khách gia hạn liên tục cùng phòng/người đại diện, quản trị được chủ động chuyển cọc còn dư sang hợp đồng kế tiếp đã kích hoạt sau khi đối chiếu đầy đủ công nợ hợp đồng cũ. Ghi giảm/tăng sổ cọc, không giả lập hoàn tiền rồi nhận tiền mới. Chỉ chuyển số được xác nhận; không chuyển tự động, không bỏ qua kỳ điện/nước chưa chốt. Đây là giả định nghiệp vụ phục vụ đồ án, không phải xác nhận thực địa.
