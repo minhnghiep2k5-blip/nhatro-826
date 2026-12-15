@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-15",
+  "environment": "production Render + Aiven",
+  "syntheticQuestions": true,
+  "checks": [
+    {
+      "httpStatus": 200,
+      "providerTokensRecorded": true,
+      "toolCalls": [
+        "get_pricing"
+      ],
+      "waterPriceCorrect": true,
+      "suggestedRoomCount": 0
+    },
+    {
+      "httpStatus": 200,
+      "providerTokensRecorded": true,
+      "toolCalls": [
+        "search_rooms"
+      ],
+      "suggestedRoomCount": 4
+    }
+  ]
+}

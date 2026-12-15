@@ -206,3 +206,10 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Google trả 404 với gemini-2.5-flash: không còn dành cho người dùng mới, đề xuất gemini-3.5-flash-lite. Đã cập nhật model cục bộ theo phản hồi và kiểm thật: 2 HTTP 200, gọi tool thành công, đáp đúng 15000/phòng/tháng với dữ liệu mô phỏng. Bằng chứng tasks/week7-provider-check.json.
 - 69/69 unit (12 suites), backend build và eslint file sửa đạt. File riêng .local/render-gemini.env chuẩn bị cho Render, không commit.
 - Cần cập nhật 5 biến trong Render rồi deploy và kiểm chatbot online. Chưa coi kết quả probe cục bộ là nghiệm thu hosting hoặc toàn bộ RAG/guardrails.
+
+## Kiểm Gemini trên hosting sau Live — 15/12/2026
+
+- Hai câu hỏi mô phỏng gửi qua API public trên Render đều HTTP 200: giá nước trả 15.000 đồng/phòng/tháng; tìm phòng không quá 2 triệu trả 4 thẻ phòng.
+- Đối chiếu riêng bản ghi assistant của hai câu thử trên Aiven: có prompt_tokens/completion_tokens > 0 và functionCalls lần lượt get_pricing/search_rooms. Xác nhận có gọi provider và công cụ trên hosting. Không xuất khóa, sessionKey hoặc dữ liệu khách thuê vào bằng chứng.
+- Bằng chứng tasks/week7-gemini-hosting-live-check.json. Đạt kiểm tích hợp Gemini online cho hai tình huống; chưa suy thành nghiệm thu toàn bộ RAG, SSE, chống prompt injection, quyền dữ liệu riêng hoặc toàn bộ tuần 7.
+- Email đặt lại mật khẩu online đã được người dùng xác nhận nhận thư/đăng nhập. Các mục nghiệp vụ mở và kiểm sâu tiếp tục theo bảng theo dõi tuần.
