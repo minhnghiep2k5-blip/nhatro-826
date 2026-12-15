@@ -1,3 +1,9 @@
+## Tiếp tục kiểm môi trường — 15/12/2026
+
+- Probe Gemini mới vẫn 403 API_NOT_ENABLED: tasks/week7-provider-check-2026-12-15.json. Cần chủ tài khoản bật API đúng project; chưa nghiệm thu AI.
+- Đã chuẩn bị .local/render-mail.env chứa đúng 3 biến MAIL_PROVIDER/RESEND_API_KEY/MAIL_FROM, bị Git bỏ qua, dành để nhập vào Render Environment. Chưa có quyền quản trị Render để tự nhập; không coi file trên máy là cấu hình hosting.
+- Kiểm SELECT xác nhận email nhận thử của người dùng chưa có tài khoản website. Chưa gửi yêu cầu quên mật khẩu cho email không tồn tại, chưa tạo tài khoản hoặc đổi mật khẩu thay người dùng. Sau khi cấu hình Render, người dùng cần đăng ký tài khoản kiểm do mình kiểm soát để kiểm trọn luồng đặt lại mật khẩu.
+
 ## Xác nhận nhận email thử — 13/12/2026
 
 - Người dùng xác nhận đã nhận thư thử Resend. Đã cập nhật tasks/week7-resend-live-check.json: inboxReceiptConfirmed=true. Đây là kiểm gửi từ máy cục bộ qua HTTPS; chưa nghiệm thu forgot-password trên hosting.
