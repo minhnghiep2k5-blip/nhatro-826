@@ -1,8 +1,9 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-15",
   "syntheticOnly": true,
   "httpStatuses": [
-    403
+    200,
+    200
   ],
   "smtp": {
     "credentialsPresent": false,
@@ -13,12 +14,9 @@
     "checkedByThisScript": false
   },
   "provider": "gemini",
-  "model": "gemini-2.5-flash",
-  "endpointFamily": "vertex-express",
-  "failure": {
-    "httpStatus": 403,
-    "category": "API_NOT_ENABLED"
-  },
-  "status": "blocked",
-  "reason": "Provider HTTP 403 (API_NOT_ENABLED)"
+  "model": "gemini-3.5-flash-lite",
+  "endpointFamily": "gemini-developer",
+  "toolCalled": true,
+  "answerUsesWaterPrice": true,
+  "status": "passed"
 }

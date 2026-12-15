@@ -1,3 +1,10 @@
+## Gemini AI Studio kết nối thành công — 15/12/2026
+
+- Khóa AI Studio mới đọc được danh sách model. Phát hiện tiền tố AQ. không đủ để suy ra Vertex Express; đã thay bằng cấu hình LLM_GEMINI_BACKEND (developer mặc định, vertex-express khi chọn rõ). Khóa gửi qua header, không query URL; không log exception thô.
+- Google trả 404 với gemini-2.5-flash: không còn dành cho người dùng mới, đề xuất gemini-3.5-flash-lite. Đã cập nhật model cục bộ theo phản hồi và kiểm thật: 2 HTTP 200, gọi tool thành công, đáp đúng 15000/phòng/tháng với dữ liệu mô phỏng. Bằng chứng tasks/week7-provider-check.json.
+- 69/69 unit (12 suites), backend build và eslint file sửa đạt. File riêng .local/render-gemini.env chuẩn bị cho Render, không commit.
+- Cần cập nhật 5 biến trong Render rồi deploy và kiểm chatbot online. Chưa coi kết quả probe cục bộ là nghiệm thu hosting hoặc toàn bộ RAG/guardrails.
+
 ## Nghiệm thu luồng đặt lại mật khẩu trên hosting — 15/12/2026
 
 - Tài khoản nhận thử tồn tại trên Aiven; POST /api/v1/auth/forgot-password trên Render trả HTTP 200.

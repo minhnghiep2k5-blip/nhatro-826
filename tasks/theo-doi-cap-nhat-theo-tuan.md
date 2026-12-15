@@ -199,3 +199,10 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Người dùng xác nhận đã nhận email, đặt lại mật khẩu và đăng nhập thành công. Xác nhận phía người dùng, không thu thập mật khẩu hoặc liên kết reset.
 - Bằng chứng: tasks/week7-hosting-password-reset-check.json. Luồng email đặt lại mật khẩu trên hosting đạt cho tài khoản thử đã xác nhận; không suy thành kiểm đầy đủ mọi trường hợp hết hạn/tái sử dụng token.
 - Resend đang dùng sender thử onboarding@resend.dev; gửi cho khách thuê khác cần tên miền gửi được xác minh. Gemini vẫn 403 API_NOT_ENABLED theo lần kiểm 15/12; tuần 7 chưa nghiệm thu toàn bộ.
+
+## Gemini AI Studio kết nối thành công — 15/12/2026
+
+- Khóa AI Studio mới đọc được danh sách model. Phát hiện tiền tố AQ. không đủ để suy ra Vertex Express; đã thay bằng cấu hình LLM_GEMINI_BACKEND (developer mặc định, vertex-express khi chọn rõ). Khóa gửi qua header, không query URL; không log exception thô.
+- Google trả 404 với gemini-2.5-flash: không còn dành cho người dùng mới, đề xuất gemini-3.5-flash-lite. Đã cập nhật model cục bộ theo phản hồi và kiểm thật: 2 HTTP 200, gọi tool thành công, đáp đúng 15000/phòng/tháng với dữ liệu mô phỏng. Bằng chứng tasks/week7-provider-check.json.
+- 69/69 unit (12 suites), backend build và eslint file sửa đạt. File riêng .local/render-gemini.env chuẩn bị cho Render, không commit.
+- Cần cập nhật 5 biến trong Render rồi deploy và kiểm chatbot online. Chưa coi kết quả probe cục bộ là nghiệm thu hosting hoặc toàn bộ RAG/guardrails.

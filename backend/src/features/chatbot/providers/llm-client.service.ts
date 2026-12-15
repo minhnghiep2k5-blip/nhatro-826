@@ -41,7 +41,7 @@ export class LlmClientService implements LlmProvider {
       return await this.callGemini(apiKey, model, timeoutMs, params);
     } catch (err) {
       if (err instanceof AppException) throw err;
-      this.logger.error(`LLM provider (${provider}) call failed`, err);
+      this.logger.error(`LLM provider (${provider}) call failed`);
       throw new AppException(
         ERROR_CODES.CHAT_004,
         HttpStatus.SERVICE_UNAVAILABLE,
@@ -60,10 +60,12 @@ export class LlmClientService implements LlmProvider {
       tools: LlmToolDeclaration[];
     },
   ): Promise<LlmChatResponse> {
-    const isVertexExpressKey = apiKey.startsWith('AQ.');
+    const isVertexExpressKey =
+      this.config.get<string>('llm.geminiBackend', 'developer') ===
+      'vertex-express';
     const url = isVertexExpressKey
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
     const contents = params.messages.map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -79,7 +81,8 @@ export class LlmClientService implements LlmProvider {
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: params.systemPrompt }] },

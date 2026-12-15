@@ -73,3 +73,10 @@ Sau khi người dùng bổ sung, đọc cấu hình riêng trong tiến trình,
 Backend hỗ trợ MAIL_PROVIDER=resend, RESEND_API_KEY và MAIL_FROM; SMTP cũ vẫn được hỗ trợ với MAIL_PROVIDER=smtp. Đặt biến trong Render > Environment để áp dụng cho hosting; file .local/hosting-week7.env chỉ dùng trên máy. Không đưa khóa vào Git.
 
 Dùng onboarding@resend.dev chỉ gửi thử đến email đăng ký Resend; gửi cho khách thuê cần tên miền đã xác minh. API: https://resend.com/docs/api-reference/emails/send-email . Request HTTPS timeout 20 giây, không theo redirect, không log khóa/nội dung trả về/token đặt lại mật khẩu. Chưa xác nhận gửi/nhận thật khi chưa có khóa khả dụng; phản hồi forgot-password vẫn không tiết lộ tài khoản tồn tại.
+
+## Gemini AI Studio kết nối thành công — 15/12/2026
+
+- Khóa AI Studio mới đọc được danh sách model. Phát hiện tiền tố AQ. không đủ để suy ra Vertex Express; đã thay bằng cấu hình LLM_GEMINI_BACKEND (developer mặc định, vertex-express khi chọn rõ). Khóa gửi qua header, không query URL; không log exception thô.
+- Google trả 404 với gemini-2.5-flash: không còn dành cho người dùng mới, đề xuất gemini-3.5-flash-lite. Đã cập nhật model cục bộ theo phản hồi và kiểm thật: 2 HTTP 200, gọi tool thành công, đáp đúng 15000/phòng/tháng với dữ liệu mô phỏng. Bằng chứng tasks/week7-provider-check.json.
+- 69/69 unit (12 suites), backend build và eslint file sửa đạt. File riêng .local/render-gemini.env chuẩn bị cho Render, không commit.
+- Cần cập nhật 5 biến trong Render rồi deploy và kiểm chatbot online. Chưa coi kết quả probe cục bộ là nghiệm thu hosting hoặc toàn bộ RAG/guardrails.

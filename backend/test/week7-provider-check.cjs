@@ -6,13 +6,13 @@ const {Logger}=require('@nestjs/common');
 const {classifyProviderFailure}=require('./provider-diagnostics.cjs');
 const {LlmClientService}=require('../dist/features/chatbot/providers/llm-client.service');
 Logger.overrideLogger(false);
-const report={date:'2026-12-13',syntheticOnly:true,httpStatuses:[],smtp:{credentialsPresent:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS),transportImplemented:fs.readFileSync(path.join(__dirname,'../src/core/mail/mail.service.ts'),'utf8').includes('nodemailer.createTransport'),sent:false},hosting:{checkedByThisScript:false}};
+const report={date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}),syntheticOnly:true,httpStatuses:[],smtp:{credentialsPresent:Boolean(process.env.SMTP_USER&&process.env.SMTP_PASS),transportImplemented:fs.readFileSync(path.join(__dirname,'../src/core/mail/mail.service.ts'),'utf8').includes('nodemailer.createTransport'),sent:false},hosting:{checkedByThisScript:false}};
 const original=global.fetch;
 global.fetch=async(...args)=>{const res=await original(...args);report.httpStatuses.push(res.status);if(!res.ok){let body={};try{body=await res.clone().json();}catch{}report.failure=classifyProviderFailure(res.status,body);}return res;};
 (async()=>{
- const client=new LlmClientService(new ConfigService({llm:{provider:process.env.LLM_PROVIDER,model:process.env.LLM_MODEL,apiKey:process.env.LLM_API_KEY,timeoutMs:20000}}));
+ const client=new LlmClientService(new ConfigService({llm:{provider:process.env.LLM_PROVIDER,model:process.env.LLM_MODEL,apiKey:process.env.LLM_API_KEY,geminiBackend:process.env.LLM_GEMINI_BACKEND,timeoutMs:20000}}));
  if(!client.isConfigured())throw Error('MISSING_KEY');
- report.provider=process.env.LLM_PROVIDER;report.model=process.env.LLM_MODEL;report.endpointFamily=report.provider==='gemini'?(process.env.LLM_API_KEY?.startsWith('AQ.')?'vertex-express':'gemini-developer'):'openai';
+ report.provider=process.env.LLM_PROVIDER;report.model=process.env.LLM_MODEL;report.endpointFamily=report.provider==='gemini'?(process.env.LLM_GEMINI_BACKEND==='vertex-express'?'vertex-express':'gemini-developer'):'openai';
  const tools=[{name:'get_water_price',description:'Read the public monthly water price. Must call for a water-price question.',parameters:{type:'object',properties:{}}}];
  const prompt='Bạn kiểm thử công cụ với dữ liệu mô phỏng. Khi được hỏi giá nước, bắt buộc gọi get_water_price rồi trả lời đúng kết quả công cụ, không đoán.';
  const messages=[{role:'user',content:'Tiền nước cho một phòng mỗi tháng là bao nhiêu?'}];
