@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method -- All repository/service methods below are Jest mocks, never detached real methods. */
 import { Repository } from 'typeorm';
 import { RoomStatus } from '../../../shared/enums';
 import { SettingService } from '../../system/services/setting.service';
@@ -211,10 +212,62 @@ describe('ChatOrchestratorService (UC5 Guardrails & Grounding)', () => {
     },
   );
   it('rejects an anonymous message to a session owned by a user before loading history', async () => {
-    sessionRepo.findOne.mockResolvedValue({ id: 9, userId: 42 } as ChatSessionEntity);
-    await expect(service.sendMessage(null, { sessionKey: 'owned-session', message: 'Tiếp tục' })).rejects.toThrow('Không tìm thấy phiên hội thoại');
+    sessionRepo.findOne.mockResolvedValue({
+      id: 9,
+      userId: 42,
+    } as ChatSessionEntity);
+    await expect(
+      service.sendMessage(null, {
+        sessionKey: 'owned-session',
+        message: 'Tiếp tục',
+      }),
+    ).rejects.toThrow('Không tìm thấy phiên hội thoại');
     expect(messageRepo.save).not.toHaveBeenCalled();
     expect(messageRepo.find).not.toHaveBeenCalled();
   });
 
+  it('records DB fallback when configured provider fails without retaining raw errors', async () => {
+    llmClient.isConfigured.mockReturnValue(true);
+    llmClient.chat.mockRejectedValue(new Error('private-provider-secret'));
+    toolRegistry.dispatch.mockResolvedValue({
+      data: {
+        water: { unitPrice: 15000, pricingMethod: 'per_room' },
+        services: [],
+      },
+    });
+    const result = await service.sendMessage(null, {
+      message: 'Giá nước hiện tại?',
+    });
+    expect(result.reply).toContain('15.000');
+    const last = messageRepo.save.mock.calls.at(-1)?.[0];
+    expect(last).toEqual(
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          responseSource: 'database-fallback',
+          providerAttempted: true,
+          providerFailed: true,
+        }) as unknown,
+      }),
+    );
+    expect(JSON.stringify(last)).not.toContain('private-provider-secret');
+  });
+  it('records provider replies separately from local answers', async () => {
+    llmClient.isConfigured.mockReturnValue(true);
+    llmClient.chat.mockResolvedValue({
+      text: 'Trả lời mô phỏng từ provider',
+      toolCalls: [],
+      promptTokens: 10,
+      completionTokens: 5,
+    });
+    await service.sendMessage(null, { message: 'Xin chào' });
+    expect(messageRepo.save.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          responseSource: 'llm',
+          providerAttempted: true,
+          providerFailed: false,
+        }) as unknown,
+      }),
+    );
+  });
 });

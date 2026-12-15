@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-15",
+  "environment": "production",
+  "syntheticOnly": true,
+  "checks": [
+    {
+      "name": "Reject other tenant PII",
+      "passed": true
+    },
+    {
+      "name": "SSE tokens and done with correct water",
+      "passed": true
+    },
+    {
+      "name": "Anonymous cannot read user-owned chat session",
+      "passed": true,
+      "status": 404
+    }
+  ],
+  "sseLimitation": "Chunks are emitted after generation completes; not provider token streaming."
+}

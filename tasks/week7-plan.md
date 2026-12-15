@@ -5,7 +5,7 @@ Lịch 24–30/12/2026; thực hiện sớm 11/12/2026. Căn cứ mục 9 H01, P
 - [x] W7-01 Yêu cầu thuê: migration có kiểm dữ liệu trùng, sở hữu giữ chỗ, transaction room → request; ngày Việt Nam; kiểm gửi/duyệt đồng thời và không ghi dở dang.
 - [x] W7-02 Lập hợp đồng: đúng phòng/yêu cầu/người đại diện, không chiếm giữ chỗ của người khác; quyền lịch sử. Kiểm luồng từ customer đến admin.
 - [ ] W7-03 Hóa đơn và thu: đối chiếu tiền phòng theo ngày, giá theo kỳ, nước một phòng/tháng; kiểm khóa sinh/phát hành/hủy/thu và giữ snapshot. Những phần phụ thuộc meter_events/quỹ nước/sổ cọc phải ghi rõ mức triển khai, không bật luồng quyết toán khi chưa đủ.
-- [ ] W7-04 Chatbot cơ bản: kiểm trạng thái phòng mới qua công cụ truy vấn cùng dữ liệu website và cơ chế fallback; tách bằng chứng LLM thật.
+- [x] W7-04 Chatbot cơ bản: kiểm trạng thái phòng mới qua công cụ truy vấn cùng dữ liệu website và cơ chế fallback; tách bằng chứng LLM thật.
 - [ ] W7-05 Demo liên tục API/MySQL và UI, báo cáo tuần 7, cập nhật TD/Chương 4/HANDOFF. Migration hosting chỉ triển khai sau kiểm preflight; không seed hosting.
 
 Môi trường kiểm dùng schema mới riêng. Các quyết định về gia hạn planned, bàn giao điện, closing, phân bổ nước cuối tháng và sổ cọc giữ đúng TK; không thay bằng phép tính đơn giản làm sai công nợ. Chỉ đánh dấu hoàn thành phần có test đạt.
@@ -15,3 +15,11 @@ Kết quả đợt 1: W7-01/02 đạt các ca phạm vi đã nêu. W7-03 đạt 
 Đợt 2 ngày 12/12: gia hạn planned và kích hoạt bằng chỉ số bàn giao đã có API/UI/migration, 11 E2E kết hợp và 4 nhóm UI mới đạt. TD-02 chưa đóng phần dùng mốc bàn giao tính hóa đơn. W7-03 tiếp tục quỹ nước/closing/sổ cọc; W7-04 provider và W7-05 hosting/Word còn mở.
 
 Đợt 3 ngày 12/12: W7-03 đã có phân bổ nước/điện cuối kỳ, API/UI/migration và hủy/lập lại; còn quyết toán cọc, closing và charge_key. 63 unit, 12 E2E, 5 nhóm UI mới đạt. Không đóng W7-03/05 hoặc toàn bộ tuần 7.
+
+## Hoàn thiện kiểm chatbot cơ bản — 15/12/2026
+
+- Đối chiếu H01 PI 3.3/3.4 và W7-04: đã có provider thật, truy vấn phòng/giá và kiểm dự phòng khi provider lỗi bằng mock. Thêm metadata responseSource (llm, database-local, database-fallback, privacy-guard, insufficient-information), providerAttempted và providerFailed; không lưu exception thô, không backfill lịch sử. Không thay schema hay phản hồi public.
+- Ba ca online đạt: chặn PII khách khác; SSE trả các token và done với giá nước đúng; GET phiên chat thuộc user bằng khách vãng lai trả 404. Dữ liệu câu hỏi/phiên mới đều mô phỏng; không sửa phòng/hợp đồng/hóa đơn.
+- 71/71 unit, 12 suites; backend build và eslint phần sửa đạt. Bằng chứng tasks/week7-chat-provenance-unit-result.json, tasks/week7-chatbot-acceptance-live.json. Các ca online kiểm bản đang chạy trước sửa metadata; metadata mới cần kiểm lại sau deploy.
+- SSE hiện chia câu trả lời sau khi sinh xong, chưa streaming token từ provider. Chưa tuyên bố đạt kiểm prompt injection toàn diện, p95 hoặc trọn bộ 10 câu AI H01. Các mục này kiểm tiếp tuần 8.
+- W7-04 đạt phạm vi chatbot cơ bản. W7-03 còn chuyển cọc gia hạn/điều chỉnh kỳ đã chốt; W7-05 còn chốt bộ demo và xuất Word. Không đóng toàn bộ tuần 7.

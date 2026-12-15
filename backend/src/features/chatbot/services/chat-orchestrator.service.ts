@@ -143,6 +143,9 @@ export class ChatOrchestratorService {
 
     const houseInfo = await this.settingService.getPublicHouseInfo();
     let reply = '';
+    let responseSource = 'database-local';
+    let providerAttempted = false;
+    let providerFailed = false;
     let suggestedRooms: SuggestedRoomCard[] = [];
     const functionCalls: string[] = [];
     const kbIds: number[] = [];
@@ -151,8 +154,11 @@ export class ChatOrchestratorService {
 
     // Guardrail BR-13: Block requests asking for other tenants' PII
     if (PII_TRAP_PATTERN.test(messageText)) {
+      responseSource = 'privacy-guard';
       reply = `Xin lỗi, tôi không thể cung cấp thông tin cá nhân (SĐT, CCCD, hóa đơn) của khách thuê khác vì lý do bảo mật. Nếu cần hỗ trợ thêm, bạn vui lòng liên hệ trực tiếp chủ trọ Nhà trọ 826 qua SĐT/Zalo ${houseInfo.ownerPhone || 'chủ trọ'}.`;
     } else if (this.llmClient.isConfigured()) {
+      providerAttempted = true;
+      responseSource = 'llm';
       const historyRows = await this.messageRepo.find({
         where: { sessionId: session.id },
         order: { id: 'DESC' },
@@ -206,6 +212,8 @@ export class ChatOrchestratorService {
           }
         }
       } catch {
+        providerFailed = true;
+        responseSource = 'database-fallback';
         // Fallback gracefully to local DB-grounded responder if external LLM fails
         const local = await this.handleLocalGroundedReply(
           messageText,
@@ -219,6 +227,7 @@ export class ChatOrchestratorService {
       }
 
       if (!reply) {
+        responseSource = 'insufficient-information';
         reply = `Hiện mình chưa có đủ thông tin để trả lời câu hỏi này. Bạn vui lòng liên hệ trực tiếp chủ trọ Nhà trọ 826 qua SĐT/Zalo ${houseInfo.ownerPhone || 'trên trang chủ'} nhé!`;
       }
     } else {
@@ -241,6 +250,9 @@ export class ChatOrchestratorService {
         role: ChatRole.ASSISTANT,
         content: reply,
         metadata: {
+          responseSource,
+          providerAttempted,
+          providerFailed,
           functionCalls,
           suggestedRoomIds: suggestedRooms.map((r) => r.id),
           kbIds,
@@ -405,7 +417,11 @@ export class ChatOrchestratorService {
       });
       if (existing) {
         if (existing.userId && (!user || Number(existing.userId) !== user.id)) {
-          throw new AppException(ERROR_CODES.SYS_003, HttpStatus.NOT_FOUND, 'Không tìm thấy phiên hội thoại');
+          throw new AppException(
+            ERROR_CODES.SYS_003,
+            HttpStatus.NOT_FOUND,
+            'Không tìm thấy phiên hội thoại',
+          );
         }
         if (!existing.userId && user) {
           existing.userId = user.id;

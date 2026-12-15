@@ -219,3 +219,11 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Đối chiếu riêng bản ghi assistant của hai câu thử trên Aiven: có prompt_tokens/completion_tokens > 0 và functionCalls lần lượt get_pricing/search_rooms. Xác nhận có gọi provider và công cụ trên hosting. Không xuất khóa, sessionKey hoặc dữ liệu khách thuê vào bằng chứng.
 - Bằng chứng tasks/week7-gemini-hosting-live-check.json. Đạt kiểm tích hợp Gemini online cho hai tình huống; chưa suy thành nghiệm thu toàn bộ RAG, SSE, chống prompt injection, quyền dữ liệu riêng hoặc toàn bộ tuần 7.
 - Email đặt lại mật khẩu online đã được người dùng xác nhận nhận thư/đăng nhập. Các mục nghiệp vụ mở và kiểm sâu tiếp tục theo bảng theo dõi tuần.
+
+## Hoàn thiện kiểm chatbot cơ bản — 15/12/2026
+
+- Đối chiếu H01 PI 3.3/3.4 và W7-04: đã có provider thật, truy vấn phòng/giá và kiểm dự phòng khi provider lỗi bằng mock. Thêm metadata responseSource (llm, database-local, database-fallback, privacy-guard, insufficient-information), providerAttempted và providerFailed; không lưu exception thô, không backfill lịch sử. Không thay schema hay phản hồi public.
+- Ba ca online đạt: chặn PII khách khác; SSE trả các token và done với giá nước đúng; GET phiên chat thuộc user bằng khách vãng lai trả 404. Dữ liệu câu hỏi/phiên mới đều mô phỏng; không sửa phòng/hợp đồng/hóa đơn.
+- 71/71 unit, 12 suites; backend build và eslint phần sửa đạt. Bằng chứng tasks/week7-chat-provenance-unit-result.json, tasks/week7-chatbot-acceptance-live.json. Các ca online kiểm bản đang chạy trước sửa metadata; metadata mới cần kiểm lại sau deploy.
+- SSE hiện chia câu trả lời sau khi sinh xong, chưa streaming token từ provider. Chưa tuyên bố đạt kiểm prompt injection toàn diện, p95 hoặc trọn bộ 10 câu AI H01. Các mục này kiểm tiếp tuần 8.
+- W7-04 đạt phạm vi chatbot cơ bản. W7-03 còn chuyển cọc gia hạn/điều chỉnh kỳ đã chốt; W7-05 còn chốt bộ demo và xuất Word. Không đóng toàn bộ tuần 7.

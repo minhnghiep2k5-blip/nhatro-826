@@ -1193,3 +1193,7 @@ POST /admin/contracts/:id/deposit-events/:eventId/reverse (ADMIN) nhận {idempo
 Settlement preview events thêm canReverse, reversesEventId, reversedByEventId. depositReceived/depositApplied là số hợp lệ sau đảo; nhật ký giữ nguyên giao dịch gốc. Đảo bù làm Payment deposit reversedAt, khôi phục nợ và cọc cùng transaction; endpoint reverse-payment thông thường vẫn chặn deposit. Không sửa tiền thực tế ngoài hệ thống.
 
 Quên mật khẩu nay dùng SMTP thực khi đủ cấu hình; phản hồi chung không xác nhận giao thư. Thiếu cấu hình/lỗi gửi không lộ email/token trong log; chưa kiểm hộp thư thật.
+
+### Metadata chatbot — cập nhật 15/12/2026
+
+Bản ghi assistant mới thêm responseSource: llm/database-local/database-fallback/privacy-guard/insufficient-information; providerAttempted và providerFailed là boolean. Giữ functionCalls/suggestedRoomIds/kbIds. Trường này hỗ trợ đối chiếu nguồn câu trả lời, không chứng nhận độ đúng; bản ghi cũ có thể thiếu, không suy fallback từ token null. Không đưa exception hoặc khóa provider vào metadata. API public không đổi.
