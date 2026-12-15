@@ -1,3 +1,10 @@
+## Nghiệm thu luồng đặt lại mật khẩu trên hosting — 15/12/2026
+
+- Tài khoản nhận thử tồn tại trên Aiven; POST /api/v1/auth/forgot-password trên Render trả HTTP 200.
+- Người dùng xác nhận đã nhận email, đặt lại mật khẩu và đăng nhập thành công. Xác nhận phía người dùng, không thu thập mật khẩu hoặc liên kết reset.
+- Bằng chứng: tasks/week7-hosting-password-reset-check.json. Luồng email đặt lại mật khẩu trên hosting đạt cho tài khoản thử đã xác nhận; không suy thành kiểm đầy đủ mọi trường hợp hết hạn/tái sử dụng token.
+- Resend đang dùng sender thử onboarding@resend.dev; gửi cho khách thuê khác cần tên miền gửi được xác minh. Gemini vẫn 403 API_NOT_ENABLED theo lần kiểm 15/12; tuần 7 chưa nghiệm thu toàn bộ.
+
 ## Tiếp tục kiểm môi trường — 15/12/2026
 
 - Probe Gemini mới vẫn 403 API_NOT_ENABLED: tasks/week7-provider-check-2026-12-15.json. Cần chủ tài khoản bật API đúng project; chưa nghiệm thu AI.

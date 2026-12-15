@@ -198,3 +198,10 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Phát hiện SMTP trong file private điền nhầm kết nối MySQL Aiven; kiểm protocol thất bại EPROTOCOL. Đã xóa các trường SMTP sai trong file private, giữ nguyên DB. Chưa gửi thư.
 - Render Free chặn cổng SMTP 25/465/587: https://render.com/articles/can-i-send-email-over-smtp-from-render . Cần cấu hình nhà cung cấp email qua HTTPS hoặc đổi phương án hosting; không tự nâng gói trả phí. Đang chờ người dùng chỉ định hộp thư nhận thử.
 - AI/email chưa nghiệm thu; cần bật API đúng project Google và cấp cấu hình dịch vụ email đúng. Bằng chứng: tasks/week7-hosting-ai-mail-check.json và tasks/week7-smtp-connection-check.json.
+
+## Nghiệm thu luồng đặt lại mật khẩu trên hosting — 15/12/2026
+
+- Tài khoản nhận thử tồn tại trên Aiven; POST /api/v1/auth/forgot-password trên Render trả HTTP 200.
+- Người dùng xác nhận đã nhận email, đặt lại mật khẩu và đăng nhập thành công. Xác nhận phía người dùng, không thu thập mật khẩu hoặc liên kết reset.
+- Bằng chứng: tasks/week7-hosting-password-reset-check.json. Luồng email đặt lại mật khẩu trên hosting đạt cho tài khoản thử đã xác nhận; không suy thành kiểm đầy đủ mọi trường hợp hết hạn/tái sử dụng token.
+- Resend đang dùng sender thử onboarding@resend.dev; gửi cho khách thuê khác cần tên miền gửi được xác minh. Gemini vẫn 403 API_NOT_ENABLED theo lần kiểm 15/12; tuần 7 chưa nghiệm thu toàn bộ.
