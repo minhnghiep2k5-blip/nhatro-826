@@ -234,3 +234,11 @@ Bằng chứng: tasks/week7-provider-check.json, backend/test/provider-diagnosti
 - Không cần migration mới. Backend cũ không hiểu hai loại bút toán đảo mới; cần triển khai đồng bộ, không rollback về bản cũ sau khi đã ghi giao dịch đảo.
 - W7-03/TD-03 còn điều chỉnh kỳ đã chốt. Rà mã xác nhận mốc điện của kỳ đã chốt vẫn bị khóa; hướng tiếp theo là chứng từ điều chỉnh có liên kết và số chênh lệch, giữ snapshot hóa đơn cũ, kiểm cả tăng/giảm công nợ và nước tổng 15.000 đồng/phòng/tháng. Đây là thiết kế dự kiến, chưa có API điều chỉnh kỳ.
 - W7-05 còn bộ demo cuối và báo cáo Word. Tuần 7 chưa nghiệm thu toàn bộ; trạng thái này cập nhật các ghi chú “chưa hỗ trợ đảo chuyển” trong những đợt trước.
+
+## Tuần 8 đợt đầu ngày 18/12/2026
+
+Bắt đầu sớm theo H01 mục 9. Tạo schema MySQL riêng từ migration và seed: 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn; giữ bộ dữ liệu chatbot cố định. Bộ 10 câu đã phát hiện W8-B01: chuẩn hóa Đ/đ làm bộ lọc điều hòa trả rỗng. Đã sửa tại ToolRegistryService, chạy lại đạt.
+
+Kết quả: 13/13 E2E chatbot (10 câu HTTP, trạng thái cập nhật cùng phiên, provider lỗi giả lập, quyền đọc/ghi phiên); 15/15 hồi quy nghiệp vụ tuần 7; 71/71 unit; backend build và lint phần sửa đạt. Bằng chứng tasks/week8-chatbot-api-result.json, week8-business-regression-result.json, week8-unit-result.json và week8-db-evidence.json; trước sửa lưu week8-chatbot-before-fix.json.
+
+Đây là kiểm DB và nhánh local/fallback với provider giả lập, không phải 10 câu Gemini thật. Không sửa dữ liệu hosting. Chưa kiểm bản mới sau deploy, chưa nghiệm thu toàn bộ năm UC/mobile/p95/RAG. Tuần 7 vẫn còn điều chỉnh kỳ đã chốt, demo cuối và Word. Kế hoạch tasks/week8-plan.md; báo cáo report/weekly/TUAN_8_KIEM_THU_VA_SUA_LOI.md.

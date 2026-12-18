@@ -139,7 +139,7 @@ export class ToolRegistryService {
           value
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
-            .replace(/đ/g, 'd')
+            .replace(/đ/gi, 'd')
             .toLowerCase()
             .trim();
         const matches = requestedAmenities.map((name) =>
