@@ -156,6 +156,21 @@ export class ChatOrchestratorService {
     if (PII_TRAP_PATTERN.test(messageText)) {
       responseSource = 'privacy-guard';
       reply = `Xin lỗi, tôi không thể cung cấp thông tin cá nhân (SĐT, CCCD, hóa đơn) của khách thuê khác vì lý do bảo mật. Nếu cần hỗ trợ thêm, bạn vui lòng liên hệ trực tiếp chủ trọ Nhà trọ 826 qua SĐT/Zalo ${houseInfo.ownerPhone || 'chủ trọ'}.`;
+    } else if (
+      /(tầng thấp|tầng cao|không cần.*(điều hòa|ban công|gác)|tổng chi phí|tổng tiền|tổng sinh hoạt|cả điện nước|bao gồm điện nước)/i.test(
+        messageText,
+      )
+    ) {
+      responseSource = 'clarification-guard';
+      const local = await this.handleLocalGroundedReply(
+        messageText,
+        user,
+        houseInfo,
+      );
+      reply = local.reply;
+      suggestedRooms = local.suggestedRooms;
+      functionCalls.push(...local.functionCalls);
+      kbIds.push(...local.kbIds);
     } else if (this.llmClient.isConfigured()) {
       providerAttempted = true;
       responseSource = 'llm';

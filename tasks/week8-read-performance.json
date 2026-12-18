@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-18",
+  "environment": "local API 3007 with isolated week7 MySQL fixture",
+  "node": "v26.13.1",
+  "platform": "win32",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "concurrency": 1,
+  "warmup": 3,
+  "samples": [
+    {
+      "status": 200,
+      "ms": 7.23
+    },
+    {
+      "status": 200,
+      "ms": 10.86
+    },
+    {
+      "status": 200,
+      "ms": 7.62
+    },
+    {
+      "status": 200,
+      "ms": 6.32
+    },
+    {
+      "status": 200,
+      "ms": 5.69
+    },
+    {
+      "status": 200,
+      "ms": 7.27
+    },
+    {
+      "status": 200,
+      "ms": 6.02
+    },
+    {
+      "status": 200,
+      "ms": 7.56
+    },
+    {
+      "status": 200,
+      "ms": 6.82
+    },
+    {
+      "status": 200,
+      "ms": 7.22
+    },
+    {
+      "status": 200,
+      "ms": 9.21
+    },
+    {
+      "status": 200,
+      "ms": 9.31
+    },
+    {
+      "status": 200,
+      "ms": 7.44
+    },
+    {
+      "status": 200,
+      "ms": 7.02
+    },
+    {
+      "status": 200,
+      "ms": 7.6
+    },
+    {
+      "status": 200,
+      "ms": 7.55
+    },
+    {
+      "status": 200,
+      "ms": 8.76
+    },
+    {
+      "status": 200,
+      "ms": 8.39
+    },
+    {
+      "status": 200,
+      "ms": 7.9
+    },
+    {
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "status": 200,
+      "ms": 9.23
+    },
+    {
+      "status": 200,
+      "ms": 7.92
+    },
+    {
+      "status": 200,
+      "ms": 10.24
+    },
+    {
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "status": 200,
+      "ms": 8.08
+    }
+  ],
+  "hosting": [
+    {
+      "url": "https://nhatro-826.vercel.app",
+      "status": 200,
+      "ms": 866
+    },
+    {
+      "url": "https://nhatro-826-api.onrender.com/api/v1/rooms",
+      "status": 200,
+      "ms": 24792
+    }
+  ],
+  "p95Ms": 10.24,
+  "errorCount": 0,
+  "limitation": "Small sequential local read sample, not a load test, LLM latency or proof of deployed revision."
+}

@@ -210,6 +210,14 @@ export interface RoomMonthPreview {
   status: string;
   ready: boolean;
   issues: string[];
+  corrections?: Array<{
+    id: number;
+    note: string;
+    createdAt: string;
+    boundaryDate: string;
+    readingBefore: number;
+    readingAfter: number;
+  }>;
   allocations: Array<{
     contractId: number;
     occupiedDays: number;
@@ -221,6 +229,15 @@ export interface RoomMonthPreview {
   }>;
 }
 export const roomMonthService = {
+  correctHandover: (body: {
+    roomId: number;
+    period: string;
+    expectedVersion: string;
+    outgoingContractId: number;
+    readingValue: number;
+    note: string;
+    idempotencyKey: string;
+  }) => axiosClient.post("/admin/room-month-charges/correct-handover", body),
   preview: (roomId: number, period: string) =>
     axiosClient.post<ApiResponse<RoomMonthPreview>>(
       "/admin/room-month-charges/preview",

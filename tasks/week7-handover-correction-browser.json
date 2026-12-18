@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18",
+  "environment": "Local React/NestJS/isolated MySQL",
+  "checks": [
+    "Missing boundary readings block finalization",
+    "UI shows 5000 and 10000 water allocations and actual electric segments",
+    "Allocation preview fits desktop and mobile without page overflow",
+    "Finalization persists after reload",
+    "Mobile correction requires explicit confirmation, updates paired readings and displays audit history",
+    "Generate action creates the two expected invoices after finalization"
+  ],
+  "errors": [],
+  "status": "passed"
+}

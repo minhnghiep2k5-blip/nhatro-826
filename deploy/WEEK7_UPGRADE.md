@@ -95,3 +95,7 @@ Dùng onboarding@resend.dev chỉ gửi thử đến email đăng ký Resend; g�
 ## Đảo chuyển cọc — 18/12/2026
 
 Không thêm migration. Hai event kind deposit_transfer_in_reversed/out_reversed cần backend mới để tính đúng số dư; sau khi sử dụng không rollback backend về bản chưa hỗ trợ. Kiểm nghiệp vụ bằng dữ liệu mô phỏng trên DB riêng; chưa ghi đảo chuyển trên hosting.
+
+## Điều chỉnh bàn giao nội kỳ ngày 18/12/2026
+
+Không thêm migration. Dùng financial_events.room_month_corrected với amount 0 để lưu snapshot phân bổ trước/sau và actor. Điều kiện chỉ cho các hóa đơn đã hủy và hợp đồng chưa quyết toán. Triển khai backend/frontend đồng bộ; kiểm UI và clarification-guard sau deploy. Không thử ghi điều chỉnh trên hồ sơ hosting chỉ để kiểm phiên bản.

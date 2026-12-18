@@ -220,5 +220,59 @@ describe('Week 7 room-month allocation with real MySQL', () => {
       occupants: 1,
       tenants: [{ tenantId: 1, isRepresentative: true }],
     }).expect(409);
+    const correction = {
+      roomId: r.id,
+      period: '2026-11',
+      expectedVersion: before.data.version,
+      outgoingContractId: old.id,
+      readingValue: 170,
+      note: 'Sửa mốc bàn giao mô phỏng theo biên bản đối chiếu',
+      idempotencyKey: randomUUID(),
+    };
+    const correct = (payload = correction, token = admin) =>
+      post('/admin/room-month-charges/correct-handover', token, payload);
+    await correct(correction, a).expect(403);
+    await correct().expect(409); // Existing invoices must be cancelled first.
+    for (const id of [replacement.id, invoices[1].id]) {
+      await post(`/admin/invoices/${id}/cancel`, admin, {
+        cancelReason: 'Đối chiếu sai mốc bàn giao mô phỏng',
+      }).expect(201);
+    }
+    await correct({ ...correction, readingValue: 250 }).expect(409);
+    const corrected = await Promise.all([correct(), correct()]);
+    expect(corrected.map((v) => v.status)).toEqual([201, 201]);
+    expect(corrected[0].body).toEqual(corrected[1].body);
+    await correct({ ...correction, readingValue: 175 }).expect(409);
+    await correct({ ...correction, idempotencyKey: randomUUID() }).expect(409);
+    const newPreview = (await preview().expect(201)).body as { data: Preview };
+    expect(newPreview.data.version).not.toBe(before.data.version);
+    expect(newPreview.data.allocations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          contractId: old.id,
+          electricOld: 120,
+          electricNew: 170,
+          amount: 5000,
+        }),
+        expect.objectContaining({
+          contractId: current.id,
+          electricOld: 170,
+          electricNew: 240,
+          amount: 10000,
+        }),
+      ]),
+    );
+    const newBills = await post('/admin/invoices/generate', admin, {
+      period: '2026-11',
+      contractIds: [old.id, current.id],
+    }).expect(201);
+    expect(
+      (
+        newBills.body as { data: { generated: Array<{ totalAmount: number }> } }
+      ).data.generated.map((i) => i.totalAmount),
+    ).toEqual([680000, 1255000]);
+    expect((await get(invoices[0].id).expect(200)).body).toMatchObject({
+      data: { totalAmount: 645000, status: 'cancelled' },
+    });
   });
 });

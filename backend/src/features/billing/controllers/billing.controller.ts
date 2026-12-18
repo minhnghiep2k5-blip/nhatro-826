@@ -11,6 +11,7 @@ import { RoomMonthService } from '../services/room-month.service';
 import {
   RoomMonthDto,
   FinalizeRoomMonthDto,
+  CorrectHandoverDto,
   RecordMeterBoundaryDto,
 } from '../dto/billing.dto';
 import {
@@ -80,6 +81,15 @@ export class BillingController {
       dto.period,
       dto.expectedVersion,
     );
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin/room-month-charges/correct-handover')
+  correctHandover(
+    @CurrentUser() admin: JwtUser,
+    @Body() dto: CorrectHandoverDto,
+  ) {
+    return this.roomMonthService.correctHandover(admin.id, dto);
   }
 
   @Roles(Role.ADMIN)

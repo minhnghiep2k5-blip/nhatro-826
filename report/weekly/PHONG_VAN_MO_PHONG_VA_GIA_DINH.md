@@ -34,3 +34,7 @@ Ví dụ chuẩn P101: 1.500.000 + (160 − 120) × 3.500 + 15.000 + 100.000 + 2
 ## Bổ sung GT-11 ngày 15/12/2026 — mô phỏng
 
 Khi khách gia hạn liên tục cùng phòng/người đại diện, quản trị được chủ động chuyển cọc còn dư sang hợp đồng kế tiếp đã kích hoạt sau khi đối chiếu đầy đủ công nợ hợp đồng cũ. Ghi giảm/tăng sổ cọc, không giả lập hoàn tiền rồi nhận tiền mới. Chỉ chuyển số được xác nhận; không chuyển tự động, không bỏ qua kỳ điện/nước chưa chốt. Đây là giả định nghiệp vụ phục vụ đồ án, không phải xác nhận thực địa.
+
+## Bổ sung GT 11 ngày 18/12/2026 về sửa sai bàn giao mô phỏng
+
+Quản trị được điều chỉnh phân bổ điện bàn giao nội kỳ khi đã đối chiếu hai bên, hủy hết hóa đơn chưa thu liên quan và chưa quyết toán. Giữ tổng điện, ngày ở, nước, snapshot cũ; ghi nhật ký và lập hóa đơn thay thế. Không cho phép sửa khoản đã thu/đã quyết toán qua luồng này. Đây là giả định mô phỏng phục vụ đồ án.

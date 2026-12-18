@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
@@ -9,6 +9,8 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
+  MinLength,
   Matches,
   Max,
   MaxLength,
@@ -257,4 +259,17 @@ export class RecordMeterBoundaryDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   boundaryDate: string;
   @IsInt() @Min(0) @Max(2147483647) readingValue: number;
+}
+
+export class CorrectHandoverDto extends FinalizeRoomMonthDto {
+  @IsInt() @Min(1) outgoingContractId: number;
+  @IsInt() @Min(0) @Max(2147483647) readingValue: number;
+  @IsUUID() idempotencyKey: string;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MinLength(3)
+  @MaxLength(500)
+  note: string;
 }

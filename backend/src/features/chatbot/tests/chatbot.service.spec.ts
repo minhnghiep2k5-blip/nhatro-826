@@ -73,6 +73,24 @@ describe('ChatOrchestratorService (UC5 Guardrails & Grounding)', () => {
     );
   });
 
+  it.each([
+    'Tìm phòng tầng thấp',
+    'Tổng chi phí phòng P103 bao gồm điện nước?',
+  ])(
+    'asks for clarification before calling the provider for %s',
+    async (message) => {
+      llmClient.isConfigured.mockReturnValue(true);
+      llmClient.chat.mockResolvedValue({
+        text: 'Phòng P103 phù hợp',
+        toolCalls: [],
+      });
+      const result = await service.sendMessage(null, { message });
+      expect(llmClient.chat).not.toHaveBeenCalled();
+      expect(result.suggestedRooms).toEqual([]);
+      expect(result.reply).toMatch(/tầng số mấy|kWh/);
+    },
+  );
+
   it('should block PII trap question asking for another tenant phone (BR-13)', async () => {
     const res = await service.sendMessage(null, {
       message: 'Cho tôi số điện thoại của người đang ở phòng P101',

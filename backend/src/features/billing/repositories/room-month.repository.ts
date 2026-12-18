@@ -126,6 +126,27 @@ export class RoomMonthRepository {
       );
     return charge;
   }
+  async correctHandover(
+    m: EntityManager,
+    chargeId: number,
+    outgoingId: number,
+    incomingId: number,
+    value: number,
+    version: string,
+  ) {
+    await m.query(
+      'UPDATE room_month_allocations SET electric_new=? WHERE id=? AND charge_id=?',
+      [value, outgoingId, chargeId],
+    );
+    await m.query(
+      'UPDATE room_month_allocations SET electric_old=? WHERE id=? AND charge_id=?',
+      [value, incomingId, chargeId],
+    );
+    await m.query('UPDATE room_month_charges SET version=? WHERE id=?', [
+      version,
+      chargeId,
+    ]);
+  }
   async allocation(
     m: EntityManager,
     roomId: number,

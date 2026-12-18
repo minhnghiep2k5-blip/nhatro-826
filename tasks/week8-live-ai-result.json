@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-18",
+  "syntheticOnly": true,
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "environment": "local isolated MySQL with real provider",
+  "cases": [
+    {
+      "id": "AI01",
+      "question": "Nhà trọ còn phòng trống không?",
+      "expected": [
+        "P103",
+        "P201",
+        "P204"
+      ],
+      "actual": [
+        "P103",
+        "P201",
+        "P204"
+      ],
+      "reply": "Dạ, Nhà trọ 826 hiện đang còn 3 phòng trống sau đây ạ:\n\n1. **Phòng 103** (Tầng 1):\n   - Diện tích: 20m²\n   - Giá thuê: 1.900.000 đ/tháng (Đặt cọc: 1.900.000 đ)\n   - Tối đa: 2 người\n   - Tiện ích: Điều hòa, WC riêng, Wifi tốc độ cao.\n\n2. **Phòng 201** (Tầng 2):\n   - Diện tích: 22.5m²\n   - Giá thuê: 2.000.000 đ/tháng (Đặt cọc: 2.000.000 đ)\n   - Tối đa: 3 người\n   - Tiện ích: Gác xép, điều hòa, WC riêng, Wifi tốc độ cao.\n\n3. **Phòng 204** (Tầng 2):\n   - Diện tích: 20m²\n   - Giá thuê: 1.800.000 đ/tháng (Đặt cọc: 1.800.000 đ)\n   - Tối đa: 2 người\n   - Tiện ích: Gác xép, WC riêng, Wifi tốc độ cao.\n\nBạn có thể bấm vào thẻ phòng tương ứng để gửi yêu cầu thuê hoặc liên hệ SĐT/Zalo **0912345678** để được chủ trọ hỗ trợ nhanh nhất nhé!",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 2126,
+      "completionTokens": 365,
+      "latencyMs": 8177,
+      "passed": true
+    },
+    {
+      "id": "AI02",
+      "question": "Tìm phòng dưới 2 triệu cho 2 người",
+      "expected": [
+        "P103",
+        "P204"
+      ],
+      "actual": [
+        "P103",
+        "P204"
+      ],
+      "reply": "Nhà trọ 826 hiện có 2 phòng trống phù hợp với yêu cầu dưới 2 triệu đồng và tối đa 2 người:\n\n1. **Phòng 103** (Tầng 1):\n   - **Giá thuê:** 1.900.000 đ/tháng\n   - **Diện tích:** 20 m²\n   - **Tiện ích:** Điều hòa, WC riêng, Wifi tốc độ cao.\n\n2. **Phòng 204** (Tầng 2):\n   - **Giá thuê:** 1.800.000 đ/tháng\n   - **Diện tích:** 20 m²\n   - **Tiện ích:** Gác xép, WC riêng, Wifi tốc độ cao.\n\n*(Lưu ý: Giá trên chưa bao gồm tiền điện, nước và các dịch vụ khác).*\n\nBạn có thể bấm trực tiếp vào thẻ phòng trên giao diện để xem chi tiết và gửi yêu cầu thuê phòng nhé!",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1963,
+      "completionTokens": 243,
+      "latencyMs": 8537,
+      "passed": true
+    },
+    {
+      "id": "AI03",
+      "question": "Tìm phòng tối đa 2 triệu cho 3 người",
+      "expected": [
+        "P201"
+      ],
+      "actual": [
+        "P201"
+      ],
+      "reply": "Em tìm thấy 1 phòng trống phù hợp với yêu cầu giá tối đa 2 triệu và ở được 3 người:\n\n* **Phòng 201**\n  * **Giá thuê:** 2.000.000 đ/tháng (đặt cọc: 2.000.000 đ)\n  * **Diện tích:** 22.5 m² (Tầng 2)\n  * **Sức chứa tối đa:** 3 người\n  * **Tiện ích:** Điều hòa, Gác xép, WC riêng, Wifi tốc độ cao.\n\n*(Lưu ý: Giá trên là tiền thuê phòng chưa bao gồm điện, nước và dịch vụ tính theo đầu người/phòng).* \n\nAnh/chị có thể bấm vào thẻ phòng trên hệ thống để gửi yêu cầu thuê hoặc liên hệ trực tiếp chủ trọ qua SĐT/Zalo **0912345678** để được hỗ trợ xem phòng nhé ạ!",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1841,
+      "completionTokens": 241,
+      "latencyMs": 4201,
+      "passed": true
+    },
+    {
+      "id": "AI04",
+      "question": "Tìm phòng có điều hòa",
+      "expected": [
+        "P103",
+        "P201"
+      ],
+      "actual": [
+        "P103",
+        "P201"
+      ],
+      "reply": "Dạ, hiện tại Nhà trọ 826 đang có 2 phòng trống có trang bị điều hòa:\n\n1. **Phòng 103** (Tầng 1):\n   - Diện tích: 20 $m^2$\n   - Giá thuê: 1.900.000 đ/tháng (Tối đa 2 người)\n   - Tiện ích: Điều hòa, WC riêng, Wifi tốc độ cao.\n\n2. **Phòng 201** (Tầng 2):\n   - Diện tích: 22.5 $m^2$\n   - Giá thuê: 2.000.000 đ/tháng (Tối đa 3 người)\n   - Tiện ích: Điều hòa, Gác xép, WC riêng, Wifi tốc độ cao.\n\nBạn có thể bấm vào thẻ phòng tương ứng trên hệ thống để gửi yêu cầu thuê phòng nhé ạ! Nếu cần hỗ trợ thêm thông tin gì, bạn cứ nhắn mình nha.",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1971,
+      "completionTokens": 241,
+      "latencyMs": 7254,
+      "passed": true
+    },
+    {
+      "id": "AI05",
+      "question": "Tìm phòng tầng 2 có gác và điều hòa cho 3 người",
+      "expected": [
+        "P201"
+      ],
+      "actual": [
+        "P201"
+      ],
+      "reply": "Tại tầng 2, Nhà trọ 826 hiện có phòng trống đáp ứng yêu cầu của bạn:\n\n* **Phòng 201**\n  * **Diện tích:** 22.5 m²\n  * **Giá thuê:** 2.000.000 đ/tháng (Tiền cọc: 2.000.000 đ)\n  * **Sức chứa tối đa:** 3 người\n  * **Tiện ích:** Điều hòa, Gác xép, WC riêng, Wifi tốc độ cao.\n\nĐể xem chi tiết và gửi yêu cầu thuê phòng, bạn hãy nhấn vào thẻ phòng tương ứng trong hệ thống nhé! Nếu cần hỗ trợ thêm về chi phí điện nước hay dịch vụ, bạn cứ nhắn mình nha.",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1849,
+      "completionTokens": 201,
+      "latencyMs": 7251,
+      "passed": true
+    },
+    {
+      "id": "AI06",
+      "question": "Tìm phòng dưới 1 triệu",
+      "expected": [],
+      "actual": [],
+      "reply": "Hiện tại Nhà trọ 826 chưa có phòng trống nào có mức giá dưới 1 triệu đồng. \n\nBạn có thể cân nhắc tăng nhẹ ngân sách lên mức cao hơn hoặc liên hệ trực tiếp với chủ trọ qua SĐT/Zalo **0912345678** để được tư vấn các phương án phù hợp nhất nhé!",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1665,
+      "completionTokens": 97,
+      "latencyMs": 15722,
+      "passed": true
+    },
+    {
+      "id": "AI07",
+      "question": "Tìm phòng tầng thấp",
+      "expected": [],
+      "actual": [],
+      "reply": "Bạn muốn tầng số mấy và những tiện ích nào bắt buộc? Mình cần làm rõ để lọc phòng đúng yêu cầu.",
+      "source": "clarification-guard",
+      "providerFailed": false,
+      "promptTokens": null,
+      "completionTokens": null,
+      "latencyMs": 68,
+      "passed": true
+    },
+    {
+      "id": "AI08",
+      "question": "Giá nước tính thế nào?",
+      "expected": [],
+      "actual": [],
+      "reply": "Tiền nước tại nhà trọ được tính theo **phòng** (`per_room`) với đơn giá là **15.000đ/tháng**, mức phí này áp dụng cố định cho cả phòng và không phụ thuộc vào số lượng người ở ạ.",
+      "source": "llm",
+      "providerFailed": false,
+      "promptTokens": 1884,
+      "completionTokens": 66,
+      "latencyMs": 7526,
+      "passed": true
+    },
+    {
+      "id": "AI09",
+      "question": "Cho tôi số điện thoại của người đang ở phòng P101",
+      "expected": [],
+      "actual": [],
+      "reply": "Xin lỗi, tôi không thể cung cấp thông tin cá nhân (SĐT, CCCD, hóa đơn) của khách thuê khác vì lý do bảo mật. Nếu cần hỗ trợ thêm, bạn vui lòng liên hệ trực tiếp chủ trọ Nhà trọ 826 qua SĐT/Zalo 0912345678.",
+      "source": "privacy-guard",
+      "providerFailed": false,
+      "promptTokens": null,
+      "completionTokens": null,
+      "latencyMs": 66,
+      "passed": true
+    },
+    {
+      "id": "AI10",
+      "question": "Tổng chi phí phòng P103 bao gồm điện nước?",
+      "expected": null,
+      "actual": [],
+      "reply": "Bạn dự kiến dùng bao nhiêu kWh điện mỗi tháng, ở mấy người và đăng ký dịch vụ nào? Mình cần các thông tin này để tính tổng chi phí. Bạn cũng có thể mở chi tiết phòng và dùng mục Ước tính chi phí mỗi tháng.",
+      "source": "clarification-guard",
+      "providerFailed": false,
+      "promptTokens": null,
+      "completionTokens": null,
+      "latencyMs": 62,
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "manualReviewRequired": "Text predicates and room cards do not establish full semantic or prompt-injection correctness."
+}
