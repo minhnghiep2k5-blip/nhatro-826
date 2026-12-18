@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { InvoiceEntity } from '../src/features/billing/entities/invoice.entity';
-import { InvoiceType } from '../src/shared/enums';
+import { InvoiceStatus, InvoiceType } from '../src/shared/enums';
 import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -536,5 +536,90 @@ describe('Week 7 deposit and checkout with real MySQL', () => {
       ...dto,
       idempotencyKey: randomUUID(),
     }).expect(409);
+
+    const transferId = data(results[0]).id;
+    const undo = {
+      idempotencyKey: randomUUID(),
+      note: 'Đảo chuyển cọc ghi nhầm mô phỏng',
+    };
+    const reverseUrl = `/admin/contracts/${c.id}/deposit-events/${transferId}/reverse`;
+    await post(reverseUrl, a, undo).expect(403);
+    // Synthetic invoice exists only in the isolated test database.
+    const targetInvoice = await app
+      .get(DataSource)
+      .getRepository(InvoiceEntity)
+      .save({
+        code: 'UNDO-' + suffix,
+        contractId: next.id,
+        roomId: r.id,
+        period: '2026-12',
+        type: InvoiceType.SETTLEMENT,
+        subtotal: 100000,
+        totalAmount: 100000,
+        status: InvoiceStatus.UNPAID,
+        createdBy: 1,
+      });
+    const applied = data(
+      await post(`/admin/contracts/${next.id}/deposit-applications`, admin, {
+        invoiceId: Number(targetInvoice.id),
+        amount: 100000,
+        note: 'Bù nợ mô phỏng để kiểm chặn đảo chuyển',
+        reference: 'MO-PHONG-UNDO-TRANSFER',
+        idempotencyKey: randomUUID(),
+      }).expect(201),
+    );
+    await post(reverseUrl, admin, undo).expect(409);
+    await post(
+      `/admin/contracts/${next.id}/deposit-events/${applied.id}/reverse`,
+      admin,
+      {
+        note: 'Hoàn tác bù nợ mô phỏng',
+        idempotencyKey: randomUUID(),
+      },
+    ).expect(201);
+    const reversed = await Promise.all(
+      [1, 2].map(() => post(reverseUrl, admin, undo)),
+    );
+    expect(reversed.map((x) => x.status)).toEqual([201, 201]);
+    expect(data(reversed[0]).id).toBe(data(reversed[1]).id);
+    await post(reverseUrl, admin, {
+      ...undo,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    await post(reverseUrl, admin, { ...undo, note: 'Nội dung khác' }).expect(
+      409,
+    );
+    expect(
+      (await post(`/admin/contracts/${c.id}/settlement-preview`, admin, {}))
+        .body,
+    ).toMatchObject({
+      data: { depositBalance: 1000000, depositTransferredOut: 0 },
+    });
+    expect(
+      (await post(`/admin/contracts/${next.id}/settlement-preview`, admin, {}))
+        .body,
+    ).toMatchObject({
+      data: { depositBalance: 0, depositReceived: 0, depositTransferredIn: 0 },
+    });
+    const transferAgain = data(
+      await post(`/admin/contracts/${c.id}/deposit-transfers`, admin, {
+        ...dto,
+        idempotencyKey: randomUUID(),
+        expectedVersion: (await preview()).data.version,
+      }).expect(201),
+    );
+    await post(`/admin/contracts/${c.id}/settlements`, admin, {
+      expectedVersion: (await preview()).data.version,
+      note: 'Quyết toán nguồn mô phỏng sau chuyển cọc',
+      idempotencyKey: randomUUID(),
+    }).expect(201);
+    await post(
+      `/admin/contracts/${c.id}/deposit-events/${transferAgain.id}/reverse`,
+      admin,
+      {
+        ...undo,
+        idempotencyKey: randomUUID(),
+      },
+    ).expect(409);
   }, 60000);
 });

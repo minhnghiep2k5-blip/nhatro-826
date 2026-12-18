@@ -118,6 +118,7 @@ export class SettlementService {
     const depositReceived =
         sum('deposit_received') +
         sum('deposit_transfer_in') -
+        sum('deposit_transfer_in_reversed') -
         sum('deposit_receipt_reversed'),
       depositApplied =
         sum('deposit_applied') - sum('deposit_application_reversed'),
@@ -126,13 +127,16 @@ export class SettlementService {
       depositReceived,
       depositApplied,
       depositRefunded,
-      depositTransferredIn: sum('deposit_transfer_in'),
-      depositTransferredOut: sum('deposit_transfer_out'),
+      depositTransferredIn:
+        sum('deposit_transfer_in') - sum('deposit_transfer_in_reversed'),
+      depositTransferredOut:
+        sum('deposit_transfer_out') - sum('deposit_transfer_out_reversed'),
       depositBalance:
         depositReceived -
         depositApplied -
         depositRefunded -
-        sum('deposit_transfer_out'),
+        sum('deposit_transfer_out') +
+        sum('deposit_transfer_out_reversed'),
     };
   }
   private async replay(
@@ -176,7 +180,8 @@ export class SettlementService {
     const after =
       kind === 'deposit_received' ||
       kind === 'deposit_application_reversed' ||
-      kind === 'deposit_transfer_in'
+      kind === 'deposit_transfer_in' ||
+      kind === 'deposit_transfer_out_reversed'
         ? before + amount
         : kind === 'checkout'
           ? before
@@ -616,7 +621,11 @@ export class SettlementService {
             ContractStatus.CLOSING,
             ContractStatus.ENDED,
           ].includes(c.status) &&
-          ['deposit_received', 'deposit_applied'].includes(e.eventKind) &&
+          [
+            'deposit_received',
+            'deposit_applied',
+            'deposit_transfer_out',
+          ].includes(e.eventKind) &&
           !events.some((r) => Number(r.reversesEventId) === Number(e.id)) &&
           (e.eventKind !== 'deposit_received' ||
             balances.depositBalance >= Number(e.amount)),
@@ -724,6 +733,127 @@ export class SettlementService {
       );
     });
   }
+  private async reverseTransfer(
+    m: EntityManager,
+    source: ContractEntity,
+    original: FinancialEventEntity,
+    actor: number,
+    dto: FinancialActionDto,
+  ) {
+    const id = Number(source.id),
+      eventId = Number(original.id);
+    const repeat = await this.replay(
+      m,
+      id,
+      dto.idempotencyKey,
+      'deposit_transfer_out_reversed',
+      { ...dto, eventId },
+    );
+    if (repeat.result) return repeat.result;
+    const targetId = Number(original.responseJson.targetContractId),
+      targetEventId = Number(original.responseJson.targetEventId);
+    if (
+      !Number.isSafeInteger(targetId) ||
+      targetId <= id ||
+      !Number.isSafeInteger(targetEventId)
+    )
+      throw conflict('Thiếu liên kết giao dịch chuyển cọc, cần đối soát');
+    const target = await m.findOne(ContractEntity, {
+      where: { id: targetId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (
+      source.status !== ContractStatus.ENDED ||
+      !target ||
+      Number(target.parentContractId) !== id ||
+      Number(target.roomId) !== Number(source.roomId) ||
+      ![
+        ContractStatus.ACTIVE,
+        ContractStatus.CLOSING,
+        ContractStatus.ENDED,
+      ].includes(target.status)
+    )
+      throw conflict(
+        'Không đảo chuyển khi một hợp đồng đã quyết toán hoặc liên kết không hợp lệ',
+      );
+    const received = await m.findOne(FinancialEventEntity, {
+      where: { id: targetEventId, contractId: targetId },
+    });
+    if (
+      !received ||
+      received.eventKind !== 'deposit_transfer_in' ||
+      Number(received.amount) !== Number(original.amount) ||
+      Number(received.responseJson.sourceContractId) !== id
+    )
+      throw conflict('Hai bút toán chuyển cọc không khớp');
+    if (
+      await m.findOne(FinancialEventEntity, {
+        where: [
+          { reversesEventId: eventId },
+          { reversesEventId: targetEventId },
+        ],
+      })
+    )
+      throw conflict('Giao dịch chuyển cọc đã được hoàn tác');
+    const oldBalance = this.balance(await this.events(m, id)),
+      newBalance = this.balance(await this.events(m, targetId));
+    const amount = Number(original.amount);
+    if (
+      newBalance.depositBalance < amount ||
+      newBalance.depositReceived < amount
+    )
+      throw conflict(
+        'Cọc tại hợp đồng nhận đã được sử dụng; đối soát và hoàn tác khoản sử dụng trước',
+      );
+    const targetKey = 'undo-renewal:' + dto.idempotencyKey;
+    if (
+      await m.findOne(FinancialEventEntity, {
+        where: { contractId: targetId, idempotencyKey: targetKey },
+      })
+    )
+      throw conflict('Mã hoàn tác đã tồn tại tại hợp đồng nhận');
+    target.depositReceived = newBalance.depositReceived - amount;
+    await m.save(ContractEntity, target);
+    const undone = await this.record(
+      m,
+      targetId,
+      actor,
+      'deposit_transfer_in_reversed',
+      { ...dto, idempotencyKey: targetKey },
+      repeat.requestHash,
+      newBalance.depositBalance,
+      amount,
+      {
+        sourceContractId: id,
+        targetContractId: targetId,
+        depositBalance: newBalance.depositBalance - amount,
+      },
+      'RENEWAL:' + id,
+      null,
+      null,
+      targetEventId,
+    );
+    return this.record(
+      m,
+      id,
+      actor,
+      'deposit_transfer_out_reversed',
+      dto,
+      repeat.requestHash,
+      oldBalance.depositBalance,
+      amount,
+      {
+        sourceContractId: id,
+        targetContractId: targetId,
+        targetEventId: undone.id,
+        depositBalance: oldBalance.depositBalance + amount,
+      },
+      'RENEWAL:' + targetId,
+      null,
+      null,
+      eventId,
+    );
+  }
   async reverseDeposit(
     id: number,
     eventId: number,
@@ -741,6 +871,8 @@ export class SettlementService {
           HttpStatus.NOT_FOUND,
           'Không tìm thấy giao dịch cọc của hợp đồng',
         );
+      if (original.eventKind === 'deposit_transfer_out')
+        return this.reverseTransfer(m, contract, original, actor, dto);
       const kind =
         original.eventKind === 'deposit_received'
           ? 'deposit_receipt_reversed'

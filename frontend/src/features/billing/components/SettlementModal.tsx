@@ -6,6 +6,8 @@ import { formatVnd, getErrorMessage } from "@/shared/utils";
 import { settlementService } from "../services/settlement.service";
 import { billingService } from "../services/billing.service";
 const eventLabels: Record<string, string> = {
+  deposit_transfer_in_reversed: "Hoàn tác cọc chuyển vào",
+  deposit_transfer_out_reversed: "Hoàn tác cọc chuyển đi",
   deposit_transfer_in: "Nhận cọc chuyển từ hợp đồng trước",
   deposit_transfer_out: "Chuyển cọc sang hợp đồng gia hạn",
   payment_reversed: "Hoàn tác khoản thu (không đổi cọc)",

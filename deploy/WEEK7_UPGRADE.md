@@ -91,3 +91,7 @@ Dùng onboarding@resend.dev chỉ gửi thử đến email đăng ký Resend; g�
 - Bằng chứng tasks/week7-transfer-api-result.json, week7-transfer-unit-result.json, week7-transfer-browser-check.json. Không có migration mới; không ghi chuyển cọc trên hosting. Cần backend/frontend mới đồng bộ trước dùng, không rollback backend cũ sau phát sinh transfer vì công thức cũ không hiểu sự kiện chuyển.
 - Nhật ký chatbot mới đã kiểm online: responseSource=llm, providerAttempted=true, providerFailed=false, nước đúng; tasks/week7-chat-provenance-hosting.json.
 - TD-03 đã bổ sung chuyển cọc trong phạm vi trên; còn điều chỉnh kỳ đã chốt và hồi quy sâu tuần 8. W7-05 còn bộ demo cuối và Word; tuần 7 chưa hoàn tất toàn bộ.
+
+## Đảo chuyển cọc — 18/12/2026
+
+Không thêm migration. Hai event kind deposit_transfer_in_reversed/out_reversed cần backend mới để tính đúng số dư; sau khi sử dụng không rollback backend về bản chưa hỗ trợ. Kiểm nghiệp vụ bằng dữ liệu mô phỏng trên DB riêng; chưa ghi đảo chuyển trên hosting.
