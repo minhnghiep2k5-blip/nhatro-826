@@ -1,3 +1,7 @@
+## Xác minh hosting sau deploy ngày 18/12/2026
+
+Commit chức năng 009bad6: trạng thái GitHub Vercel success; bundle giao diện công khai có biểu mẫu Lưu điều chỉnh có lịch sử. POST chat thử trả HTTP 200; đối chiếu metadata bản ghi assistant trên Aiven có responseSource=clarification-guard. Bằng chứng tasks/week8-hosting-feature-check.json. Đã xác minh hai tính năng mới hiện diện sau deploy; không ghi điều chỉnh tài chính trên hosting và không suy thành nghiệm thu toàn bộ giao dịch online.
+
 ### Kết quả Gemini sau sửa bước hỏi rõ
 
 Lượt kiểm thứ hai ngày 18/12/2026: 10/10 câu đạt tiêu chí đã định nghĩa; AI01..06 và AI08 gọi Gemini thật (có token, nguồn llm), AI07/AI10 dùng clarification-guard, AI09 dùng privacy-guard. Đã đọc lại câu trả lời: giá, diện tích, sức chứa, tiện ích và thẻ phòng khớp fixture. Bằng chứng tasks/week8-live-ai-result.json. Đây là 7 lượt hỏi có provider trong bộ 10, không phải 10 lượt gọi Gemini. Lượt đầu có fallback vẫn được giữ để ghi nhận độ ổn định chưa tuyệt đối. Chưa nghiệm thu prompt injection/RAG toàn diện hoặc p95 AI.
