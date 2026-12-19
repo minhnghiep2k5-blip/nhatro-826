@@ -1,3 +1,11 @@
+## Bổ sung kiểm vận hành ngày 19/12/2026
+
+Đã đo GET phòng trên hosting: 20 lượt tuần tự p95 366,58 ms; 10 lượt với đồng thời 2 p95 1.284,85 ms, không lỗi. Có 1 lượt đầu và 2 làm nóng riêng, tổng 33 yêu cầu. Mẫu nhỏ, không phải kiểm tải tối đa hoặc AI; không xác định cold start. Bằng chứng tasks/week9-hosting-performance.json, script deploy/check-hosting-performance.cjs.
+
+Phát hiện cần phân biệt: công cụ kiểm Aiven dùng CA có xác thực, nhưng runtime backend và migration mặc định vẫn rejectUnauthorized=false. Chưa nghiệm thu xác thực chứng chỉ ứng dụng. Cần cấu hình CA đồng bộ trước đổi cờ/deploy để tránh mất kết nối. Storage ghi local filesystem, Compose có volume nhưng chưa xác minh mount bền của Render; backup DB không chứa upload. Đã ghi quy trình/giới hạn trong deploy/DEPLOY_GUIDE.md và bỏ khẳng định miễn phí 100%.
+
+W9-06 hoàn tất phép đo giới hạn đã nêu; W9-05 vẫn mở. Không có thay đổi mã backend hoặc cấu hình production trong đợt này. Báo cáo Word/slide phản ánh mốc trước lượt đo này; đọc bổ sung này cùng bằng chứng mới, chưa khẳng định đã xuất lại hai artifact.
+
 # Tuần 9 — Triển khai thực tế theo H01
 
 Lịch H01: 07–13/01/2027. Thực hiện sớm ngày 19/12/2026, tiếp nối tuần 8. Chưa nghiệm thu toàn tuần.

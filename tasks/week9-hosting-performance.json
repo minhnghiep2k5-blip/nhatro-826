@@ -1,0 +1,196 @@
+{
+  "checkedAt": "2026-12-19T06:39:15.639Z",
+  "endpoint": "https://nhatro-826-api.onrender.com/api/v1/rooms",
+  "method": "GET",
+  "measurement": "Client-observed response time including network and JSON parse; nearest-rank percentiles",
+  "limits": "Small bounded sample, not capacity test or SLA; initial state unknown, do not label cold start",
+  "initial": {
+    "ms": 935.69,
+    "status": 200,
+    "validBody": true
+  },
+  "warmup": [
+    {
+      "ms": 109.07,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 95.46,
+      "status": 200,
+      "validBody": true
+    }
+  ],
+  "sequential": [
+    {
+      "ms": 681.98,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 87.7,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 90.09,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 352.97,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 105.85,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 98.79,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 102.73,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 100.47,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 221.77,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 90.26,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 94.4,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 132.43,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 96.16,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 353.51,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 94.06,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 350.84,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 346.09,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 101.42,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 90.02,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 366.58,
+      "status": 200,
+      "validBody": true
+    }
+  ],
+  "concurrent": [
+    {
+      "ms": 1284.85,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 1284.74,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 95.66,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 95.2,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 383.08,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 422.95,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 110.98,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 195.43,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 87.68,
+      "status": 200,
+      "validBody": true
+    },
+    {
+      "ms": 89.98,
+      "status": 200,
+      "validBody": true
+    }
+  ],
+  "summary": {
+    "sequential": {
+      "concurrency": 1,
+      "count": 20,
+      "p50Ms": 101.42,
+      "p95Ms": 366.58,
+      "maxMs": 681.98,
+      "errors": 0
+    },
+    "concurrent": {
+      "concurrency": 2,
+      "count": 10,
+      "p50Ms": 110.98,
+      "p95Ms": 1284.85,
+      "maxMs": 1284.85,
+      "errors": 0
+    }
+  }
+}

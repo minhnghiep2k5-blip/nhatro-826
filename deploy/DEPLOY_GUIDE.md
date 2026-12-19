@@ -12,11 +12,11 @@ Tài liệu này cung cấp **2 phương án** triển khai hệ thống lên m�
 
 ---
 
-## Phương án 1 (Khuyên dùng — MIỄN PHÍ 100%, không cần mua VPS/tên miền)
-**Kiến trúc:** Frontend (Vercel) + Backend NestJS (Render) + MySQL 8.0 (Aiven Free Tier).
+## Phương án 1: Vercel + Render + Aiven
+**Kiến trúc:** Frontend (Vercel) + Backend NestJS (Render) + MySQL trên Aiven.
 
-### Bước 1: Tạo MySQL 8.0 miễn phí trên Aiven
-1. Đăng ký tài khoản miễn phí tại https://aiven.io → tạo **MySQL 8** service (chọn gói Free, region Singapore).
+### Bước 1: Chuẩn bị MySQL trên Aiven
+1. Tạo dịch vụ MySQL phù hợp trên Aiven. Kiểm gói, giới hạn và chi phí trong tài khoản trước khi xác nhận; không mặc định dịch vụ luôn miễn phí.
 2. Lấy các thông số kết nối: `Host`, `Port`, `User`, `Password`, `Database` (mặc định `defaultdb` hoặc tạo DB `nhatro_826`).
 
 ### Bước 2: Đẩy mã nguồn lên GitHub
@@ -39,8 +39,11 @@ git commit -m "Complete Nha tro 826 fullstack app with AI Chatbot"
    - `CORS_ORIGIN=https://<ten-app-cua-ban>.vercel.app`
    - `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` (lấy từ Aiven)
    - `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự)
-   - `COOKIE_SECURE=true`
-   - `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `LLM_API_KEY=<key-cua-ban>`
+   - `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none` cho frontend/API khác site
+   - `DB_SSL=true`, `DB_TIMEZONE=+07:00`; xem giới hạn xác thực CA ở phần kiểm tuần 9
+   - `LLM_GEMINI_BACKEND=developer` khi dùng khóa AI Studio
+   - `MAIL_PROVIDER=resend`, `RESEND_API_KEY`, `MAIL_FROM` theo sender được phép gửi
+   - `LLM_PROVIDER=gemini`, `LLM_MODEL=<model-da-kiem-trong-tai-khoan>`, `LLM_API_KEY=<key-cua-ban>`
 4. Với DB hosting đang dùng: không chạy seed. Kiểm migration cần áp dụng và sao lưu trước thay đổi schema. Seed base/demo hiện từ chối NODE_ENV=production và demo chỉ chạy khi ALLOW_DEMO_SEED=true trên DB thử mới. Chuẩn bị dữ liệu thử bằng backend/test/prepare-week6.cjs trên MySQL cục bộ; không đổi NODE_ENV của hosting để vượt chặn seed. Cấp tài khoản quản trị và dữ liệu thực qua quy trình vận hành riêng, không dùng mật khẩu mẫu làm cấu hình production.
 
 ### Bước 4: Deploy Frontend lên Vercel
@@ -77,3 +80,26 @@ docker compose up -d --build
 chmod +x deploy/backup-db.sh
 (crontab -l 2>/dev/null; echo "0 2 * * * /root/nhatro826/deploy/backup-db.sh") | crontab -
 ```
+
+
+## Kết quả rà soát vận hành tuần 9 — 19/12/2026
+
+### Phân biệt kiểm kết nối với cấu hình backend
+
+`report/scripts/check-week9-hosting.cjs` xác thực CA Aiven khi kiểm chỉ đọc. Tuy nhiên `backend/src/core/database/database.module.ts` và `data-source.ts` hiện đặt `rejectUnauthorized: false` khi DB_SSL=true. Vì vậy chưa nghiệm thu xác thực chứng chỉ của tiến trình backend hoặc migration mặc định. Không lấy tlsVerified trong bằng chứng công cụ làm bằng chứng cho cấu hình ứng dụng.
+
+Đầu việc tiếp theo: bổ sung cấu hình CA dùng chung cho runtime và migration, kiểm bằng CA hợp lệ/sai, đưa CA vào Render Secret File hoặc biến môi trường phù hợp rồi triển khai đồng bộ. Không chỉ đổi cờ sang true trước khi chuẩn bị CA trên máy chủ vì có thể làm API mất kết nối. CA là chứng chỉ tin cậy, không phải mật khẩu DB. Không tắt xác thực để chữa lỗi sau khi chuyển sang chế độ kiểm chứng chỉ.
+
+### Tệp upload và sao lưu
+
+StorageService ghi vào UPLOAD_PUBLIC_DIR và UPLOAD_PRIVATE_DIR. Dockerfile chỉ đóng gói ảnh phòng mẫu từ repository; ảnh upload sau khi chạy không trở thành một phần image. docker-compose.yml có volume uploads_data cho phương án VPS. Chưa có bằng chứng mount bền trên Render hiện tại, nên chưa nghiệm thu giữ được upload sau deploy/restart. Cần kiểm cấu hình lưu trữ thật trước khi dùng hồ sơ khách thuê thật.
+
+Bản sao CSDL không chứa nội dung tệp upload. Khi diễn tập phục hồi, cần bản sao public/private tương ứng, giữ private ngoài thư mục công khai, khôi phục đường dẫn và thử quyền tải bằng hai tài khoản khác nhau. Dùng tệp mô phỏng không chứa CCCD thật để kiểm. Không xóa volume đang dùng.
+
+Script backup-db.sh hiện dành cho mysqldump cài trên máy và kết nối mặc định tại máy đó; không tự kết nối container Compose hoặc Aiven theo DB_HOST/DB_PORT. Lệnh cron mẫu ở trên cần điều chỉnh và thử phục hồi trước khi dùng. Không coi việc tạo tệp .gz là backup thành công nếu chưa kiểm dữ liệu phục hồi.
+
+### Đo đọc công khai có giới hạn
+
+Chạy `node deploy/check-hosting-performance.cjs` từ repository. Script chỉ GET danh sách phòng: 1 lượt đầu, 2 lượt làm nóng, 20 lượt tuần tự và 10 lượt chia 5 cặp đồng thời. Không dùng API ghi, tài khoản khách hoặc provider AI. Tổng 33 yêu cầu, tối đa đồng thời 2. Script lưu tasks/week9-hosting-performance.json và báo lỗi nếu mẫu đo không trả HTTP 200 với payload hợp lệ.
+
+Ngày 19/12: p95 tuần tự 366,58 ms; p95 đồng thời 2 là 1.284,85 ms, không lỗi trong hai tập mẫu. Đây là độ trễ phía client có mạng và parse JSON, percentile nearest-rank. Mẫu nhỏ không đại diện năng lực tải tối đa, SLA hoặc p95 AI. Trạng thái lúc lượt đầu chưa rõ nên không gọi là cold start.
