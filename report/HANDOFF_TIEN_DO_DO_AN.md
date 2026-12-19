@@ -1,3 +1,9 @@
+## Hoàn tất kiểm quyền ảnh cục bộ — 19/12/2026
+
+Đã xác định EADDRINUSE do tiến trình demo cũ giữ cổng 3009. Khi kiểm ảnh thật qua HTTP, Express sendFile từ chối đường dẫn tuyệt đối chứa .local, trả lỗi 500. Sửa controller dùng basename và root là thư mục tệp đã qua kiểm quyền/resolve; không mở static cho dữ liệu riêng.
+
+Kiểm trên ảnh màu mô phỏng tenant 20 trong schema tuần 9: upload, sao lưu tệp, chép phục hồi, admin tải 200 và byte khớp; anonymous 401, customer 403, public static 404. Backend build đạt. Bằng chứng tasks/week9-private-http-check.json, script deploy/check-private-upload-http.cjs. Đây là phục hồi tệp cục bộ tại chỗ, không chứng minh disk Render bền hoặc phục hồi toàn hệ thống. W9-05 còn revision backend và lưu bền hosting. Word/slide chưa xuất lại theo lượt sửa này.
+
 
 ## Kiểm tiếp tuần 9 ngày 19/12/2026
 

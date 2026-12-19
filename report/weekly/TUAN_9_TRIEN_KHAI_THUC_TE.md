@@ -63,3 +63,9 @@ Minh chứng: tasks/week9-demo-db-evidence.json, week9-demo-browser.json, week9-
 Web hosting và GET /api/v1/health trả 200. Chưa xác minh revision Render. Kiểm chuỗi trong entry bundle frontend chưa bao gồm lazy chunks nên không kết luận bản sửa vắng mặt. Bằng chứng tasks/week9-postdeploy-check.json.
 
 Đã chuẩn bị deploy/check-private-upload-http.cjs để kiểm ảnh mô phỏng sau phục hồi tệp, quyền admin/customer/anonymous và đường public. Chưa chạy đạt: API demo không truy cập được, lần khởi động lại lỗi. Không đánh dấu nghiệm thu quyền tải sau phục hồi. Script chỉ dành fixture local tuần 9, có thay ảnh mô phỏng tenant 20. Word/slide vẫn phản ánh lượt demo trước; không xuất lại vì lượt này chưa có kết quả nghiệm thu mới.
+
+## Hoàn tất kiểm quyền ảnh cục bộ — 19/12/2026
+
+Đã xác định EADDRINUSE do tiến trình demo cũ giữ cổng 3009. Khi kiểm ảnh thật qua HTTP, Express sendFile từ chối đường dẫn tuyệt đối chứa .local, trả lỗi 500. Sửa controller dùng basename và root là thư mục tệp đã qua kiểm quyền/resolve; không mở static cho dữ liệu riêng.
+
+Kiểm trên ảnh màu mô phỏng tenant 20 trong schema tuần 9: upload, sao lưu tệp, chép phục hồi, admin tải 200 và byte khớp; anonymous 401, customer 403, public static 404. Backend build đạt. Bằng chứng tasks/week9-private-http-check.json, script deploy/check-private-upload-http.cjs. Đây là phục hồi tệp cục bộ tại chỗ, không chứng minh disk Render bền hoặc phục hồi toàn hệ thống. W9-05 còn revision backend và lưu bền hosting. Word/slide chưa xuất lại theo lượt sửa này.

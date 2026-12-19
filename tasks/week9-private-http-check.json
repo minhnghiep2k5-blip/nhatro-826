@@ -1,5 +1,14 @@
 {
-  "status": "blocked",
-  "reason": "Local API fetch failed; restart did not establish service",
-  "passed": false
+  "checkedAt": "2026-12-19T14:16:00.472Z",
+  "database": "nhatro826_w9_1797686508943",
+  "environment": "Local synthetic fixture only",
+  "status": "passed",
+  "downloadAfterFileRestore": {
+    "anonymous": 401,
+    "customer": 403,
+    "admin": 200
+  },
+  "adminBytesMatch": true,
+  "publicStaticStatus": 404,
+  "hostingPersistenceVerified": false
 }
