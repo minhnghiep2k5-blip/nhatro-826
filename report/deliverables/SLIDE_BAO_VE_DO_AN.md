@@ -1,6 +1,6 @@
 # Kịch bản bảo vệ Nhà trọ 826 — 14 slide
 
-Cập nhật 19/12/2026. Thời lượng dự kiến 10 phút trình bày và 3 phút demo. Bản nội dung hiện hành; file PPTX cũ chưa được đồng bộ cho đến khi xuất lại. Không sử dụng số liệu hoặc kết luận nghiệm thu từ deck cũ.
+Cập nhật 19/12/2026. Thời lượng dự kiến 10 phút trình bày và 3 phút demo. Đã đồng bộ file Slide_Bao_Ve_DATN_Nha_Tro_826.pptx bằng PowerPoint cục bộ theo chấp thuận của người dùng. Có 14 slide và 14 trang ghi chú thuyết trình; đã kiểm hình xuất từng slide.
 
 ## 1. Nhà trọ 826
 Xây dựng hệ thống quản lý và hỗ trợ tư vấn thuê phòng trọ tích hợp Chatbot AI.

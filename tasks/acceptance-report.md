@@ -1,3 +1,9 @@
+## Hoàn tất xuất slide ngày 19/12/2026
+
+Người dùng đã đồng ý dùng PowerPoint cục bộ thay @oai/artifact-tool đang thiếu. Đã xuất lại report/deliverables/Slide_Bao_Ve_DATN_Nha_Tro_826.pptx gồm 14 slide, 14 trang ghi chú thuyết trình, hai bảng chỉnh sửa được. Giữ tông xanh và kích thước 16:9 của deck cũ; thay nội dung lỗi thời, bỏ nhận định khảo sát thực địa và hoàn thành 100%. Đã kiểm ảnh render của đủ 14 slide, kiểm khung chữ không tràn. Nước 15.000/phòng/tháng, tổng mẫu 1.795.000 đồng, AI tách 7 Gemini + 3 guard. Bằng chứng tasks/slides-refresh-20261219.json. Script report/scripts/export-slides-powerpoint.ps1 đọc Markdown, sao lưu bản trước trong .local và xuất qua PowerPoint.
+
+Báo cáo bốn chương và slide đã đồng bộ bằng chứng đến 19/12. Việc xuất tài liệu không đóng các mục nghiệm thu còn mở: điện thoại mạng khác, tải hosting, demo toàn vòng, kiểm AI sâu và vận hành/khôi phục.
+
 ## Cập nhật 19/12/2026: báo cáo tổng hợp và bắt đầu tuần 9
 
 Đã biên tập Chương 4 theo hiện trạng, xuất lại báo cáo bốn chương, sửa mô tả SSE ở Chương 1 và ví dụ nước trong kế hoạch H01 thành 15.000 đồng/phòng/tháng. Kịch bản 14 slide đã đồng bộ số liệu và giới hạn; file PPTX chưa xuất lại, đang chờ người dùng cho phép dùng PowerPoint cục bộ do thiếu @oai/artifact-tool theo skill Presentations. Không dùng deck cũ để khẳng định nghiệm thu.

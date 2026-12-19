@@ -4,7 +4,7 @@
   "pages": 60,
   "renderEngine": "Microsoft Word COM ExportAsFixedFormat",
   "visualReview": "All 60 pages reviewed in contact sheets, selected new content at full size; no empty pages or visible clipping. Some chapter/figure pages have intentional whitespace.",
-  "slides": "Markdown updated, PPTX not regenerated; awaiting permission for local PowerPoint because required artifact-tool is absent",
+  "slides": "PPTX regenerated with local PowerPoint after user approval; see tasks/slides-refresh-20261219.json",
   "week9Evidence": "tasks/week9-hosting-readonly-check.json",
   "localBackup": ".local/report-refresh-20261219"
 }

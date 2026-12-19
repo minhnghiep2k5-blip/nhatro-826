@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-19",
+  "artifact": "report/deliverables/Slide_Bao_Ve_DATN_Nha_Tro_826.pptx",
+  "engine": "Microsoft PowerPoint COM",
+  "userApprovedLocalPowerPoint": true,
+  "slides": 14,
+  "speakerNotes": 14,
+  "editableTables": 2,
+  "textOverflowCount": 0,
+  "visualReview": "All 14 final slide renders inspected in contact sheets; no visible clipping or overlap",
+  "contentChecks": {
+    "waterPerRoomMonth": 15000,
+    "sampleInvoiceTotal": 1795000,
+    "actualGeminiCases": 7,
+    "guardCases": 3,
+    "noFullAcceptanceClaim": true
+  },
+  "privateBackupAndRenders": ".local/slides-refresh-20261219",
+  "script": "report/scripts/export-slides-powerpoint.ps1",
+  "limitations": [
+    "Week 9 acceptance remains partial; slides describe recorded evidence, not a final acceptance certificate."
+  ]
+}

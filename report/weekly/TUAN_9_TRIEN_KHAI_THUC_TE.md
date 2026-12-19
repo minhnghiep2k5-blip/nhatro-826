@@ -28,4 +28,4 @@ Tắt Wi-Fi, bật dữ liệu di động rồi mở địa chỉ web. Đăng nh
 
 ## Đầu việc kế thừa
 
-Tuần 8 còn kiểm sâu RAG/guardrails, toàn bộ năm UC, bàn phím và màn hình. Điều chỉnh kỳ đã chốt chỉ hỗ trợ điểm bàn giao nội bộ theo điều kiện; chưa đánh dấu hoàn thành mọi trường hợp sau thu/quyết toán. Bốn chương đang xuất lại; nội dung slide đã cập nhật, PPTX chờ công cụ xuất phù hợp. Không đổi các mục này thành đã nghiệm thu chỉ vì bắt đầu tuần 9.
+Tuần 8 còn kiểm sâu RAG/guardrails, toàn bộ năm UC, bàn phím và màn hình. Điều chỉnh kỳ đã chốt chỉ hỗ trợ điểm bàn giao nội bộ theo điều kiện; chưa đánh dấu hoàn thành mọi trường hợp sau thu/quyết toán. Bốn chương đã xuất lại thành 60 trang; PPTX 14 slide đã đồng bộ và kiểm trực quan bằng PowerPoint ngày 19/12 theo chấp thuận của người dùng. Không đổi các mục này thành đã nghiệm thu chỉ vì bắt đầu tuần 9.
