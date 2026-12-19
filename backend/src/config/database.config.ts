@@ -1,4 +1,5 @@
 import { registerAs } from '@nestjs/config';
+import { databaseSsl } from '../core/database/database-ssl';
 
 export const databaseConfig = registerAs('database', () => ({
   host: process.env.DB_HOST ?? 'localhost',
@@ -7,5 +8,5 @@ export const databaseConfig = registerAs('database', () => ({
   password: process.env.DB_PASSWORD ?? '',
   name: process.env.DB_NAME ?? 'nhatro_826',
   timezone: process.env.DB_TIMEZONE ?? '+07:00',
-  ssl: process.env.DB_SSL === 'true',
+  ssl: databaseSsl(),
 }));

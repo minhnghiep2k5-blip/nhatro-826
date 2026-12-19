@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-19T06:44:37.232Z",
+  "configuration": "Compiled shared helper; bundled project CA; certificate and hostname verification",
+  "readOnly": true,
+  "validCaConnected": true,
+  "wrongCaRejected": true,
+  "wrongCaError": "HANDSHAKE_SSL_ERROR"
+}

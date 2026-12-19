@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { databaseSsl } from './database-ssl';
 
 @Module({
   imports: [
@@ -17,9 +18,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         // Calendar dates must not become instants and shift on UTC hosts.
         dateStrings: ['DATE'],
         charset: 'utf8mb4',
-        ssl: config.get<boolean>('database.ssl', false)
-          ? { rejectUnauthorized: false }
-          : undefined,
+        ssl: config.get<ReturnType<typeof databaseSsl>>('database.ssl'),
         autoLoadEntities: true,
         synchronize: false,
         logging: config.get<string>('app.nodeEnv') === 'development',

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
+import { databaseSsl } from './database-ssl';
 
 async function ensureDatabase(): Promise<void> {
   const host = process.env.DB_HOST ?? 'localhost';
@@ -8,7 +9,13 @@ async function ensureDatabase(): Promise<void> {
   const password = process.env.DB_PASSWORD ?? '';
   const dbName = process.env.DB_NAME ?? 'nhatro_826';
 
-  const conn = await mysql.createConnection({ host, port, user, password });
+  const conn = await mysql.createConnection({
+    host,
+    port,
+    user,
+    password,
+    ssl: databaseSsl(),
+  });
   try {
     await conn.query(
       `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`,

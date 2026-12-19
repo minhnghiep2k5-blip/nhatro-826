@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { DataSource } from 'typeorm';
+import { databaseSsl } from './database-ssl';
 
 export const AppDataSource = new DataSource({
   type: 'mysql',
@@ -11,8 +12,7 @@ export const AppDataSource = new DataSource({
   timezone: process.env.DB_TIMEZONE ?? '+07:00',
   dateStrings: ['DATE'],
   charset: 'utf8mb4',
-  ssl:
-    process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+  ssl: databaseSsl(),
   entities: ['src/features/**/entities/*.entity.ts'],
   migrations: ['src/core/database/migrations/*.ts'],
   synchronize: false,
