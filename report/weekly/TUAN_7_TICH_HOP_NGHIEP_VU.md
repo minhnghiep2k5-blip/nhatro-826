@@ -262,3 +262,9 @@ Lưu sự kiện room_month_corrected trong financial_events của hợp đồng
 Kiểm Gemini thật lần đầu trên bộ 10 phòng: 3 câu fallback, 4 câu LLM đạt, 1 câu bảo vệ riêng tư đạt, 2 câu cần xem lại; tasks/week8-live-ai-before-clarification.json. Phát hiện W8-B02: LLM tự hiểu tầng thấp là tầng 1. Đã thêm clarification-guard trước provider cho tầng mơ hồ/tổng chi phí thiếu điều kiện; giữ nguyên logic hỏi rõ đã có ở local. 73/73 unit đạt, tasks/week8-clarification-unit-result.json. Các lượt guard không được tính là gọi Gemini.
 
 Đo GET /rooms cục bộ: 25 mẫu tuần tự sau 3 lượt làm nóng, p95=10,24ms, 0 lỗi; tasks/week8-read-performance.json ghi cấu hình máy/phương pháp. Đây không phải tải đồng thời hay p95 hosting/AI. Website và API công khai đều trả 200 ở lượt kiểm; API mất khoảng 24,8 giây. HTTP 200 không chứng minh đã deploy đúng commit.
+
+## Xuất Word tuần 7 và 8 ngày 19/12/2026
+
+Đã xuất report/deliverables/Bao_Cao_Tien_Do_Tuan_7_Nha_Tro_826.docx và Bao_Cao_Tien_Do_Tuan_8_Nha_Tro_826.docx, mỗi bản 2 trang, số liệu chốt ngày 18/12/2026. Người dùng đã cho phép dùng Python và Word cục bộ thay runtime Codex thiếu. Đã render bằng Word 2021 và kiểm trực quan đủ 4 trang, không cắt chữ/bảng, font và ngắt trang đã chỉnh. Bằng chứng tasks/week7-week8-word-export.json; nguồn chốt report/weekly/NOI_DUNG_WORD_TUAN_7_8.md; script report/scripts/build-week7-week8.py.
+
+Hai báo cáo ghi đúng dữ liệu mô phỏng, phạm vi kiểm thử và công việc còn mở. Trạng thái “Word chưa xuất” trong các nhật ký cũ đã được giải quyết cho hai báo cáo tuần này. Chưa xuất lại báo cáo tổng hợp bốn chương hoặc slide, không đánh dấu nghiệm thu toàn bộ tuần 7–8.

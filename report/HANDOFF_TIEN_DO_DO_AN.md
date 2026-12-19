@@ -1,3 +1,9 @@
+## Xuất Word tuần 7 và 8 ngày 19/12/2026
+
+Đã xuất report/deliverables/Bao_Cao_Tien_Do_Tuan_7_Nha_Tro_826.docx và Bao_Cao_Tien_Do_Tuan_8_Nha_Tro_826.docx, mỗi bản 2 trang, số liệu chốt ngày 18/12/2026. Người dùng đã cho phép dùng Python và Word cục bộ thay runtime Codex thiếu. Đã render bằng Word 2021 và kiểm trực quan đủ 4 trang, không cắt chữ/bảng, font và ngắt trang đã chỉnh. Bằng chứng tasks/week7-week8-word-export.json; nguồn chốt report/weekly/NOI_DUNG_WORD_TUAN_7_8.md; script report/scripts/build-week7-week8.py.
+
+Hai báo cáo ghi đúng dữ liệu mô phỏng, phạm vi kiểm thử và công việc còn mở. Trạng thái “Word chưa xuất” trong các nhật ký cũ đã được giải quyết cho hai báo cáo tuần này. Chưa xuất lại báo cáo tổng hợp bốn chương hoặc slide, không đánh dấu nghiệm thu toàn bộ tuần 7–8.
+
 ## Xác minh hosting sau deploy ngày 18/12/2026
 
 Commit chức năng 009bad6: trạng thái GitHub Vercel success; bundle giao diện công khai có biểu mẫu Lưu điều chỉnh có lịch sử. POST chat thử trả HTTP 200; đối chiếu metadata bản ghi assistant trên Aiven có responseSource=clarification-guard. Bằng chứng tasks/week8-hosting-feature-check.json. Đã xác minh hai tính năng mới hiện diện sau deploy; không ghi điều chỉnh tài chính trên hosting và không suy thành nghiệm thu toàn bộ giao dịch online.

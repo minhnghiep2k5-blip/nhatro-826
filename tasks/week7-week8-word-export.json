@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-19",
+  "dataCutoff": "2026-12-18",
+  "runtime": "User-authorized local Python and Microsoft Word 2021",
+  "render": "Word ExportAsFixedFormat PDF; pypdfium2 page images; all four pages visually inspected",
+  "outputs": [
+    {
+      "path": "report/deliverables/Bao_Cao_Tien_Do_Tuan_7_Nha_Tro_826.docx",
+      "bytes": 38701,
+      "pages": 2,
+      "visualReview": "passed"
+    },
+    {
+      "path": "report/deliverables/Bao_Cao_Tien_Do_Tuan_8_Nha_Tro_826.docx",
+      "bytes": 39394,
+      "pages": 2,
+      "visualReview": "passed"
+    }
+  ],
+  "scope": "Two weekly reports only; consolidated four-chapter report not re-exported in this task"
+}
