@@ -29,3 +29,13 @@ Dùng bảng AI01..AI10 trong TUAN_8_KIEM_THU_VA_SUA_LOI.md. Bộ phòng cố đ
 ## Giới hạn nghiệm thu
 
 Chuỗi từ yêu cầu đến thu tiền đã kiểm API, công cụ chatbot và MySQL; chưa diễn tập lại toàn chuỗi bằng một phiên trình duyệt duy nhất trên hosting. Không coi số đếm seed là số lượng còn nguyên sau các test tạo bản ghi. Word và bộ slide bảo vệ cuối chưa đồng bộ. Tiếp tục đầu/cuối kỳ, ngày ở, chứng từ điều chỉnh khoản đã thu và kiểm tải/thiết bị thực trước nghiệm thu toàn bộ.
+
+## Demo cục bộ và sửa lỗi nhập điện — 19/12/2026
+
+Đã tạo schema mô phỏng riêng: 10 phòng, 20 khách thuê, 20 hợp đồng, 20 hóa đơn, 100 dòng hóa đơn, 8 lần thu và 30 liên kết tiện ích trước diễn tập. Không sửa dữ liệu hosting.
+
+Đã thao tác qua trình duyệt: khách gửi yêu cầu P103 → quản trị duyệt → lập hợp đồng mô phỏng → nhập 40 kWh → phát hành hóa đơn 1.655.000 đồng (phòng 1.500.000 + điện 140.000 + nước 15.000, không đăng ký dịch vụ khác) → thu mô phỏng 1.500.000 rồi 155.000 → công nợ 0. Khách xem hóa đơn ở 360 px không tràn ngang. Lượt chạy có gián đoạn trình duyệt và tiếp tục từ checkpoint; không coi là một lượt liên tục trên hosting.
+
+W9-B01 đã sửa: giao diện chỉ gửi những phòng sửa chỉ số, tránh phòng đã chốt hóa đơn nhưng không sửa làm cả lượt lưu bị từ chối. Chặn rỗng, số thập phân và số nhỏ hơn chỉ số cũ. Frontend build và lint file sửa đạt. Đối soát demo sau giao dịch không có hóa đơn lệch tổng chi tiết/thu tiền; không có phòng thiếu tiện ích. Chatbot dự phòng đọc lại dữ liệu, không đề xuất P103 vừa cho thuê; provider/email tắt trong demo này.
+
+Minh chứng: tasks/week9-demo-db-evidence.json, week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json; ảnh report/images/week9-demo. Hướng dẫn deploy/LOCAL_DEMO.md. Web cục bộ http://127.0.0.1:5179. W9-03 chỉ bổ sung bằng chứng cục bộ, vẫn mở phần hosting; W9-04/05 còn điện thoại mạng khác, revision Render, lưu bền upload và quyền tải sau phục hồi.

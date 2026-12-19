@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-19T13:26:08.064Z",
+  "environment": "Local demo; provider disabled, grounded fallback",
+  "status": "passed",
+  "remainingRoomIds": [
+    5,
+    8
+  ],
+  "newlyRentedRoomId": 3,
+  "newlyRentedRoomExcluded": true
+}

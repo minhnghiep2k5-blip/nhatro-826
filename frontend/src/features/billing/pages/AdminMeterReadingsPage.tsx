@@ -14,11 +14,16 @@ export const AdminMeterReadingsPage = () => {
   const [readingDate, setReadingDate] = useState(() =>
     new Date().toISOString().slice(0, 10),
   );
-  const [edits, setEdits] = useState<Record<number, number>>({});
+  const [edits, setEdits] = useState<Record<number, string>>({});
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ['admin-meter-grid', period],
     queryFn: async () => (await billingService.getMeterGrid(period)).data.data,
+  });
+  const editedRows = rows.filter((row) => edits[row.roomId] !== undefined);
+  const invalidEdits = editedRows.some((row) => {
+    const value = edits[row.roomId];
+    return value.trim() === '' || !Number.isInteger(Number(value)) || Number(value) < row.electricOld;
   });
 
   const saveMutation = useMutation({
@@ -26,10 +31,10 @@ export const AdminMeterReadingsPage = () => {
       billingService.bulkSaveMeters({
         period,
         readingDate,
-        readings: rows.map((r) => ({
+        readings: editedRows.map((r) => ({
           roomId: r.roomId,
           electricOld: r.electricOld,
-          electricNew: edits[r.roomId] ?? r.electricNew,
+          electricNew: Number(edits[r.roomId]),
         })),
       }),
     onSuccess: () => {
@@ -52,12 +57,12 @@ export const AdminMeterReadingsPage = () => {
           </p>
         </div>
         <Button
-          disabled={!rows.length}
+          disabled={!editedRows.length || invalidEdits || !readingDate || isLoading}
           isLoading={saveMutation.isPending}
           onClick={() => saveMutation.mutate()}
         >
           <Save className="h-4 w-4" />
-          Lưu toàn bộ kỳ {period}
+          Lưu {editedRows.length} phòng đã sửa
         </Button>
       </div>
 
@@ -66,6 +71,7 @@ export const AdminMeterReadingsPage = () => {
           label="Kỳ (YYYY-MM)"
           type="month"
           value={period}
+          disabled={saveMutation.isPending}
           onChange={(e) => {
             setPeriod(e.target.value);
             setEdits({});
@@ -75,9 +81,12 @@ export const AdminMeterReadingsPage = () => {
           label="Ngày chốt số"
           type="date"
           value={readingDate}
+          disabled={saveMutation.isPending}
           onChange={(e) => setReadingDate(e.target.value)}
         />
       </div>
+
+      {invalidEdits && <p role="alert" className="text-sm text-red-600">Chỉ số điện mới phải là số nguyên và không nhỏ hơn chỉ số cũ.</p>}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -98,7 +107,7 @@ export const AdminMeterReadingsPage = () => {
             </thead>
             <tbody className="divide-y">
               {rows.map((r) => {
-                const eNew = edits[r.roomId] ?? r.electricNew;
+                const eNew = edits[r.roomId] ?? String(r.electricNew);
                 return (
                   <tr key={r.roomId}>
                     <td className="px-4 py-3 font-semibold text-slate-900">
@@ -108,19 +117,23 @@ export const AdminMeterReadingsPage = () => {
                     <td className="px-4 py-3 w-32">
                       <input
                         type="number"
+                        aria-label={`Chỉ số điện mới phòng ${r.roomCode}`}
+                        disabled={saveMutation.isPending}
+                        step="1"
                         min={r.electricOld}
                         className="w-full rounded border border-slate-300 px-2 py-1 text-sm"
                         value={eNew}
                         onChange={(e) =>
                           setEdits((prev) => ({
                             ...prev,
-                            [r.roomId]: Number(e.target.value),
+                            [r.roomId]: e.target.value,
                           }))
                         }
                       />
                     </td>
                     <td className="px-4 py-3 font-medium text-blue-600">
-                      {Math.max(0, eNew - r.electricOld)}
+                      {eNew.trim() !== '' && Number.isInteger(Number(eNew)) && Number(eNew) >= r.electricOld
+                        ? Number(eNew) - r.electricOld : '—'}
                     </td>
                   </tr>
                 );

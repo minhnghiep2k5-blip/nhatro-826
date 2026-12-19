@@ -87,8 +87,8 @@ Còn kiểm điện thoại mạng khác, tải hosting và vòng demo đầy đ
 Ghi chú: Mẫu đọc hosting bổ sung: 20 lượt tuần tự p95 366,58 ms; 10 lượt đồng thời 2 p95 1.284,85 ms, không lỗi. Mẫu nhỏ không đại diện tải tối đa/AI. CA đúng kết nối, CA sai bị từ chối với compiled helper; chưa chứng minh revision Render. Phục hồi DB vào schema mới, thiếu invoice_items/payments/room_amenities có sẵn trên hosting nên chưa nghiệm thu demo tài chính. Upload phục hồi chỉ kiểm cục bộ, Render chưa xác minh lưu bền. Nguồn: tasks/week9-ca-integration.json, week9-restore-check.json, week9-hosting-performance.json, week9-upload-restore-check.json.
 
 ## 14. Demo và kết luận hiện trạng
-Mở https://nhatro-826.vercel.app.
-Trình bày một vòng yêu cầu, hợp đồng, hóa đơn và đối soát.
-Hỏi lại bot sau đổi trạng thái phòng để kiểm dữ liệu hiện hành.
-Đồ án đã có sản phẩm chạy và bằng chứng từng phần; tiếp tục nghiệm thu các mục còn mở.
-Ghi chú: Dùng dữ liệu mô phỏng được kiểm soát, không thay dữ liệu khách thật. Chạy thử theo DEMO_TUAN_7_8.md trước buổi bảo vệ. Tài khoản bàn giao riêng, không ghi mật khẩu trên slide.
+Demo cục bộ: yêu cầu → hợp đồng → hóa đơn → thu hai lần.
+Hóa đơn 1.655.000 đồng; thu đủ, công nợ về 0.
+Bot dự phòng không gợi ý phòng vừa cho thuê.
+Còn nghiệm thu vòng hosting, upload bền và điện thoại mạng khác.
+Ghi chú: Dữ liệu mô phỏng trên schema riêng, không sửa hosting. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000; không đăng ký wifi/rác nên khác ví dụ 1.795.000 ở slide 8. Trình duyệt bị gián đoạn và tiếp tục từ checkpoint; không phải lượt liên tục. Chat dùng fallback, không tính thêm kết quả Gemini. W9-B01 sửa lưu điện chỉ gửi phòng đã sửa. Hướng dẫn deploy/LOCAL_DEMO.md; bằng chứng tasks/week9-demo-browser.json và week9-demo-chat-browser.json.

@@ -5,8 +5,10 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const name = 'nhatro826_w8_' + Date.now();
-const evidence = { date: '2026-12-18', database: name, isolated: true, steps: [] };
+const week = process.env.DEMO_WEEK || '8';
+assert.ok(['8', '9'].includes(week), 'Only week 8 or 9 fixture supported');
+const name = 'nhatro826_w' + week + '_' + Date.now();
+const evidence = { date: new Date().toISOString().slice(0,10), database: name, isolated: true, steps: [] };
 function run(args) {
   const result = spawnSync(process.execPath, ['-r','ts-node/register/transpile-only','-r','tsconfig-paths/register',...args], {
     cwd: path.resolve(__dirname,'..'), encoding:'utf8', timeout:120000,
@@ -41,5 +43,5 @@ function run(args) {
     evidence.status='passed';console.log(JSON.stringify(evidence));
   } finally {await connection.end();}
 })().catch(e=>{evidence.status='failed';evidence.error=e.message;console.error(e.message);process.exitCode=1;}).finally(()=>{
-  fs.writeFileSync(path.resolve(__dirname,'../../tasks/week8-db-evidence.json'),JSON.stringify(evidence,null,2));
+  fs.writeFileSync(path.resolve(__dirname,'../../tasks/week'+week+(week === '9' ? '-demo' : '')+'-db-evidence.json'),JSON.stringify(evidence,null,2));
 });

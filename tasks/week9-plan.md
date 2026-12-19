@@ -10,3 +10,5 @@ Bắt đầu sớm 19/12/2026. Lịch chính 07–13/01/2027.
 - [x] W9-06 Đã đo đọc hosting có giới hạn: 20 lượt tuần tự, 10 lượt đồng thời 2, lưu p95/lỗi; chưa kiểm sức tải tối đa hoặc AI.
 
 Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-readonly-check.json. Bắt đầu tuần 9 không đóng các mục chưa xong của tuần 7–8.
+
+- [x] W9-03a Demo cục bộ qua UI với checkpoint, thu hai lần, kiểm công nợ và chatbot fallback; sửa W9-B01. Không thay thế W9-03 hosting. Xem tasks/week9-demo-browser.json và deploy/LOCAL_DEMO.md.
