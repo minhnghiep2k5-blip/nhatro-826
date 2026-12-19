@@ -111,3 +111,11 @@ Ngày 19/12: p95 tuần tự 366,58 ms; p95 đồng thời 2 là 1.284,85 ms, kh
 Health check bổ sung revision từ RENDER_GIT_COMMIT, chỉ trả SHA 40 ký tự hex hoặc null; không trả cấu hình bí mật. Build đạt, ba ca SHA đúng/sai/rỗng đạt. Cần đợi deploy rồi đối chiếu SHA; HTTP 200 không đủ.
 
 Render Free không hỗ trợ persistent disk, filesystem mất thay đổi sau restart/redeploy theo https://render.com/docs/free. Chưa nâng gói hoặc tạo dịch vụ trả phí; đã hỏi người dùng chọn lưu trữ ngoài hoặc xem phương án trả phí. Điện thoại mạng khác chờ người dùng thử. Không thể đóng W9-04/05 trước hai đầu vào này. Bộ demo online còn thiếu chi tiết hóa đơn như bằng chứng trước; chưa sửa production.
+
+## Supabase Storage — 19/12/2026
+
+Đã kiểm hai bucket từ cấu hình riêng: public=true và private=false. Tích hợp STORAGE_PROVIDER=supabase cho ảnh phòng/avatar và ảnh hồ sơ/minh chứng thanh toán. Ảnh private lưu tham chiếu supabase: và tải qua API sau kiểm role hiện có, không phát URL công khai. Trước upload private kiểm bucket không public. Lỗi remote không tự fallback xuống disk Render. Dữ liệu ảnh local cũ vẫn đọc theo đường dẫn cũ; chưa tự di chuyển ảnh hosting.
+
+Build đạt; thử ảnh màu mô phỏng public 200, private anonymous bị chặn, backend đọc byte khớp từ một instance StorageService mới. Đây chưa phải restart Render. Bằng chứng tasks/week9-supabase-preflight.json và week9-supabase-storage-check.json. File .local/supabase-storage.env bị gitignore; không commit khóa.
+
+Để bật trên Render: Environment thêm STORAGE_PROVIDER=supabase và bốn biến SUPABASE_URL, SUPABASE_SECRET_KEY, SUPABASE_PUBLIC_BUCKET, SUPABASE_PRIVATE_BUCKET từ file riêng. Save, rebuild/deploy; chưa đánh dấu hosting đã bật. Không đổi CSDL MySQL sang Supabase. Sau deploy cần upload ảnh mô phỏng qua web, kiểm quyền rồi restart và kiểm lại cùng ảnh.

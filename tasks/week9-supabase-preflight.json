@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-19T15:07:49.186Z",
+  "buckets": [
+    {
+      "name": "nhatro-public",
+      "status": 200,
+      "public": true,
+      "expectedPublic": true,
+      "passed": true
+    },
+    {
+      "name": "nhatro-private",
+      "status": 200,
+      "public": false,
+      "expectedPublic": false,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

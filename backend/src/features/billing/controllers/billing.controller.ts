@@ -409,7 +409,7 @@ export class BillingController {
     const filePath = await this.paymentService.getProofFilePath(id);
     res.setHeader('Content-Type', 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=300');
-    res.sendFile(filePath);
+    res.send(filePath);
   }
 
   @ApiBearerAuth()

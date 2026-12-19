@@ -1,4 +1,3 @@
-import * as path from 'node:path';
 import {
   Body,
   Controller,
@@ -118,7 +117,7 @@ export class TenantController {
     const filePath = await this.tenantService.getIdCardFilePath(id, side);
     res.setHeader('Content-Type', 'image/webp');
     res.setHeader('Cache-Control', 'private, max-age=300');
-    res.sendFile(path.basename(filePath), { root: path.dirname(filePath) });
+    res.send(filePath);
   }
 
   @Roles(Role.ADMIN)

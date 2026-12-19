@@ -1,7 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
-import * as fs from 'node:fs';
 import { DataSource, Repository } from 'typeorm';
 import { StorageService } from '../../../core/storage/storage.service';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
@@ -137,7 +136,7 @@ export class PaymentService {
     );
   }
 
-  async getProofFilePath(paymentId: number): Promise<string> {
+  async getProofFilePath(paymentId: number): Promise<Buffer> {
     const payment = await this.paymentRepo.findOne({
       where: { id: paymentId },
     });
@@ -148,16 +147,6 @@ export class PaymentService {
         'Không tìm thấy ảnh minh chứng thanh toán',
       );
     }
-    const absPath = this.storageService.resolvePrivateFilePath(
-      payment.proofUrl,
-    );
-    if (!fs.existsSync(absPath)) {
-      throw new AppException(
-        ERROR_CODES.FILE_003,
-        HttpStatus.NOT_FOUND,
-        'Tệp ảnh minh chứng không tồn tại',
-      );
-    }
-    return absPath;
+    return this.storageService.readPrivateImage(payment.proofUrl);
   }
 }

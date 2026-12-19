@@ -1,5 +1,4 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import * as fs from 'node:fs';
 import { ERROR_CODES } from '../../../shared/constants/error-codes';
 import { AppException } from '../../../shared/exceptions/app.exception';
 import { buildPaginatedResult } from '../../../shared/utils/pagination.util';
@@ -210,7 +209,7 @@ export class TenantService {
     return this.toResponse(saved);
   }
 
-  async getIdCardFilePath(id: number, side: 'front' | 'back'): Promise<string> {
+  async getIdCardFilePath(id: number, side: 'front' | 'back'): Promise<Buffer> {
     const tenant = await this.tenantRepo.findById(id);
     if (!tenant) {
       throw new AppException(
@@ -230,15 +229,7 @@ export class TenantService {
       );
     }
 
-    const absPath = this.storageService.resolvePrivateFilePath(relPath);
-    if (!fs.existsSync(absPath)) {
-      throw new AppException(
-        ERROR_CODES.FILE_003,
-        HttpStatus.NOT_FOUND,
-        'Không tìm thấy tệp ảnh CCCD',
-      );
-    }
-    return absPath;
+    return this.storageService.readPrivateImage(relPath);
   }
 
   async linkUser(id: number, dto: LinkTenantUserDto) {

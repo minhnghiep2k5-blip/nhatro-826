@@ -1,0 +1,9 @@
+{
+  "backendBuild": "passed",
+  "targetedLint": "passed",
+  "unitTests": 77,
+  "unitSuites": 13,
+  "localPrivateHttp": "passed: admin 200, customer 403, anonymous 401, public 404",
+  "remoteStorage": "passed with synthetic images",
+  "renderConfigured": false
+}

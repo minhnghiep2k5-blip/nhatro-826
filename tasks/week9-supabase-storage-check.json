@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-19T15:09:09.563Z",
+  "syntheticOnly": true,
+  "publicReadStatus": 200,
+  "privateAnonymousStatus": 400,
+  "privateReadAfterNewServiceInstance": true,
+  "status": "passed",
+  "renderRestartVerified": false
+}
