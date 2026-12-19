@@ -1,10 +1,15 @@
 {
   "date": "2026-12-19",
   "report": "report/deliverables/Bao_Cao_DATN_Nha_Tro_826.docx",
-  "pages": 60,
+  "pages": 61,
   "renderEngine": "Microsoft Word COM ExportAsFixedFormat",
-  "visualReview": "All 60 pages reviewed in contact sheets, selected new content at full size; no empty pages or visible clipping. Some chapter/figure pages have intentional whitespace.",
+  "visualReview": "All 61 rendered pages reviewed in contact sheets after CA/restore/performance update; no visible clipping. Report is an interim acceptance record.",
   "slides": "PPTX regenerated with local PowerPoint after user approval; see tasks/slides-refresh-20261219.json",
-  "week9Evidence": "tasks/week9-hosting-readonly-check.json",
+  "week9Evidence": [
+    "tasks/week9-hosting-performance.json",
+    "tasks/week9-ca-integration.json",
+    "tasks/week9-restore-check.json",
+    "tasks/week9-upload-restore-check.json"
+  ],
   "localBackup": ".local/report-refresh-20261219"
 }

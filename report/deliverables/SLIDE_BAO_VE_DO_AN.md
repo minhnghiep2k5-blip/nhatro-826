@@ -72,18 +72,19 @@ Ghi chú: SSE chia câu trả lời đã hoàn tất, chưa truyền token trự
 Ghi chú: Không gọi đây là độ chính xác tổng quát 100%. Nguồn: tasks/week8-live-ai-result.json và week8-live-ai-before-clarification.json.
 
 ## 12. Kiểm thử nghiệp vụ và giao diện
-73/73 unit backend, 13/13 ca chatbot tích hợp.
+77/77 unit backend, 13/13 ca chatbot tích hợp.
 15/15 ca nghiệp vụ tài chính trên CSDL thử.
 Màn hình điều chỉnh đã kiểm ở 360 và 1280 px.
 p95 đọc phòng cục bộ: 10,24 ms, 25 mẫu tuần tự.
-Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ nghiệm thu chung. p95 này không đại diện hosting, AI hoặc tải đồng thời. Nguồn: tasks/week8-clarification-unit-result.json, week8-chatbot-api-result.json, week7-handover-correction-result.json, week8-read-performance.json.
+Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ nghiệm thu chung. p95 này không đại diện hosting, AI hoặc tải đồng thời. Nguồn: tasks/week9-ca-unit-result.json, week8-chatbot-api-result.json, week7-handover-correction-result.json, week8-read-performance.json.
 
 ## 13. Hosting và phần còn mở
 Web và API trả HTTP 200 qua HTTPS ngày 19/12.
 CORS cho phép origin frontend, không cấp origin ngoài danh sách.
-Aiven xác thực CA; email đặt lại mật khẩu đã được người dùng xác nhận.
+Mã backend đã bật xác thực CA/tên máy chủ; chờ xác minh revision Render.
+Phục hồi 30 bảng đạt số dòng; 20 hóa đơn demo thiếu chi tiết.
 Còn kiểm điện thoại mạng khác, tải hosting và vòng demo đầy đủ.
-Ghi chú: Lượt đọc phòng đầu 25,66 giây; chưa kết luận nguyên nhân. Sender email thử cần tên miền xác minh để gửi rộng hơn. Nguồn: tasks/week9-hosting-readonly-check.json, week7-hosting-password-reset-check.json.
+Ghi chú: Mẫu đọc hosting bổ sung: 20 lượt tuần tự p95 366,58 ms; 10 lượt đồng thời 2 p95 1.284,85 ms, không lỗi. Mẫu nhỏ không đại diện tải tối đa/AI. CA đúng kết nối, CA sai bị từ chối với compiled helper; chưa chứng minh revision Render. Phục hồi DB vào schema mới, thiếu invoice_items/payments/room_amenities có sẵn trên hosting nên chưa nghiệm thu demo tài chính. Upload phục hồi chỉ kiểm cục bộ, Render chưa xác minh lưu bền. Nguồn: tasks/week9-ca-integration.json, week9-restore-check.json, week9-hosting-performance.json, week9-upload-restore-check.json.
 
 ## 14. Demo và kết luận hiện trạng
 Mở https://nhatro-826.vercel.app.

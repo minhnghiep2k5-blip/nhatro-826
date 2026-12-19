@@ -1,0 +1,138 @@
+{
+  "checkedAt": "2026-12-19T06:45:10.834Z",
+  "source": "Existing Aiven database; dump and SELECT only",
+  "destination": "nhatro826_restore_w9_1797662710834",
+  "backupStoredPrivately": true,
+  "noProductionWrites": true,
+  "backupBytes": 92854,
+  "tableCount": 30,
+  "countsMatch": true,
+  "counts": {
+    "amenities": {
+      "restored": 10,
+      "source": 10
+    },
+    "chat_messages": {
+      "restored": 28,
+      "source": 28
+    },
+    "chat_sessions": {
+      "restored": 12,
+      "source": 12
+    },
+    "contract_services": {
+      "restored": 0,
+      "source": 0
+    },
+    "contract_tenants": {
+      "restored": 20,
+      "source": 20
+    },
+    "contracts": {
+      "restored": 20,
+      "source": 20
+    },
+    "financial_events": {
+      "restored": 0,
+      "source": 0
+    },
+    "invoice_items": {
+      "restored": 0,
+      "source": 0
+    },
+    "invoices": {
+      "restored": 20,
+      "source": 20
+    },
+    "knowledge_base": {
+      "restored": 15,
+      "source": 15
+    },
+    "meter_events": {
+      "restored": 0,
+      "source": 0
+    },
+    "meter_readings": {
+      "restored": 0,
+      "source": 0
+    },
+    "migrations": {
+      "restored": 8,
+      "source": 8
+    },
+    "notifications": {
+      "restored": 0,
+      "source": 0
+    },
+    "password_reset_tokens": {
+      "restored": 1,
+      "source": 1
+    },
+    "payments": {
+      "restored": 0,
+      "source": 0
+    },
+    "refresh_tokens": {
+      "restored": 21,
+      "source": 21
+    },
+    "rental_requests": {
+      "restored": 0,
+      "source": 0
+    },
+    "roles": {
+      "restored": 2,
+      "source": 2
+    },
+    "room_amenities": {
+      "restored": 0,
+      "source": 0
+    },
+    "room_images": {
+      "restored": 30,
+      "source": 30
+    },
+    "room_month_allocations": {
+      "restored": 0,
+      "source": 0
+    },
+    "room_month_charges": {
+      "restored": 0,
+      "source": 0
+    },
+    "rooms": {
+      "restored": 10,
+      "source": 10
+    },
+    "services": {
+      "restored": 4,
+      "source": 4
+    },
+    "settings": {
+      "restored": 10,
+      "source": 10
+    },
+    "tenants": {
+      "restored": 20,
+      "source": 20
+    },
+    "typeorm_metadata": {
+      "restored": 0,
+      "source": 0
+    },
+    "users": {
+      "restored": 23,
+      "source": 23
+    },
+    "utility_prices": {
+      "restored": 3,
+      "source": 3
+    }
+  },
+  "invoiceAmountMismatches": 20,
+  "orphanContractRooms": 0,
+  "restoreCompleted": true,
+  "invoicesWithoutItems": 20,
+  "businessDataAccepted": false,
+  "limitations": "Counts verified after consistent dump; missing invoice details and payment records prevent business demo acceptance. No production data repair performed."
+}

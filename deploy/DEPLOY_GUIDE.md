@@ -86,9 +86,11 @@ chmod +x deploy/backup-db.sh
 
 ### Phân biệt kiểm kết nối với cấu hình backend
 
-`report/scripts/check-week9-hosting.cjs` xác thực CA Aiven khi kiểm chỉ đọc. Tuy nhiên `backend/src/core/database/database.module.ts` và `data-source.ts` hiện đặt `rejectUnauthorized: false` khi DB_SSL=true. Vì vậy chưa nghiệm thu xác thực chứng chỉ của tiến trình backend hoặc migration mặc định. Không lấy tlsVerified trong bằng chứng công cụ làm bằng chứng cho cấu hình ứng dụng.
+Bản sửa 6c38f34 dùng database-ssl.ts chung cho runtime, migration và db:create. DB_SSL=true bật rejectUnauthorized và verifyIdentity. CA công khai của Aiven nằm trong backend/assets/certificates/aiven-ca.crt và được Docker COPY assets đưa vào image. Không cần thêm mật khẩu hoặc API key vào repository. DB_SSL_CA (PEM) ưu tiên hơn DB_SSL_CA_FILE; nếu cả hai trống dùng CA đóng gói. Không bỏ kiểm chứng chỉ khi file sai hoặc thiếu.
 
-Đầu việc tiếp theo: bổ sung cấu hình CA dùng chung cho runtime và migration, kiểm bằng CA hợp lệ/sai, đưa CA vào Render Secret File hoặc biến môi trường phù hợp rồi triển khai đồng bộ. Không chỉ đổi cờ sang true trước khi chuẩn bị CA trên máy chủ vì có thể làm API mất kết nối. CA là chứng chỉ tin cậy, không phải mật khẩu DB. Không tắt xác thực để chữa lỗi sau khi chuyển sang chế độ kiểm chứng chỉ.
+`node deploy/check-database-ca.cjs` kiểm helper đã build với Aiven bằng SELECT: CA đúng đạt, CA sai bị từ chối. Backend build, lint phần sửa và 77 unit test đạt. Bản sửa đã push; vẫn cần xác nhận revision Render sau deploy. CA hiện có thời hạn đến 25/11/2036, nhưng cần thay theo thông báo luân chuyển CA của dịch vụ, không chờ hết hạn.
+
+`node deploy/rehearse-local-restore.cjs` dùng MySQL client trên Windows, xuất Aiven với VERIFY_IDENTITY và phục hồi vào schema local mới. Mật khẩu chỉ truyền qua môi trường tiến trình, dump giữ trong .local/backups, không commit. Không sửa DB nguồn. Đã kiểm số dòng 30 bảng; phát hiện 20 hóa đơn thiếu dòng chi tiết, nên chưa nghiệm thu tính nhất quán dữ liệu demo. Kiểm đếm bảng không thay thế đối soát nghiệp vụ.
 
 ### Tệp upload và sao lưu
 

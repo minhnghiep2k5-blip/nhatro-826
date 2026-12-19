@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-19T06:47:09.053Z",
+  "environment": "Local isolated directories only",
+  "syntheticImage": true,
+  "publicAndPrivateSaved": true,
+  "backupRestoredToNewDirectory": true,
+  "bytesMatch": true,
+  "privateFileOutsidePublic": true,
+  "renderDiskPersistenceVerified": false,
+  "authenticatedDownloadPermissionsTested": false
+}

@@ -66,7 +66,7 @@ Minh chứng: tasks/week8-live-ai-result.json; lần trước sửa lưu trong w
 
 | Phạm vi | Kết quả lưu | Môi trường và bằng chứng trong tasks/ |
 |---|---|---|
-| Unit backend | 73/73, 12 bộ | Cục bộ; week8-clarification-unit-result.json |
+| Unit backend | 77/77, 13 bộ | Cục bộ, gồm cấu hình CA; week9-ca-unit-result.json |
 | Chatbot tích hợp | 13/13 | MySQL thử và HTTP, có provider giả lập/dự phòng; week8-chatbot-api-result.json |
 | Nghiệp vụ tài chính | 15/15, 4 bộ | CSDL thử riêng; week7-handover-correction-result.json |
 | Gemini và guard | 10/10 tình huống | 7 provider thật + 3 guard; week8-live-ai-result.json |
@@ -87,9 +87,11 @@ Frontend: https://nhatro-826.vercel.app. API: https://nhatro-826-api.onrender.co
 
 Ngày 19/12/2026, kiểm tuần 9 ghi frontend, API phòng và giá trả HTTP 200 qua HTTPS. Preflight origin frontend trả đúng Access-Control-Allow-Origin; origin ngoài danh sách không có header cho phép. Kết nối Aiven xác thực CA đạt; kiểm chỉ đọc thấy 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn, gồm 5 phòng trống và 5 phòng đang thuê. Lượt đọc phòng đầu mất 25,66 giây, chưa đủ kết luận nguyên nhân hoặc p95 hosting. Minh chứng: tasks/week9-hosting-readonly-check.json. Không chạy seed hoặc thay dữ liệu online trong đợt này.
 
+Kiểm bổ sung ngày 19/12 đo 20 GET phòng tuần tự có p95 366,58 ms, 10 GET theo cặp đồng thời 2 có p95 1.284,85 ms, không lỗi trong hai tập mẫu. Có một lượt đầu và hai lượt làm nóng riêng. Đây là mẫu nhỏ tính độ trễ client gồm mạng và parse JSON, không đại diện tải tối đa hoặc AI; chưa xác định cold start. Minh chứng: tasks/week9-hosting-performance.json.
+
 ### 4.5.2. Xác thực, dữ liệu riêng và email
 
-API kiểm vai trò và chủ sở hữu tài nguyên. Refresh token dùng cookie HttpOnly; cấu hình hosting phải phù hợp HTTPS và CORS. MySQL cần CA hợp lệ và xác thực chứng chỉ. File CCCD và dữ liệu thuê phải kiểm quyền tại server, tránh lộ qua API công khai hoặc công cụ chatbot.
+API kiểm vai trò và chủ sở hữu tài nguyên. Refresh token dùng cookie HttpOnly; cấu hình hosting phải phù hợp HTTPS và CORS. MySQL đã bổ sung cấu hình CA dùng chung cho runtime, CLI migration và db:create. Khi DB_SSL=true, bật rejectUnauthorized và verifyIdentity, sử dụng CA công khai Aiven đóng gói cùng assets hoặc cấu hình CA thay thế. Kiểm với CA đúng kết nối thành công, CA sai bị từ chối; 77 unit test đạt. Bản sửa 6c38f34 đã đẩy GitHub, chưa xác minh chính xác revision backend trên Render. Không suy công cụ thử CA thành bằng chứng tiến trình online đã nhận bản mới. File CCCD và dữ liệu thuê phải kiểm quyền tại server, tránh lộ qua API công khai hoặc công cụ chatbot.
 
 Email dùng Resend qua HTTPS. Người dùng xác nhận nhận thư đặt lại mật khẩu và đăng nhập lại thành công trên hosting, ghi tại tasks/week7-hosting-password-reset-check.json. Sender thử onboarding@resend.dev chưa thay tên miền gửi được xác minh cho khách thuê khác. Ca này chưa chứng minh đã kiểm mọi tình huống token hết hạn hoặc tái sử dụng.
 
@@ -98,6 +100,10 @@ Email dùng Resend qua HTTPS. Người dùng xác nhận nhận thư đặt lạ
 Lấy mã nguồn từ GitHub, cài phụ thuộc theo lockfile, chuẩn bị MySQL riêng và cấu hình môi trường theo deploy/DEPLOY_GUIDE.md. Chạy migration đúng phiên bản trước khi API mới phục vụ; chỉ seed trên CSDL thử mới. Dựng frontend với địa chỉ API tương ứng. Kiểm phòng công khai, đăng nhập và quyền dữ liệu trước demo.
 
 Trước nâng CSDL, sao lưu và thử phục hồi vào schema biệt lập. Không hạ backend về phiên bản không hiểu sự kiện tài chính đã phát sinh, nhất là chuyển cọc. Không đưa mật khẩu hoặc khóa dịch vụ vào slide. File upload cần kiểm khả năng lưu bền và phục hồi trước nghiệm thu vận hành.
+
+Ngày 19/12 đã xuất bản sao Aiven qua TLS xác thực CA/tên máy chủ, phục hồi vào schema cục bộ mới. Số dòng 30 bảng khớp nguồn tại lúc kiểm, không ghi dữ liệu production. Phát hiện 20 hóa đơn online thiếu toàn bộ invoice_items, không có payments và room_amenities. Đối soát 20 hóa đơn không đạt; đây là thiếu dữ liệu demo có sẵn, không phải lỗi phát sinh do phục hồi. Chưa tự điền lại số tiền hoặc tạo chứng từ thu giả. Minh chứng: tasks/week9-restore-check.json.
+
+Upload đã thử bằng ảnh mô phỏng qua StorageService, sao lưu và phục hồi public/private sang thư mục mới; nội dung byte khớp, private nằm ngoài public. Chưa kiểm quyền tải HTTP trong ca này và chưa xác minh lưu bền trên Render. Minh chứng: tasks/week9-upload-restore-check.json. Backend Docker chỉ đóng gói ảnh phòng mẫu, không tự đưa ảnh upload mới vào image; phải có storage bền và backup tệp riêng.
 
 ### 4.5.4. Hướng dẫn theo vai trò
 

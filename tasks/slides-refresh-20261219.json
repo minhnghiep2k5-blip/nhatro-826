@@ -13,11 +13,16 @@
     "sampleInvoiceTotal": 1795000,
     "actualGeminiCases": 7,
     "guardCases": 3,
-    "noFullAcceptanceClaim": true
+    "noFullAcceptanceClaim": true,
+    "unitTests": 77,
+    "restoreTables": 30,
+    "missingInvoiceDetailsDisclosed": 20
   },
   "privateBackupAndRenders": ".local/slides-refresh-20261219",
   "script": "report/scripts/export-slides-powerpoint.ps1",
   "limitations": [
-    "Week 9 acceptance remains partial; slides describe recorded evidence, not a final acceptance certificate."
+    "Render revision not yet verified; local upload restore does not prove persistent hosting storage.",
+    "20 online demo invoices lack detail rows; full business demo not accepted.",
+    "Real phone on another network remains pending."
   ]
 }

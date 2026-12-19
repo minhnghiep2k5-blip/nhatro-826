@@ -1,3 +1,13 @@
+## Xử lý CA và diễn tập phục hồi — 19/12/2026
+
+Đã sửa cấu hình CA chung cho runtime, migration và db:create: rejectUnauthorized=true, verifyIdentity=true khi bật DB_SSL. Dùng chứng chỉ CA công khai do người dùng cung cấp trong assets/certificates, không chứa private key. Override qua DB_SSL_CA hoặc DB_SSL_CA_FILE. Bản sửa 6c38f34 đã push main, backend build/lint phần sửa đạt, 77/77 unit trong 13 bộ. Probe Aiven: CA đúng kết nối, CA sai bị từ chối. tasks/week9-ca-integration.json. API sau push trả 200 nhưng chưa xác nhận revision Render; không đánh dấu nghiệm thu TLS của tiến trình online từ probe riêng.
+
+Đã sao lưu hiện trạng Aiven qua VERIFY_IDENTITY rồi phục hồi vào schema local mới, số dòng 30 bảng khớp nguồn. Phát hiện 20 hóa đơn không có invoice_items, payments và room_amenities rỗng; đối soát hóa đơn chưa đạt. Đây là thiếu dữ liệu online có sẵn. Không tự tạo thu tiền giả hoặc chạy lại seed production. tasks/week9-restore-check.json; dump chỉ lưu .local/backups.
+
+Đã thử StorageService lưu ảnh mô phỏng public/private, backup/restore sang thư mục mới và đối chiếu byte; private nằm ngoài public. Chưa thử quyền HTTP tải file trong ca này, chưa xác minh storage bền trên Render. tasks/week9-upload-restore-check.json.
+
+Đã xuất lại báo cáo tổng hợp 61 trang và PPTX 14 slide theo kết quả trên; kiểm hình render đủ trang/slide, không có cắt chữ nhìn thấy, 0 khung chữ slide bị tràn. Tuần 9 vẫn mở do chất lượng dữ liệu demo online, revision Render, upload bền, demo toàn vòng và điện thoại mạng khác.
+
 ## Bổ sung kiểm vận hành ngày 19/12/2026
 
 Đã đo GET phòng trên hosting: 20 lượt tuần tự p95 366,58 ms; 10 lượt với đồng thời 2 p95 1.284,85 ms, không lỗi. Có 1 lượt đầu và 2 làm nóng riêng, tổng 33 yêu cầu. Mẫu nhỏ, không phải kiểm tải tối đa hoặc AI; không xác định cold start. Bằng chứng tasks/week9-hosting-performance.json, script deploy/check-hosting-performance.cjs.

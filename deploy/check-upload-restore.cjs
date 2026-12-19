@@ -1,0 +1,12 @@
+const fs=require('fs');const path=require('path');const crypto=require('crypto');const assert=require('assert/strict');
+const {StorageService}=require('../backend/dist/core/storage/storage.service');
+const root=path.resolve(__dirname,'..');
+(async()=>{const folder=path.join(root,'.local','upload-restore-w9-'+Date.now());const original=path.join(folder,'original');const backup=path.join(folder,'backup');const restored=path.join(folder,'restored');
+const config={get:(k,d)=>({'storage.publicDir':path.join(original,'public'),'storage.privateDir':path.join(original,'private')}[k]??d)};const service=new StorageService(config);
+const pixel=await require('../backend/node_modules/sharp')({create:{width:2,height:2,channels:3,background:{r:255,g:255,b:255}}}).png().toBuffer();
+const file={buffer:pixel,mimetype:'image/png',size:pixel.length,originalname:'synthetic.png'};
+const pub=await service.savePublicImage(file,'rooms');const priv=await service.savePrivateImage(file,'test-documents');
+fs.cpSync(original,backup,{recursive:true,errorOnExist:true});fs.cpSync(backup,restored,{recursive:true,errorOnExist:true});
+const restoredService=new StorageService({get:(k,d)=>({'storage.publicDir':path.join(restored,'public'),'storage.privateDir':path.join(restored,'private')}[k]??d)});
+const paths=[['public',pub.replace('/uploads/','')],['private',priv]];for(const [kind,name]of paths){const a=fs.readFileSync(path.join(original,kind,name));const b=fs.readFileSync(path.join(restored,kind,name));assert.equal(crypto.createHash('sha256').update(a).digest('hex'),crypto.createHash('sha256').update(b).digest('hex'));}assert.ok(fs.existsSync(restoredService.resolvePrivateFilePath(priv)));assert.ok(!fs.existsSync(path.join(restored,'public',priv)));
+const result={checkedAt:new Date().toISOString(),environment:'Local isolated directories only',syntheticImage:true,publicAndPrivateSaved:true,backupRestoredToNewDirectory:true,bytesMatch:true,privateFileOutsidePublic:true,renderDiskPersistenceVerified:false,authenticatedDownloadPermissionsTested:false};fs.writeFileSync(path.join(root,'tasks/week9-upload-restore-check.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));})().catch(e=>{console.error(e.name);process.exitCode=1});
