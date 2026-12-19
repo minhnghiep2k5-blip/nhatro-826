@@ -30,7 +30,12 @@ export class SystemController {
   @Get('health')
   @ApiOperation({ summary: 'Health check endpoint' })
   health() {
-    return { status: 'ok', timestamp: new Date().toISOString() };
+    const revision = process.env.RENDER_GIT_COMMIT;
+    return {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      revision: revision && /^[a-f0-9]{40}$/i.test(revision) ? revision : null,
+    };
   }
 
   @Public()

@@ -105,3 +105,9 @@ Script backup-db.sh hiện dành cho mysqldump cài trên máy và kết nối m
 Chạy `node deploy/check-hosting-performance.cjs` từ repository. Script chỉ GET danh sách phòng: 1 lượt đầu, 2 lượt làm nóng, 20 lượt tuần tự và 10 lượt chia 5 cặp đồng thời. Không dùng API ghi, tài khoản khách hoặc provider AI. Tổng 33 yêu cầu, tối đa đồng thời 2. Script lưu tasks/week9-hosting-performance.json và báo lỗi nếu mẫu đo không trả HTTP 200 với payload hợp lệ.
 
 Ngày 19/12: p95 tuần tự 366,58 ms; p95 đồng thời 2 là 1.284,85 ms, không lỗi trong hai tập mẫu. Đây là độ trễ phía client có mạng và parse JSON, percentile nearest-rank. Mẫu nhỏ không đại diện năng lực tải tối đa, SLA hoặc p95 AI. Trạng thái lúc lượt đầu chưa rõ nên không gọi là cold start.
+
+## Chuẩn bị xác minh phiên bản và chặn lưu trữ — 19/12/2026
+
+Health check bổ sung revision từ RENDER_GIT_COMMIT, chỉ trả SHA 40 ký tự hex hoặc null; không trả cấu hình bí mật. Build đạt, ba ca SHA đúng/sai/rỗng đạt. Cần đợi deploy rồi đối chiếu SHA; HTTP 200 không đủ.
+
+Render Free không hỗ trợ persistent disk, filesystem mất thay đổi sau restart/redeploy theo https://render.com/docs/free. Chưa nâng gói hoặc tạo dịch vụ trả phí; đã hỏi người dùng chọn lưu trữ ngoài hoặc xem phương án trả phí. Điện thoại mạng khác chờ người dùng thử. Không thể đóng W9-04/05 trước hai đầu vào này. Bộ demo online còn thiếu chi tiết hóa đơn như bằng chứng trước; chưa sửa production.

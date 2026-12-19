@@ -1,3 +1,9 @@
+## Chuẩn bị xác minh phiên bản và chặn lưu trữ — 19/12/2026
+
+Health check bổ sung revision từ RENDER_GIT_COMMIT, chỉ trả SHA 40 ký tự hex hoặc null; không trả cấu hình bí mật. Build đạt, ba ca SHA đúng/sai/rỗng đạt. Cần đợi deploy rồi đối chiếu SHA; HTTP 200 không đủ.
+
+Render Free không hỗ trợ persistent disk, filesystem mất thay đổi sau restart/redeploy theo https://render.com/docs/free. Chưa nâng gói hoặc tạo dịch vụ trả phí; đã hỏi người dùng chọn lưu trữ ngoài hoặc xem phương án trả phí. Điện thoại mạng khác chờ người dùng thử. Không thể đóng W9-04/05 trước hai đầu vào này. Bộ demo online còn thiếu chi tiết hóa đơn như bằng chứng trước; chưa sửa production.
+
 ## Hoàn tất kiểm quyền ảnh cục bộ — 19/12/2026
 
 Đã xác định EADDRINUSE do tiến trình demo cũ giữ cổng 3009. Khi kiểm ảnh thật qua HTTP, Express sendFile từ chối đường dẫn tuyệt đối chứa .local, trả lỗi 500. Sửa controller dùng basename và root là thư mục tệp đã qua kiểm quyền/resolve; không mở static cho dữ liệu riêng.
