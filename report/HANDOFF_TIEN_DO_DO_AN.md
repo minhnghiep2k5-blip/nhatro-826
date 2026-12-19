@@ -1,3 +1,11 @@
+## Cập nhật 19/12/2026: báo cáo tổng hợp và bắt đầu tuần 9
+
+Đã biên tập Chương 4 theo hiện trạng, xuất lại báo cáo bốn chương, sửa mô tả SSE ở Chương 1 và ví dụ nước trong kế hoạch H01 thành 15.000 đồng/phòng/tháng. Kịch bản 14 slide đã đồng bộ số liệu và giới hạn; file PPTX chưa xuất lại, đang chờ người dùng cho phép dùng PowerPoint cục bộ do thiếu @oai/artifact-tool theo skill Presentations. Không dùng deck cũ để khẳng định nghiệm thu.
+
+Tuần 9 đã kiểm chỉ đọc HTTPS/CORS và Aiven TLS có xác thực CA. Online có 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn, nước 15.000/phòng/tháng. Không seed hoặc ghi nghiệp vụ production. Lượt phòng đầu 25,66 giây, chưa nghiệm thu hiệu năng. Bằng chứng tasks/week9-hosting-readonly-check.json, kế hoạch tasks/week9-plan.md, báo cáo report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md.
+
+Còn kiểm điện thoại mạng khác, demo toàn vòng, tải hosting, lưu bền upload và phục hồi hiện trạng. Các mục mở tuần 7–8 giữ nguyên; điều chỉnh kỳ đã chốt chỉ hỗ trợ điểm bàn giao nội bộ đủ điều kiện. Không đánh dấu hoàn thành toàn bộ H01.
+
 ## Xuất Word tuần 7 và 8 ngày 19/12/2026
 
 Đã xuất report/deliverables/Bao_Cao_Tien_Do_Tuan_7_Nha_Tro_826.docx và Bao_Cao_Tien_Do_Tuan_8_Nha_Tro_826.docx, mỗi bản 2 trang, số liệu chốt ngày 18/12/2026. Người dùng đã cho phép dùng Python và Word cục bộ thay runtime Codex thiếu. Đã render bằng Word 2021 và kiểm trực quan đủ 4 trang, không cắt chữ/bảng, font và ngắt trang đã chỉnh. Bằng chứng tasks/week7-week8-word-export.json; nguồn chốt report/weekly/NOI_DUNG_WORD_TUAN_7_8.md; script report/scripts/build-week7-week8.py.

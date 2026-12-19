@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-19",
+  "report": "report/deliverables/Bao_Cao_DATN_Nha_Tro_826.docx",
+  "pages": 60,
+  "renderEngine": "Microsoft Word COM ExportAsFixedFormat",
+  "visualReview": "All 60 pages reviewed in contact sheets, selected new content at full size; no empty pages or visible clipping. Some chapter/figure pages have intentional whitespace.",
+  "slides": "Markdown updated, PPTX not regenerated; awaiting permission for local PowerPoint because required artifact-tool is absent",
+  "week9Evidence": "tasks/week9-hosting-readonly-check.json",
+  "localBackup": ".local/report-refresh-20261219"
+}

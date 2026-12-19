@@ -95,7 +95,7 @@ def add_cover_page(doc):
         ("Liên hệ sinh viên:", "0369695642 | dtc235180135@ictu.edu.vn"),
         ("Giảng viên hướng dẫn:", "PGS.TS Nguyễn Văn Núi — Bộ môn CNPM"),
         ("Thời gian thực hiện:", "10 tuần (12/11/2026 → 21/01/2027)"),
-        ("Bản cập nhật 10/12/2026:", "http://localhost:5173 (chưa nghiệm thu hosting)"),
+        ("Bản cập nhật 19/12/2026:", "https://nhatro-826.vercel.app (nghiệm thu từng phần)"),
         ("Mã nguồn GitHub:", "https://github.com/minhnghiep2k5-blip/nhatro-826"),
     ]
     tbl = doc.add_table(rows=len(info_lines), cols=2)
@@ -116,7 +116,7 @@ def add_cover_page(doc):
         r1.font.size = Pt(13)
 
     p_spacer = doc.add_paragraph()
-    p_spacer.paragraph_format.space_before = Pt(72)
+    p_spacer.paragraph_format.space_before = Pt(24)
     centered("THÁI NGUYÊN — NĂM 2026", 13, True, 0)
     doc.add_page_break()
 
@@ -236,9 +236,9 @@ def parse_markdown_into_doc(doc, md_text):
 
         if line.startswith("## "):
             title = line[3:].strip().replace("*", "")
-            if title.startswith(("CHƯƠNG ", "KẾT LUẬN", "TÀI LIỆU", "PHỤ LỤC")):
-                doc.add_page_break()
             h = doc.add_heading(title, level=1)
+            if title.startswith(("CHƯƠNG ", "KẾT LUẬN", "TÀI LIỆU", "PHỤ LỤC")):
+                h.paragraph_format.page_break_before = True
             h.alignment = WD_ALIGN_PARAGRAPH.CENTER if title.startswith(("CHƯƠNG ", "LỜI MỞ ĐẦU", "KẾT LUẬN", "TÀI LIỆU", "PHỤ LỤC")) else WD_ALIGN_PARAGRAPH.LEFT
             for r in h.runs:
                 r.font.name = "Times New Roman"
@@ -343,6 +343,17 @@ def main():
     normal = doc.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(13)
+    for style_name in ("Normal", "Heading 1", "Heading 2", "Heading 3", "List Bullet", "List Number"):
+        style = doc.styles[style_name]
+        style.font.name = "Times New Roman"
+        fonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+        for attr in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
+            fonts.attrib.pop(qn("w:" + attr), None)
+    footer = doc.sections[0].footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), "PAGE")
+    footer._p.append(field)
 
     add_cover_page(doc)
 

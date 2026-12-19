@@ -98,7 +98,7 @@
 | Tình huống | Cách thực hiện | Dấu hiệu đạt |
 |---|---|---|
 | Hai khách chọn cùng phòng | Tạo hai yêu cầu, thử kích hoạt hai hợp đồng có kỳ thuê trùng nhau cho phòng cho thuê nguyên căn | Chỉ một hợp đồng có hiệu lực cho kỳ đó, yêu cầu còn lại có kết quả xử lý rõ ràng |
-| Đối soát hóa đơn | Ví dụ minh họa: tiền phòng 2.000.000 đ, điện 30 × 3.500 đ, nước 4 × 15.000 đ, không phụ phí | Tổng 2.165.000 đ, ghi nhận thu đủ thì còn 0 đ. Mức giá trong ví dụ là giả lập |
+| Đối soát hóa đơn | Ví dụ minh họa: tiền phòng 2.000.000 đ, điện 30 × 3.500 đ, nước 15.000 đ/phòng/tháng, không phụ phí | Tổng 2.120.000 đ, ghi nhận thu đủ thì còn 0 đ. Mức giá trong ví dụ là giả lập |
 | AI bám dữ liệu | Hỏi phòng trống theo ngân sách, lập hợp đồng cho phòng vừa được gợi ý rồi hỏi lại | Danh sách mới loại phòng đã thuê, mỗi phòng còn lại đúng giá và điều kiện. Khi không có kết quả, bot báo rõ và có thể hỏi khách muốn nới tiêu chí nào |
 
 Mỗi tuần nên lưu một phiên bản mã nguồn hoặc tài liệu, một minh chứng kiểm tra và các quyết định đã xác nhận với giảng viên. Có thể dùng một bảng theo dõi với các cột PI, mã yêu cầu, Use Case, minh chứng thiết kế, ca thử, kết quả và mục báo cáo.

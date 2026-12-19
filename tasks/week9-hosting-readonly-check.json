@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-12-19T06:28:23.036Z",
+  "scope": "Read-only public HTTP and database counts; no business mutations",
+  "http": [
+    {
+      "name": "frontend",
+      "status": 200,
+      "https": true,
+      "elapsedMs": 1734,
+      "allowOrigin": "*",
+      "allowCredentials": null
+    },
+    {
+      "name": "rooms",
+      "status": 200,
+      "https": true,
+      "elapsedMs": 25661,
+      "allowOrigin": null,
+      "allowCredentials": "true"
+    },
+    {
+      "name": "pricing",
+      "status": 200,
+      "https": true,
+      "elapsedMs": 711,
+      "allowOrigin": null,
+      "allowCredentials": "true",
+      "publicPricing": {
+        "success": true,
+        "data": {
+          "electric": {
+            "id": 1,
+            "pricingMethod": "per_unit",
+            "unitPrice": 3500,
+            "effectiveFrom": "2026-01-01"
+          },
+          "water": {
+            "id": 3,
+            "pricingMethod": "per_room",
+            "unitPrice": 15000,
+            "effectiveFrom": "2026-12-11"
+          },
+          "services": [
+            {
+              "id": 1,
+              "name": "Wifi tốc độ cao",
+              "unitType": "per_room",
+              "unitPrice": 100000,
+              "description": null,
+              "isActive": true
+            },
+            {
+              "id": 2,
+              "name": "Vệ sinh / Rác thải",
+              "unitType": "per_person",
+              "unitPrice": 20000,
+              "description": null,
+              "isActive": true
+            },
+            {
+              "id": 3,
+              "name": "Gửi xe máy",
+              "unitType": "per_vehicle",
+              "unitPrice": 50000,
+              "description": null,
+              "isActive": true
+            },
+            {
+              "id": 4,
+              "name": "Máy giặt chung",
+              "unitType": "per_person",
+              "unitPrice": 50000,
+              "description": null,
+              "isActive": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "corsAllowed",
+      "status": 204,
+      "https": true,
+      "elapsedMs": 91,
+      "allowOrigin": "https://nhatro-826.vercel.app",
+      "allowCredentials": "true"
+    },
+    {
+      "name": "corsUnlisted",
+      "status": 204,
+      "https": true,
+      "elapsedMs": 90,
+      "allowOrigin": null,
+      "allowCredentials": "true"
+    }
+  ],
+  "database": {
+    "tlsVerified": true,
+    "counts": {
+      "rooms": 10,
+      "tenants": 20,
+      "contracts": 20,
+      "invoices": 20
+    },
+    "roomStates": [
+      {
+        "status": "available",
+        "count": 5
+      },
+      {
+        "status": "occupied",
+        "count": 5
+      }
+    ]
+  }
+}

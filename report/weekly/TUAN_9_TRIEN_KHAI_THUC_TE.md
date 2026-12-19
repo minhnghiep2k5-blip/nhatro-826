@@ -1,0 +1,31 @@
+# Tuần 9 — Triển khai thực tế theo H01
+
+Lịch H01: 07–13/01/2027. Thực hiện sớm ngày 19/12/2026, tiếp nối tuần 8. Chưa nghiệm thu toàn tuần.
+
+## Phần đã làm
+
+- Web và API phòng/giá trả HTTP 200 qua HTTPS.
+- Preflight origin https://nhatro-826.vercel.app trả đúng allow-origin và credentials. Origin ngoài danh sách không có allow-origin; HTTP 204 riêng nó không chứng minh origin được cấp quyền.
+- Aiven kết nối TLS xác thực chứng chỉ bằng CA. Kiểm chỉ đọc có 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn; 5 phòng trống và 5 đang thuê. Không seed lại hoặc thay dữ liệu production.
+- Giá nước online 15.000 đồng/phòng/tháng, phương thức per_room.
+- Lượt đọc danh sách đầu 25.661 ms; giá 711 ms. Đây là từng lượt đo, chưa phải p95 hay kết luận nguyên nhân chậm.
+- Bằng chứng: tasks/week9-hosting-readonly-check.json. Script tái kiểm: node report/scripts/check-week9-hosting.cjs, dùng cấu hình private và chỉ xuất số lượng, không xuất dữ liệu cá nhân.
+
+## Phần còn làm và điều kiện đóng
+
+| Mục | Điều kiện kiểm | Trạng thái |
+|---|---|---|
+| PI 4.1 triển khai | HTTPS, CORS, kết nối DB | Đã kiểm phần đọc công khai và CA |
+| PI 4.2 số lượng dữ liệu | 10/20/20/20, phân bổ hợp lý | Đạt số lượng online; chưa kiểm toàn bộ liên kết và vòng demo |
+| Thiết bị/mạng khác | Điện thoại thật dùng 4G/5G, đăng nhập, hóa đơn, chatbot | Chờ người dùng thực hiện trên thiết bị/mạng khác |
+| Demo liền mạch | Yêu cầu đến thu tiền và hỏi lại bot | Có kịch bản, chưa có video/biên bản một vòng hosting |
+| Vận hành | Phục hồi phiên bản hiện tại và file upload | Có bằng chứng phục hồi trước đợt migration 13/12; chưa diễn tập lại toàn bộ hiện trạng |
+| Hiệu năng | Lưu môi trường, mẫu, độ đồng thời, p95 và lỗi | Mới có đo cục bộ và các lượt HTTP riêng |
+
+## Cách kiểm điện thoại cho người dùng
+
+Tắt Wi-Fi, bật dữ liệu di động rồi mở địa chỉ web. Đăng nhập bằng tài khoản thử của mình, xem hóa đơn thuộc quyền và hỏi bot giá nước. Ghi loại điện thoại, trình duyệt, thời điểm, kết quả và lỗi nếu có. Không gửi mật khẩu hoặc ảnh chứa thông tin cá nhân. Bước này không thể thay bằng cửa sổ trình duyệt desktop thu nhỏ.
+
+## Đầu việc kế thừa
+
+Tuần 8 còn kiểm sâu RAG/guardrails, toàn bộ năm UC, bàn phím và màn hình. Điều chỉnh kỳ đã chốt chỉ hỗ trợ điểm bàn giao nội bộ theo điều kiện; chưa đánh dấu hoàn thành mọi trường hợp sau thu/quyết toán. Bốn chương đang xuất lại; nội dung slide đã cập nhật, PPTX chờ công cụ xuất phù hợp. Không đổi các mục này thành đã nghiệm thu chỉ vì bắt đầu tuần 9.

@@ -1,3 +1,11 @@
+## Cập nhật 19/12/2026: báo cáo tổng hợp và bắt đầu tuần 9
+
+Đã biên tập Chương 4 theo hiện trạng, xuất lại báo cáo bốn chương, sửa mô tả SSE ở Chương 1 và ví dụ nước trong kế hoạch H01 thành 15.000 đồng/phòng/tháng. Kịch bản 14 slide đã đồng bộ số liệu và giới hạn; file PPTX chưa xuất lại, đang chờ người dùng cho phép dùng PowerPoint cục bộ do thiếu @oai/artifact-tool theo skill Presentations. Không dùng deck cũ để khẳng định nghiệm thu.
+
+Tuần 9 đã kiểm chỉ đọc HTTPS/CORS và Aiven TLS có xác thực CA. Online có 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn, nước 15.000/phòng/tháng. Không seed hoặc ghi nghiệp vụ production. Lượt phòng đầu 25,66 giây, chưa nghiệm thu hiệu năng. Bằng chứng tasks/week9-hosting-readonly-check.json, kế hoạch tasks/week9-plan.md, báo cáo report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md.
+
+Còn kiểm điện thoại mạng khác, demo toàn vòng, tải hosting, lưu bền upload và phục hồi hiện trạng. Các mục mở tuần 7–8 giữ nguyên; điều chỉnh kỳ đã chốt chỉ hỗ trợ điểm bàn giao nội bộ đủ điều kiện. Không đánh dấu hoàn thành toàn bộ H01.
+
 # Theo dõi nội dung cần cập nhật theo tuần
 
 Ngày lập 10/12/2026. Đây là sổ theo dõi yêu cầu liên tuần, không phải lịch nhắc tự động. Mỗi khi bắt đầu một tuần, đọc các dòng đến hạn; khi kết thúc tuần, ghi kết quả, bằng chứng và tuần quay lại. Không đóng mục chỉ vì đã có tài liệu hoặc vì test của phần khác đã qua.
