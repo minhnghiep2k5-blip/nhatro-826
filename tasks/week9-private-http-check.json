@@ -1,0 +1,5 @@
+{
+  "status": "blocked",
+  "reason": "Local API fetch failed; restart did not establish service",
+  "passed": false
+}

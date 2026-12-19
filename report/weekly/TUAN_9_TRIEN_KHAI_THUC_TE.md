@@ -57,3 +57,9 @@ Tuần 8 còn kiểm sâu RAG/guardrails, toàn bộ năm UC, bàn phím và mà
 W9-B01 đã sửa: giao diện chỉ gửi những phòng sửa chỉ số, tránh phòng đã chốt hóa đơn nhưng không sửa làm cả lượt lưu bị từ chối. Chặn rỗng, số thập phân và số nhỏ hơn chỉ số cũ. Frontend build và lint file sửa đạt. Đối soát demo sau giao dịch không có hóa đơn lệch tổng chi tiết/thu tiền; không có phòng thiếu tiện ích. Chatbot dự phòng đọc lại dữ liệu, không đề xuất P103 vừa cho thuê; provider/email tắt trong demo này.
 
 Minh chứng: tasks/week9-demo-db-evidence.json, week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json; ảnh report/images/week9-demo. Hướng dẫn deploy/LOCAL_DEMO.md. Web cục bộ http://127.0.0.1:5179. W9-03 chỉ bổ sung bằng chứng cục bộ, vẫn mở phần hosting; W9-04/05 còn điện thoại mạng khác, revision Render, lưu bền upload và quyền tải sau phục hồi.
+
+## Kiểm tiếp tuần 9 ngày 19/12/2026
+
+Web hosting và GET /api/v1/health trả 200. Chưa xác minh revision Render. Kiểm chuỗi trong entry bundle frontend chưa bao gồm lazy chunks nên không kết luận bản sửa vắng mặt. Bằng chứng tasks/week9-postdeploy-check.json.
+
+Đã chuẩn bị deploy/check-private-upload-http.cjs để kiểm ảnh mô phỏng sau phục hồi tệp, quyền admin/customer/anonymous và đường public. Chưa chạy đạt: API demo không truy cập được, lần khởi động lại lỗi. Không đánh dấu nghiệm thu quyền tải sau phục hồi. Script chỉ dành fixture local tuần 9, có thay ảnh mô phỏng tenant 20. Word/slide vẫn phản ánh lượt demo trước; không xuất lại vì lượt này chưa có kết quả nghiệm thu mới.

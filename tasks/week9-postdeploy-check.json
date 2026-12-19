@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-19T14:07:05.056Z",
+  "frontendStatus": 200,
+  "editedRoomSaveLabelInBundle": false,
+  "apiHealthStatus": 200,
+  "apiHealth": {
+    "success": true,
+    "data": {
+      "status": "ok",
+      "timestamp": "2026-12-19T14:07:32.444Z"
+    }
+  },
+  "backendRevisionVerified": false,
+  "frontendLabelCheck": "Entry bundle only; lazy-loaded chunks not inspected, false is inconclusive"
+}

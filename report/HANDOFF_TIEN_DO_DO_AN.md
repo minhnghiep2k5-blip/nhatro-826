@@ -1,3 +1,10 @@
+
+## Kiểm tiếp tuần 9 ngày 19/12/2026
+
+Web hosting và GET /api/v1/health trả 200. Chưa xác minh revision Render. Kiểm chuỗi trong entry bundle frontend chưa bao gồm lazy chunks nên không kết luận bản sửa vắng mặt. Bằng chứng tasks/week9-postdeploy-check.json.
+
+Đã chuẩn bị deploy/check-private-upload-http.cjs để kiểm ảnh mô phỏng sau phục hồi tệp, quyền admin/customer/anonymous và đường public. Chưa chạy đạt: API demo không truy cập được, lần khởi động lại lỗi. Không đánh dấu nghiệm thu quyền tải sau phục hồi. Script chỉ dành fixture local tuần 9, có thay ảnh mô phỏng tenant 20. Word/slide vẫn phản ánh lượt demo trước; không xuất lại vì lượt này chưa có kết quả nghiệm thu mới.
+
 ## Demo cục bộ và sửa lỗi nhập điện — 19/12/2026
 
 Đã tạo schema mô phỏng riêng: 10 phòng, 20 khách thuê, 20 hợp đồng, 20 hóa đơn, 100 dòng hóa đơn, 8 lần thu và 30 liên kết tiện ích trước diễn tập. Không sửa dữ liệu hosting.
