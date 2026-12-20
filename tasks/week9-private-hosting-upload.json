@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-20T10:20:57.537Z",
+  "tenantId": 21,
+  "profileMatchesUserScreenshot": true,
+  "requestedSyntheticProfileFound": false,
+  "bucketPrivate": true,
+  "storageReadStatus": 200,
+  "publicStorageStatus": 400,
+  "anonymousAppStatus": 401,
+  "uploadedBytesMatchSyntheticFixture": false,
+  "authenticatedAppDownloadVerified": false,
+  "customerForbiddenVerified": false
+}

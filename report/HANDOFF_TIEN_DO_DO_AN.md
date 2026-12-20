@@ -1,3 +1,7 @@
+## Kiểm upload private hosting — 20/12/2026
+
+Tìm thấy mặt trước Supabase ở tenant 21, khớp tên hồ sơ trong ảnh người dùng (Khách thuê 100), không tìm thấy hồ sơ TEST-W9-PRIVATE/MO PHONG W9. Bucket private=false(public flag), backend storage credentials đọc 200, public object endpoint 400 (bị chặn), API tải ảnh anonymous 401. Byte ảnh không khớp fixture PNG đã chuẩn bị sau xử lý WebP cùng tham số; không coi là ảnh mô phỏng đã xác minh. Không hiển thị/tải ảnh vào báo cáo, không lưu URL private hoặc khóa trong bằng chứng. Chưa kiểm đăng nhập admin/customer qua ứng dụng. Không sửa/xóa hồ sơ hoặc ảnh người dùng. tasks/week9-private-hosting-upload.json.
+
 ## Kiểm private hosting bước chưa đăng nhập — 20/12/2026
 
 GET /admin/tenants/1/id-card/front và /admin/payments/1/proof trên API hosting trả 401 khi không có token. Chỉ chứng minh chặn anonymous, không chứng minh tệp tồn tại hoặc admin/customer đúng quyền. tasks/week9-private-hosting-anonymous.json.
