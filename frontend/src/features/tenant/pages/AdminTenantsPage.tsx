@@ -1,3 +1,4 @@
+import { ImageUpload } from '@/shared/components/media/ImageUpload';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -301,6 +302,7 @@ export const AdminTenantsPage = () => {
       >
         {idCardTenant && (
           <div className="space-y-4">
+            <p className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-sm leading-6 text-emerald-900">Hồ sơ riêng tư · Chỉ quản trị được xem và cập nhật ảnh. Chọn đúng mặt giấy tờ trước khi tải lên.</p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <p className="text-xs font-medium text-slate-600">Mặt trước</p>
@@ -314,15 +316,8 @@ export const AdminTenantsPage = () => {
                     Chưa có ảnh mặt trước
                   </div>
                 )}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="text-xs"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) uploadMutation.mutate({ id: idCardTenant.id, front: f });
-                  }}
-                />
+                <ImageUpload label="Tải ảnh mặt trước" busy={uploadMutation.isPending}
+                  onSelect={(files) => uploadMutation.mutate({ id: idCardTenant.id, front: files[0] })} />
               </div>
 
               <div className="space-y-2">
@@ -337,15 +332,8 @@ export const AdminTenantsPage = () => {
                     Chưa có ảnh mặt sau
                   </div>
                 )}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="text-xs"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) uploadMutation.mutate({ id: idCardTenant.id, back: f });
-                  }}
-                />
+                <ImageUpload label="Tải ảnh mặt sau" busy={uploadMutation.isPending}
+                  onSelect={(files) => uploadMutation.mutate({ id: idCardTenant.id, back: files[0] })} />
               </div>
             </div>
           </div>

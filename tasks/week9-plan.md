@@ -5,7 +5,7 @@ Bắt đầu sớm 19/12/2026. Lịch chính 07–13/01/2027.
 - [x] W9-01 Kiểm chỉ đọc HTTPS, API công khai, CORS và TLS Aiven; lưu bằng chứng.
 - [x] W9-02 Kiểm đếm hosting đủ 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn; không seed lại.
 - [ ] W9-03 Đã kiểm trên bản phục hồi: 20 hóa đơn thiếu invoice_items, payments/room_amenities rỗng. Chưa sửa dữ liệu online hoặc nghiệm thu demo toàn vòng.
-- [ ] W9-04 Điện thoại thật trên mạng khác: web, đăng nhập, hóa đơn, chatbot.
+- [x] W9-04 Người dùng báo đã thử điện thoại ổn sau hướng dẫn 4G/5G; nguồn xác nhận người dùng, không có phép đo hoặc quan sát độc lập. tasks/week9-phone-user-confirmation.json.
 - [ ] W9-05 Đã phục hồi 30 bảng vào schema mới, thử backup/restore upload cục bộ và sửa CA (77 unit đạt, CA sai bị từ chối). Đã kiểm quyền tải ảnh sau phục hồi tệp cục bộ: admin 200, customer 403, anonymous 401, public 404. Đã xác minh revision Render 782b747 ngày 20/12; đã upload P204 qua hosting vào Supabase và đọc ảnh 200; đã xác minh tệp Supabase còn nguyên sau redeploy (người dùng chủ động xóa liên kết khỏi phòng); đã kiểm private online: anonymous 401, customer 403, bucket chặn public; admin mở lại theo xác nhận người dùng.
 - [x] W9-06 Đã đo đọc hosting có giới hạn: 20 lượt tuần tự, 10 lượt đồng thời 2, lưu p95/lỗi; chưa kiểm sức tải tối đa hoặc AI.
 

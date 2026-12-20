@@ -99,3 +99,11 @@ GET /admin/tenants/1/id-card/front và /admin/payments/1/proof trên API hosting
 Tổng hợp phạm vi ảnh hosting: bucket private, đường public bị chặn, anonymous API 401, customer API 403; quản trị upload và mở lại ảnh được theo xác nhận người dùng. Tệp ảnh phòng công khai Supabase đã qua kiểm byte sau redeploy; người dùng chủ động xóa liên kết phòng. Đã đủ bằng chứng các ca cụ thể này, không suy thành toàn bộ dữ liệu riêng đều được kiểm hoặc đã hoàn tất mọi mục tuần 9.
 
 Còn W9-04 điện thoại thật trên mạng khác và W9-03 demo nghiệp vụ online/dữ liệu hóa đơn thiếu chi tiết. Word/slide chưa xuất lại theo đợt kiểm ảnh này. Không cần redeploy cho thay đổi tài liệu.
+
+## Cải thiện thao tác tải ảnh và xác nhận điện thoại — 20/12/2026
+
+Người dùng báo đã thử điện thoại ổn sau hướng dẫn kiểm mạng khác. Ghi là xác nhận người dùng, không tự suy thiết bị/trình duyệt hay độ trễ; tasks/week9-phone-user-confirmation.json.
+
+Cải thiện UI tải ảnh theo vướng mắc thực tế: component ImageUpload dùng nút rõ nhãn Tải ảnh mặt trước/mặt sau/phòng, vùng bấm tối thiểu 44px, focus bàn phím, trạng thái đang tải, chặn thao tác lặp khi chờ, báo lỗi MIME/dung lượng >5MB trước khi gửi; cho chọn lại cùng tệp. Khung hướng dẫn ghi ảnh tự lưu sau khi chọn, hồ sơ chỉ quản trị; gallery phòng có số ảnh và alt theo mã phòng. Giữ tông emerald của website, responsive hai cột/ một cột. Backend vẫn kiểm MIME/dung lượng/quyền. Không thêm chức năng ngoài H01.
+
+Frontend build và lint ba file đạt. Chưa kiểm trực quan bản mới sau deploy. Đợt này cải thiện khu vực tải ảnh, chưa phải thiết kế lại toàn hệ thống. Demo tài chính online và xuất lại Word/slide còn mở; không ghi hoàn tất tuần 9/10.

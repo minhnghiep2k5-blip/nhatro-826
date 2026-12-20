@@ -1,3 +1,11 @@
+## Cải thiện thao tác tải ảnh và xác nhận điện thoại — 20/12/2026
+
+Người dùng báo đã thử điện thoại ổn sau hướng dẫn kiểm mạng khác. Ghi là xác nhận người dùng, không tự suy thiết bị/trình duyệt hay độ trễ; tasks/week9-phone-user-confirmation.json.
+
+Cải thiện UI tải ảnh theo vướng mắc thực tế: component ImageUpload dùng nút rõ nhãn Tải ảnh mặt trước/mặt sau/phòng, vùng bấm tối thiểu 44px, focus bàn phím, trạng thái đang tải, chặn thao tác lặp khi chờ, báo lỗi MIME/dung lượng >5MB trước khi gửi; cho chọn lại cùng tệp. Khung hướng dẫn ghi ảnh tự lưu sau khi chọn, hồ sơ chỉ quản trị; gallery phòng có số ảnh và alt theo mã phòng. Giữ tông emerald của website, responsive hai cột/ một cột. Backend vẫn kiểm MIME/dung lượng/quyền. Không thêm chức năng ngoài H01.
+
+Frontend build và lint ba file đạt. Chưa kiểm trực quan bản mới sau deploy. Đợt này cải thiện khu vực tải ảnh, chưa phải thiết kế lại toàn hệ thống. Demo tài chính online và xuất lại Word/slide còn mở; không ghi hoàn tất tuần 9/10.
+
 ## Đạt kiểm chặn khách trên ảnh private hosting — 20/12/2026
 
 Đăng nhập tài khoản khách do người dùng cung cấp trong file riêng trả 200; response xác nhận role customer. GET /admin/tenants/21/id-card/front bằng access token khách trả 403. Một lần đăng nhập, không đổi mật khẩu, không ghi email/mật khẩu/token vào bằng chứng. tasks/week9-private-hosting-customer.json.

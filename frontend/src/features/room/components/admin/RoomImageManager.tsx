@@ -1,4 +1,5 @@
-import { Star, Trash2, Upload } from 'lucide-react';
+import { ImageUpload } from '@/shared/components/media/ImageUpload';
+import { Star, Trash2 } from 'lucide-react';
 import { Button, Modal, Spinner } from '@/shared/components/ui';
 import { resolveUploadUrl } from '@/shared/utils';
 import { useAdminRoomDetail, useRoomMutations } from '../../hooks/useRooms';
@@ -15,11 +16,6 @@ export const RoomImageManager = ({
   const { data: room, isLoading } = useAdminRoomDetail(roomId);
   const { uploadImages, setThumbnail, deleteImage } = useRoomMutations();
 
-  const handleUpload = (files: FileList | null) => {
-    if (!roomId || !files || files.length === 0) return;
-    uploadImages.mutate({ id: roomId, files: Array.from(files) });
-  };
-
   return (
     <Modal
       isOpen={Boolean(roomId)}
@@ -33,21 +29,12 @@ export const RoomImageManager = ({
         </div>
       ) : (
         <div className="space-y-4">
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-sm font-medium text-slate-600 hover:border-blue-400 hover:text-blue-600">
-            <Upload className="h-4 w-4" />
-            <span>
-              {uploadImages.isPending
-                ? 'Đang tải ảnh lên...'
-                : 'Chọn một hoặc nhiều ảnh (JPEG, PNG, WebP ≤ 5MB)'}
-            </span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              className="hidden"
-              onChange={(e) => handleUpload(e.target.files)}
-            />
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-600">Ảnh rõ nét giúp khách chọn phòng dễ hơn.</p>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{room.images.length} ảnh</span>
+          </div>
+          <ImageUpload label="Tải ảnh phòng" multiple busy={uploadImages.isPending}
+            onSelect={(files) => uploadImages.mutate({ id: room.id, files })} />
 
           {room.images.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">
@@ -66,7 +53,7 @@ export const RoomImageManager = ({
                   >
                     <img
                       src={resolveUploadUrl(img.imageUrl)}
-                      alt="Room"
+                      alt={`Ảnh phòng ${room.code}`}
                       className="h-32 w-full object-cover"
                     />
                     <div className="flex items-center justify-between gap-1 p-2">
