@@ -1,3 +1,7 @@
+## Ảnh P204 đã lưu Supabase qua hosting — 20/12/2026
+
+Người dùng tải ảnh qua quản trị phòng P204. Kiểm API công khai thấy image id 31 có URL Supabase bucket nhatro-public, đường rooms/p204. GET ảnh trả 200, image/webp, 1.015.376 byte. Đã lưu SHA-256 để so sánh sau restart; không phải kiểm mật mã. Bằng chứng tasks/week9-p204-supabase-upload.json. Backend báo revision 782b747. Đã xác nhận upload công khai thực sự dùng Supabase trên hosting. Chưa kiểm restart, chưa kiểm tải private online. Ba ảnh mẫu cũ vẫn là đường /uploads, chưa chuyển kho.
+
 ## Xác minh revision Supabase trên hosting — 20/12/2026
 
 GET /api/v1/health trả 200, revision 782b747fe64f2c4aad4c7d2227bfc3b5e8f76135 khớp commit tích hợp Supabase. Đã xác minh backend nhận mã mới, bao gồm cấu hình CA và sửa tải ảnh. Không suy revision thành bằng chứng STORAGE_PROVIDER đã bật hoặc ảnh sống qua restart. Phiên quản trị cũ hết hạn, không lấy mật khẩu người dùng; chờ upload ảnh thử qua website để kiểm URL Supabase. Bằng chứng tasks/week9-supabase-hosting-revision.json. Còn kiểm upload online, quyền tệp private online và giữ cùng tệp sau restart, điện thoại mạng khác và dữ liệu demo hóa đơn.

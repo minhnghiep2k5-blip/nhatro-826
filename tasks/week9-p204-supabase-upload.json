@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-20T10:00:01.720Z",
+  "roomCode": "P204",
+  "revision": "782b747fe64f2c4aad4c7d2227bfc3b5e8f76135",
+  "remoteImages": [
+    {
+      "id": 31,
+      "url": "https://nlffozeryvjfrthlyueh.supabase.co/storage/v1/object/public/nhatro-public/rooms/p204/ee02a725-fe46-46e1-adf6-6afefc61ba3f.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1015376,
+      "sha256": "73af26fc125a203130156415d3ee0c255a6463194e130ff5a7b680c7a16c49a1"
+    }
+  ],
+  "onlinePublicUploadVerified": true,
+  "restartRetentionTested": false,
+  "privateOnlinePermissionsTested": false
+}
