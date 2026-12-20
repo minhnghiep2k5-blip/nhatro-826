@@ -1,3 +1,11 @@
+## Kiểm ảnh sau redeploy — 20/12/2026
+
+Backend đổi từ 782b747 sang aaaaa0a, health/API phòng trả 200. Tệp ảnh thử P204 trên Supabase vẫn trả 200, 1.015.376 byte, SHA-256 khớp trước deploy. Đạt lưu bền đối tượng ảnh công khai qua redeploy.
+
+Liên kết room_images id 31 không còn; người dùng xác nhận đã tự xóa ảnh thử trong giao diện. Đây không phải bằng chứng deploy xóa bản ghi. Không khôi phục trái ý người dùng, không đánh dấu giữ nguyên liên kết phòng xuyên suốt vì đã bị xóa chủ động. Tệp cloud vẫn còn sau xóa liên kết: chức năng hiện tại chưa thu gom đối tượng không còn dùng; cần xem xét dọn có kiểm tra tham chiếu ở đợt vận hành sau. Không xóa đối tượng dùng làm bằng chứng trong lượt này.
+
+Bằng chứng tasks/week9-supabase-after-deploy.json. W9-05 phần public object đã đạt; còn quyền private online. W9-04 điện thoại mạng khác và W9-03 dữ liệu/demo hosting vẫn mở. Word/slide chưa xuất lại theo lượt kiểm mới này.
+
 ## Ảnh P204 đã lưu Supabase qua hosting — 20/12/2026
 
 Người dùng tải ảnh qua quản trị phòng P204. Kiểm API công khai thấy image id 31 có URL Supabase bucket nhatro-public, đường rooms/p204. GET ảnh trả 200, image/webp, 1.015.376 byte. Đã lưu SHA-256 để so sánh sau restart; không phải kiểm mật mã. Bằng chứng tasks/week9-p204-supabase-upload.json. Backend báo revision 782b747. Đã xác nhận upload công khai thực sự dùng Supabase trên hosting. Chưa kiểm restart, chưa kiểm tải private online. Ba ảnh mẫu cũ vẫn là đường /uploads, chưa chuyển kho.

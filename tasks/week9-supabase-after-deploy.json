@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-20T10:03:41.265Z",
+  "previousRevision": "782b747fe64f2c4aad4c7d2227bfc3b5e8f76135",
+  "currentRevision": "aaaaa0a1a7b17ba97e5519dcebcd64180d79e04f",
+  "revisionChanged": true,
+  "healthStatus": 200,
+  "roomStatus": 200,
+  "userConfirmedRedeploy": true,
+  "images": [
+    {
+      "id": 31,
+      "present": false
+    }
+  ],
+  "publicImageRetentionPassed": true,
+  "privateOnlinePermissionsTested": false,
+  "userConfirmedImageRemovedFromRoom": true,
+  "roomAssociationMissingReason": "User intentionally deleted test image through room UI",
+  "objectAfterDeploy": {
+    "status": 200,
+    "bytes": 1015376,
+    "sha256": "73af26fc125a203130156415d3ee0c255a6463194e130ff5a7b680c7a16c49a1"
+  },
+  "objectRetentionPassed": true,
+  "scope": "Remote object survived verified backend revision change; room association intentionally deleted, not tested for uninterrupted retention"
+}
