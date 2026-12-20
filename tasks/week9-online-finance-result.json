@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-20T10:38:23.281Z",
+  "environment": "Hosting API with explicitly labeled synthetic records",
+  "roomId": 13,
+  "tenantId": 23,
+  "contractId": 22,
+  "invoiceId": 21,
+  "roomHiddenFromPublic": true,
+  "period": "2026-12",
+  "total": 1655000,
+  "water": 15000,
+  "firstReceipt": 1500000,
+  "partialRemaining": 155000,
+  "secondReceipt": 155000,
+  "finalRemaining": 0,
+  "oldInvoiceSummariesUnchanged": true,
+  "oldInvoiceCount": 20,
+  "invoiceStatus": "paid",
+  "status": "passed",
+  "limits": "API flow only; simulated amounts appear in admin reports, not real revenue. Earlier November fixture retained after missing effective tariff rejection."
+}

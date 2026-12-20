@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-20T10:38:47.153Z",
+  "status": "passed",
+  "realHostingLogin": true,
+  "invoiceVerified": "MP-W9-DEC20",
+  "total": 1655000,
+  "debt": 0,
+  "mobilePageOverflow": false,
+  "scope": "Readback of API-created synthetic invoice; not entire browser creation flow"
+}

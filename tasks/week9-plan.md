@@ -14,3 +14,5 @@ Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-read
 - [x] W9-03a Demo cục bộ qua UI với checkpoint, thu hai lần, kiểm công nợ và chatbot fallback; sửa W9-B01. Không thay thế W9-03 hosting. Xem tasks/week9-demo-browser.json và deploy/LOCAL_DEMO.md.
 
 - [x] W9-05a Ảnh Supabase: public giữ byte qua redeploy; private chặn public/anonymous/customer; admin mở lại theo xác nhận người dùng. Chưa đại diện toàn bộ phục hồi hệ thống.
+
+- [x] W9-03b Demo tài chính online trên bản ghi mô phỏng riêng: API tạo/thu hai lần và UI đăng nhập thật đọc lại nợ 0. Không sửa 20 hóa đơn cũ thiếu chi tiết.

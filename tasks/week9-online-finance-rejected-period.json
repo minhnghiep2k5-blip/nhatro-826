@@ -1,0 +1,11 @@
+{
+  "period": "2026-11",
+  "error": "INV_006",
+  "reason": "Water tariff effective 2026-12-11, unavailable for November end date",
+  "roomId": 12,
+  "tenantId": 22,
+  "contractId": 21,
+  "invoiceCreated": false,
+  "paymentsCreated": false,
+  "retainedAsLabeledSyntheticRecords": true
+}
