@@ -9,5 +9,9 @@
   "anonymousAppStatus": 401,
   "uploadedBytesMatchSyntheticFixture": false,
   "authenticatedAppDownloadVerified": false,
-  "customerForbiddenVerified": false
+  "customerForbiddenVerified": false,
+  "adminReopenConfirmedByUser": true,
+  "syntheticImageConfirmedByUser": true,
+  "fixtureHashMismatchInterpretation": "Byte comparison differs; not sufficient to dispute user confirmation that the supplied sample was used",
+  "adminEvidenceSource": "User reported image visible after reopening; agent did not inspect authenticated browser"
 }

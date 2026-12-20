@@ -1,3 +1,9 @@
+## Xác nhận người dùng và chuẩn bị kiểm khách — 20/12/2026
+
+Người dùng xác nhận ảnh mẫu đã tải và quản trị mở lại thấy ảnh. Ghi riêng là xác nhận người dùng, không phải quan sát trình duyệt của agent; byte không khớp fixture không đủ phủ nhận nguồn ảnh người dùng. Đã cập nhật tasks/week9-private-hosting-upload.json.
+
+Chuẩn bị deploy/check-private-hosting-customer.cjs: đăng nhập một lần bằng tài khoản khách do người dùng điền trong .local/hosting-customer-check.env (gitignored), kiểm role customer trước GET ảnh tenant 21, yêu cầu 403. Không log email/mật khẩu/token hoặc lưu ảnh trả về. Chưa chạy ca xác thực vì file còn trống; chưa đánh dấu 403 hosting đạt. Không tạo tài khoản/quyền bằng SQL hoặc thay mật khẩu.
+
 ## Kiểm upload private hosting — 20/12/2026
 
 Tìm thấy mặt trước Supabase ở tenant 21, khớp tên hồ sơ trong ảnh người dùng (Khách thuê 100), không tìm thấy hồ sơ TEST-W9-PRIVATE/MO PHONG W9. Bucket private=false(public flag), backend storage credentials đọc 200, public object endpoint 400 (bị chặn), API tải ảnh anonymous 401. Byte ảnh không khớp fixture PNG đã chuẩn bị sau xử lý WebP cùng tham số; không coi là ảnh mô phỏng đã xác minh. Không hiển thị/tải ảnh vào báo cáo, không lưu URL private hoặc khóa trong bằng chứng. Chưa kiểm đăng nhập admin/customer qua ứng dụng. Không sửa/xóa hồ sơ hoặc ảnh người dùng. tasks/week9-private-hosting-upload.json.
