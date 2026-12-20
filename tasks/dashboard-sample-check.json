@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-20",
+  "mode": "Explicitly labeled illustrative UI only; database unchanged",
+  "rooms": {
+    "total": 10,
+    "occupied": 8,
+    "reserved": 1,
+    "available": 1
+  },
+  "invoiced": 20250000,
+  "received": 16200000,
+  "debt": 4050000,
+  "debtRows": [
+    2100000,
+    1950000
+  ],
+  "tasks": 5,
+  "build": "passed",
+  "lint": "passed",
+  "visualReviewWidths": [
+    1280,
+    360
+  ],
+  "noHorizontalPageOverflow": true,
+  "hostingAfterDeployVerified": false
+}

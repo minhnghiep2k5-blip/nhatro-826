@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { ROUTES } from "@/routes/routes";
 import { useQuery } from "@tanstack/react-query";
@@ -8,9 +9,10 @@ import { dashboardService } from "../services/dashboard.service";
 
 export const AdminDashboardPage = () => {
   const year = new Date().getFullYear();
+  const [sampleMode, setSampleMode] = useState(false);
 
   const {
-    data: summary,
+    data: liveSummary,
     isLoading,
     isError,
     refetch,
@@ -19,12 +21,12 @@ export const AdminDashboardPage = () => {
     queryFn: async () => (await dashboardService.getSummary()).data.data,
   });
 
-  const { data: revenue = [] } = useQuery({
+  const { data: liveRevenue = [] } = useQuery({
     queryKey: ["admin-dashboard", "revenue", year],
     queryFn: async () => (await dashboardService.getRevenue(year)).data.data,
   });
 
-  const { data: debts = [] } = useQuery({
+  const { data: liveDebts = [] } = useQuery({
     queryKey: ["admin-dashboard", "debts"],
     queryFn: async () => (await dashboardService.getDebts()).data.data,
   });
@@ -37,13 +39,32 @@ export const AdminDashboardPage = () => {
         action={<Button onClick={() => void refetch()}>Thử lại</Button>}
       />
     );
-  if (isLoading || !summary) {
+  if (isLoading || !liveSummary) {
     return (
       <div className="flex justify-center py-12">
         <Spinner />
       </div>
     );
   }
+
+  const period = liveSummary.currentMonth.period;
+  const summary = sampleMode ? {
+    rooms: { total: 10, occupied: 8, available: 1, reserved: 1, maintenance: 0, occupancyRate: 0.8 },
+    currentMonth: { period, revenue: 16200000, invoicedAmount: 20250000 },
+    debts: { count: 2, totalRemaining: 4050000, overdueCount: 1 },
+    contractsExpiringSoon: 2, pendingRentalRequests: 3, flaggedChatMessages: 0,
+  } : liveSummary;
+  const sampleDebtRows = [
+    { id: -1, code: "MẪU-01", roomCode: "P102", roomName: "Phòng 102", period, status: "overdue", dueDate: `${period}-05`, totalAmount: 3600000, paidAmount: 1500000, remainingAmount: 2100000 },
+    { id: -2, code: "MẪU-02", roomCode: "P203", roomName: "Phòng 203", period, status: "unpaid", dueDate: `${period}-28`, totalAmount: 1950000, paidAmount: 0, remainingAmount: 1950000 },
+  ];
+  const debts = sampleMode ? sampleDebtRows : liveDebts;
+  const month = Number(period.slice(5, 7));
+  const revenue = sampleMode ? Array.from({ length: 12 }, (_, i) => ({
+    month: i + 1, period: `${year}-${String(i + 1).padStart(2, "0")}`,
+    revenue: i + 1 > month ? 0 : i + 1 === month ? 16200000 : [14500000, 15100000, 14800000, 16500000, 17100000, 16800000, 17900000, 18200000, 17600000, 18800000, 19100000][i] ?? 0,
+  })) : liveRevenue;
+  const tasksCount = summary.pendingRentalRequests + summary.contractsExpiringSoon;
 
   const maxRevenue = Math.max(1, ...revenue.map((r) => r.revenue));
 
@@ -54,12 +75,20 @@ export const AdminDashboardPage = () => {
           Tổng quan Nhà trọ 826
         </h1>
         <p className="text-sm text-slate-500">
-          Tỷ lệ lấp đầy, doanh thu tháng {summary.currentMonth.period} và cảnh
-          báo công nợ / hợp đồng
+          Theo dõi phòng, tiền đã thu và những việc cần xử lý trong tháng {summary.currentMonth.period}
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2" aria-label="Nguồn số liệu">
+        <button type="button" aria-pressed={!sampleMode} onClick={() => setSampleMode(false)} className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${!sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Dữ liệu hệ thống</button>
+        <button type="button" aria-pressed={sampleMode} onClick={() => setSampleMode(true)} className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Xem mẫu vận hành</button>
+      </div>
+      {sampleMode ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">
+        <p className="font-semibold">Dữ liệu minh họa · Không phải doanh thu thực</p>
+        <p>Kịch bản 10 phòng: 8 đang thuê, 1 giữ chỗ, 1 còn trống. Đã thu 16,2 triệu trên 20,25 triệu đã lập hóa đơn; còn 4,05 triệu cần thu. Nước 15.000 đồng/phòng/tháng.</p>
+        <p>Mẫu chỉ phục vụ trình bày, không tạo phòng, hóa đơn hoặc khoản thu trong hệ thống. Số các tháng trước cũng là giả lập.</p>
+      </div> : <p className="text-xs text-slate-500">Số liệu từ hồ sơ đang lưu, có thể bao gồm các bản ghi kiểm thử được gắn nhãn mô phỏng.</p>}
+      {!sampleMode && <div className="flex flex-wrap gap-3">
         {[
           { to: ROUTES.ADMIN_REQUESTS, label: "Xử lý yêu cầu thuê" },
           { to: ROUTES.ADMIN_METER_READINGS, label: "Nhập chỉ số điện" },
@@ -73,7 +102,7 @@ export const AdminDashboardPage = () => {
             {item.label}
           </Link>
         ))}
-      </div>
+      </div>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
@@ -85,13 +114,13 @@ export const AdminDashboardPage = () => {
           </p>
           <p className="mt-1 text-xs text-slate-500">
             {summary.rooms.occupied}/{summary.rooms.total} phòng đang thuê •{" "}
-            {summary.rooms.available} trống
+            {summary.rooms.available} trống • {summary.rooms.reserved} giữ chỗ
           </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Doanh thu tháng này</span>
+            <span>Đã thu trong tháng</span>
             <Wallet className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-emerald-700">
@@ -104,7 +133,7 @@ export const AdminDashboardPage = () => {
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Tổng công nợ</span>
+            <span>Tiền còn phải thu</span>
             <AlertTriangle className="h-4 w-4 text-red-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-red-600">
@@ -122,17 +151,17 @@ export const AdminDashboardPage = () => {
             <ClipboardList className="h-4 w-4 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {summary.pendingRentalRequests}
+            {tasksCount}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Yêu cầu thuê mới • {summary.contractsExpiringSoon} HĐ sắp hết hạn
+            {summary.pendingRentalRequests} yêu cầu thuê • {summary.contractsExpiringSoon} HĐ cần rà soát
           </p>
         </div>
       </div>
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
         <h2 className="text-base font-semibold text-slate-900">
-          Doanh thu theo tháng ({year})
+          Tiền đã thu theo tháng ({year})
         </h2>
         <div className="grid grid-cols-12 items-end gap-2 h-44 pt-4">
           {revenue.map((point) => {
@@ -180,7 +209,7 @@ export const AdminDashboardPage = () => {
                 {debts.map((d) => (
                   <tr key={d.id}>
                     <td className="px-3 py-2 font-medium">
-                      <Link
+                      {sampleMode ? <span>{d.code}</span> : <Link
                         className="text-blue-700 hover:underline"
                         to={
                           ROUTES.ADMIN_INVOICES +
@@ -189,7 +218,7 @@ export const AdminDashboardPage = () => {
                         }
                       >
                         {d.code}
-                      </Link>
+                      </Link>}
                     </td>
                     <td className="px-3 py-2">{d.roomCode}</td>
                     <td className="px-3 py-2">

@@ -1,3 +1,9 @@
+## Tổng quan mẫu vận hành — 20/12/2026
+
+Theo yêu cầu demo sát thực tế hơn, thêm chuyển đổi Dữ liệu hệ thống / Xem mẫu vận hành. Mặc định vẫn dữ liệu hệ thống; mẫu có nhãn minh họa rõ ràng, không ghi DB, không tạo giao dịch. Kịch bản 10 phòng (8 thuê, 1 giữ, 1 trống), lập 20,25 triệu, thu 16,2 triệu, nợ 4,05 triệu từ 2 dòng; 3 yêu cầu + 2 hợp đồng cần rà soát = 5 việc. Biểu đồ lịch sử cũng ghi là giả lập. Mẫu không cho bấm hóa đơn giả sang hóa đơn thật, ẩn thao tác ghi khi đang xem mẫu.
+
+Sửa thẻ Cần xử lý cộng yêu cầu và hợp đồng để tránh hiện 0 dù có HĐ cần rà soát. Đổi Doanh thu thành Đã thu trong tháng để phản ánh tổng receipts. Dữ liệu hệ thống vẫn gồm bản ghi mô phỏng trước đó và có chú thích, không coi là số liệu thực địa. Frontend build/lint đạt, xem render 1280/360 không tràn ngang toàn trang; bảng nợ mobile cuộn ngang nội bộ. Nguồn tasks/dashboard-sample-check.json và report/images/dashboard-sample. Chưa xác minh deploy mới; không coi mẫu UI là dữ liệu demo nghiệp vụ đã kiểm.
+
 ## Demo tài chính online đạt phạm vi API và đọc lại UI — 20/12/2026
 
 Đăng nhập quản trị thật bằng file riêng. Tạo phòng ẩn MP-W9-DEC20 (id 13), khách mô phỏng 23, hợp đồng 22, kỳ tháng 12 mô phỏng đến 31/12. Sinh hóa đơn 21 chỉ cho contractIds=[22], 3 dòng tổng 1.655.000 (phòng 1.500.000 + điện 40x3.500 + nước 15.000); phát hành, thu mô phỏng 1.500.000 còn 155.000, thu lần hai 155.000 còn 0 và trạng thái paid. Nội dung ghi rõ không phải doanh thu thực. Khoản mô phỏng xuất hiện trong báo cáo quản trị, không được dùng làm chứng cứ doanh thu nhà trọ. Phòng ẩn khỏi public. 20 hóa đơn cũ giữ nguyên tổng, đã thu và trạng thái qua phép đối chiếu; không suy đã sửa các dòng chi tiết cũ.
