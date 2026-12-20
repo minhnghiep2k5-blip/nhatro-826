@@ -78,17 +78,17 @@ Màn hình điều chỉnh đã kiểm ở 360 và 1280 px.
 p95 đọc phòng cục bộ: 10,24 ms, 25 mẫu tuần tự.
 Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ nghiệm thu chung. p95 này không đại diện hosting, AI hoặc tải đồng thời. Nguồn: tasks/week9-ca-unit-result.json, week8-chatbot-api-result.json, week7-handover-correction-result.json, week8-read-performance.json.
 
-## 13. Hosting và phần còn mở
-Web và API trả HTTP 200 qua HTTPS ngày 19/12.
-CORS cho phép origin frontend, không cấp origin ngoài danh sách.
-Mã backend đã bật xác thực CA/tên máy chủ; chờ xác minh revision Render.
-Phục hồi 30 bảng đạt số dòng; 20 hóa đơn demo thiếu chi tiết.
-Còn kiểm điện thoại mạng khác, tải hosting và vòng demo đầy đủ.
-Ghi chú: Mẫu đọc hosting bổ sung: 20 lượt tuần tự p95 366,58 ms; 10 lượt đồng thời 2 p95 1.284,85 ms, không lỗi. Mẫu nhỏ không đại diện tải tối đa/AI. CA đúng kết nối, CA sai bị từ chối với compiled helper; chưa chứng minh revision Render. Phục hồi DB vào schema mới, thiếu invoice_items/payments/room_amenities có sẵn trên hosting nên chưa nghiệm thu demo tài chính. Upload phục hồi chỉ kiểm cục bộ, Render chưa xác minh lưu bền. Nguồn: tasks/week9-ca-integration.json, week9-restore-check.json, week9-hosting-performance.json, week9-upload-restore-check.json.
+## 13. Hosting và kiểm lưu ảnh
+Đã xác minh revision backend trên Render ngày 20/12.
+Ảnh Supabase còn nguyên nội dung sau redeploy.
+Ảnh riêng tư: chưa đăng nhập 401, tài khoản khách 403.
+Người dùng xác nhận mở lại ảnh và thử điện thoại ổn.
+Còn hoàn thiện dữ liệu và demo nghiệp vụ online.
+Ghi chú: Nguồn: tasks/week9-supabase-after-deploy.json, week9-private-hosting-customer.json và week9-phone-user-confirmation.json. Quản trị mở ảnh và điện thoại là xác nhận người dùng; không phải quan sát độc lập của agent. Tệp P204 vẫn nguyên sau redeploy, liên kết phòng do người dùng xóa chủ động. CSDL phục hồi đủ số dòng nhưng 20 hóa đơn cũ thiếu chi tiết; không tự tạo chứng từ thu để làm khớp. Chưa nghiệm thu toàn bộ H01.
 
 ## 14. Demo và kết luận hiện trạng
 Demo cục bộ: yêu cầu → hợp đồng → hóa đơn → thu hai lần.
 Hóa đơn 1.655.000 đồng; thu đủ, công nợ về 0.
 Bot dự phòng không gợi ý phòng vừa cho thuê.
-Còn nghiệm thu vòng hosting, upload bền và điện thoại mạng khác.
+Còn demo tài chính hosting và kiểm trực quan giao diện mới.
 Ghi chú: Dữ liệu mô phỏng trên schema riêng, không sửa hosting. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000; không đăng ký wifi/rác nên khác ví dụ 1.795.000 ở slide 8. Trình duyệt bị gián đoạn và tiếp tục từ checkpoint; không phải lượt liên tục. Chat dùng fallback, không tính thêm kết quả Gemini. W9-B01 sửa lưu điện chỉ gửi phòng đã sửa. Hướng dẫn deploy/LOCAL_DEMO.md; bằng chứng tasks/week9-demo-browser.json và week9-demo-chat-browser.json.

@@ -95,7 +95,7 @@ def add_cover_page(doc):
         ("Liên hệ sinh viên:", "0369695642 | dtc235180135@ictu.edu.vn"),
         ("Giảng viên hướng dẫn:", "PGS.TS Nguyễn Văn Núi — Bộ môn CNPM"),
         ("Thời gian thực hiện:", "10 tuần (12/11/2026 → 21/01/2027)"),
-        ("Bản cập nhật 19/12/2026:", "https://nhatro-826.vercel.app (nghiệm thu từng phần)"),
+        ("Bản cập nhật 20/12/2026:", "https://nhatro-826.vercel.app (nghiệm thu từng phần)"),
         ("Mã nguồn GitHub:", "https://github.com/minhnghiep2k5-blip/nhatro-826"),
     ]
     tbl = doc.add_table(rows=len(info_lines), cols=2)

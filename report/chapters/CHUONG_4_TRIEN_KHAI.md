@@ -1,6 +1,6 @@
 # CHƯƠNG 4. TRIỂN KHAI
 
-> Tổng hợp ngày 19/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
+> Tổng hợp ngày 20/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
 
 ## 4.1. Cài đặt hệ thống và cơ sở dữ liệu
 
@@ -85,7 +85,7 @@ Bộ demo report/weekly/DEMO_TUAN_7_8.md mô tả thao tác và số tiền tín
 
 W9-B01 đã sửa: giao diện chỉ gửi những phòng sửa chỉ số, tránh phòng đã chốt hóa đơn nhưng không sửa làm cả lượt lưu bị từ chối. Chặn rỗng, số thập phân và số nhỏ hơn chỉ số cũ. Frontend build và lint file sửa đạt. Đối soát demo sau giao dịch không có hóa đơn lệch tổng chi tiết/thu tiền; không có phòng thiếu tiện ích. Chatbot dự phòng đọc lại dữ liệu, không đề xuất P103 vừa cho thuê; provider/email tắt trong demo này.
 
-Minh chứng: tasks/week9-demo-db-evidence.json, week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json; ảnh report/images/week9-demo. Hướng dẫn deploy/LOCAL_DEMO.md. W9-03 chỉ bổ sung bằng chứng cục bộ, vẫn mở phần hosting; W9-04/05 còn điện thoại mạng khác, revision Render, lưu bền upload và quyền tải sau phục hồi.
+Minh chứng: tasks/week9-demo-db-evidence.json, week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json; ảnh report/images/week9-demo. Hướng dẫn deploy/LOCAL_DEMO.md. W9-03 chỉ bổ sung bằng chứng cục bộ, vẫn mở phần hosting; Kết quả bổ sung ngày 20/12 về điện thoại, revision Render và lưu ảnh được trình bày ở mục 4.5.5.
 
 ## 4.5. Triển khai, bảo vệ và hướng dẫn sử dụng
 
@@ -101,7 +101,7 @@ Kiểm bổ sung ngày 19/12 đo 20 GET phòng tuần tự có p95 366,58 ms, 10
 
 ### 4.5.2. Xác thực, dữ liệu riêng và email
 
-API kiểm vai trò và chủ sở hữu tài nguyên. Refresh token dùng cookie HttpOnly; cấu hình hosting phải phù hợp HTTPS và CORS. MySQL đã bổ sung cấu hình CA dùng chung cho runtime, CLI migration và db:create. Khi DB_SSL=true, bật rejectUnauthorized và verifyIdentity, sử dụng CA công khai Aiven đóng gói cùng assets hoặc cấu hình CA thay thế. Kiểm với CA đúng kết nối thành công, CA sai bị từ chối; 77 unit test đạt. Bản sửa 6c38f34 đã đẩy GitHub, chưa xác minh chính xác revision backend trên Render. Không suy công cụ thử CA thành bằng chứng tiến trình online đã nhận bản mới. File CCCD và dữ liệu thuê phải kiểm quyền tại server, tránh lộ qua API công khai hoặc công cụ chatbot.
+API kiểm vai trò và chủ sở hữu tài nguyên. Refresh token dùng cookie HttpOnly; cấu hình hosting phải phù hợp HTTPS và CORS. MySQL đã bổ sung cấu hình CA dùng chung cho runtime, CLI migration và db:create. Khi DB_SSL=true, bật rejectUnauthorized và verifyIdentity, sử dụng CA công khai Aiven đóng gói cùng assets hoặc cấu hình CA thay thế. Kiểm với CA đúng kết nối thành công, CA sai bị từ chối; 77 unit test đạt. Ngày 20/12, health check đã trả revision 782b747 rồi aaaaa0a, xác nhận hosting nhận mã có cấu hình CA chung. Phép thử CA sai bị từ chối vẫn là probe riêng, không phải thử phá kết nối production. File CCCD và dữ liệu thuê phải kiểm quyền tại server, tránh lộ qua API công khai hoặc công cụ chatbot.
 
 Email dùng Resend qua HTTPS. Người dùng xác nhận nhận thư đặt lại mật khẩu và đăng nhập lại thành công trên hosting, ghi tại tasks/week7-hosting-password-reset-check.json. Sender thử onboarding@resend.dev chưa thay tên miền gửi được xác minh cho khách thuê khác. Ca này chưa chứng minh đã kiểm mọi tình huống token hết hạn hoặc tái sử dụng.
 
@@ -118,6 +118,18 @@ Upload đã thử bằng ảnh mô phỏng qua StorageService, sao lưu và ph�
 ### 4.5.4. Hướng dẫn theo vai trò
 
 Khách mở danh sách phòng, chọn bộ lọc hoặc hỏi chatbot, vào chi tiết và đăng nhập để gửi yêu cầu thuê. Khách thuê xem hợp đồng và hóa đơn ở khu vực tài khoản, tải tài liệu thuộc quyền mình. Quản trị viên xử lý yêu cầu, lập hợp đồng, xác nhận bàn giao, nhập chỉ số, lập hóa đơn và ghi nhận tiền thực thu. Các thao tác hoàn tác hoặc điều chỉnh cần đọc cảnh báo, nhập lý do và đối chiếu số dư trước/sau. Tài khoản demo bàn giao riêng, không ghi mật khẩu vào báo cáo công khai.
+
+### 4.5.5. Lưu ảnh Supabase và nghiệm thu từng phần ngày 20/12
+
+Backend hỗ trợ STORAGE_PROVIDER=supabase, lưu ảnh phòng/avatar trong nhatro-public và ảnh hồ sơ/minh chứng thanh toán trong nhatro-private. Khóa bí mật chỉ ở backend. Ảnh riêng tư được tải qua API có kiểm vai trò; không cấp URL công khai. Đường ảnh local cũ vẫn được hỗ trợ, chưa tự di chuyển toàn bộ ảnh cũ. Không thay cơ sở dữ liệu MySQL bằng Supabase.
+
+Ảnh mới của P204 được upload qua giao diện hosting, API trả URL Supabase và tải ảnh HTTP 200. Sau redeploy, revision đổi từ 782b747 sang aaaaa0a, nội dung tệp vẫn khớp byte trước đó. Người dùng chủ động xóa liên kết ảnh khỏi phòng; không quy việc thiếu liên kết cho deploy. Đây là bằng chứng giữ đối tượng ảnh công khai qua redeploy, không phải phục hồi mọi loại dữ liệu. Nguồn: tasks/week9-p204-supabase-upload.json và week9-supabase-after-deploy.json.
+
+Với ảnh riêng tư, bucket không công khai, đường public bị chặn, API ứng dụng trả 401 cho người chưa đăng nhập. Đăng nhập tài khoản customer thành công rồi gọi API ảnh hồ sơ nhận 403. Quản trị upload và mở lại ảnh được theo xác nhận người dùng. Phép so sánh ảnh với fixture không khớp byte, nhưng người dùng xác nhận đã dùng ảnh mẫu; không suy từ sai khác byte rằng đó là giấy tờ thật. Nguồn: tasks/week9-private-hosting-upload.json và week9-private-hosting-customer.json. Không đưa ảnh hồ sơ hoặc khóa dịch vụ vào báo cáo.
+
+Người dùng báo đã kiểm điện thoại và hoạt động ổn sau hướng dẫn thử bằng 4G/5G. Ghi nhận nghiệm thu người dùng, chưa có thông tin thiết bị/trình duyệt hoặc phép đo mạng độc lập; không coi là kiểm tương thích mọi điện thoại. Nguồn: tasks/week9-phone-user-confirmation.json.
+
+Giao diện tải ảnh được cải thiện bằng nút rõ nhãn, vùng bấm lớn, trạng thái đang tải, hướng dẫn tự lưu và kiểm định dạng/dung lượng trước khi gửi. Build frontend và lint phần sửa đạt; chưa kiểm trực quan bản mới sau deploy. Các thay đổi vẫn thuộc quản lý phòng và hồ sơ khách thuê theo H01. Mã backend Supabase đã qua build, lint và 77 unit test; giữ phân biệt các phép thử API trực tiếp, thử cục bộ và xác nhận người dùng.
 
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 

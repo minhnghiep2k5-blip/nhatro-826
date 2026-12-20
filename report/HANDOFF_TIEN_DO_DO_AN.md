@@ -1,3 +1,7 @@
+## Đồng bộ Word và slide — 20/12/2026
+
+Đã xuất lại báo cáo tổng hợp 62 trang và PPTX 14 slide. Chương 4 và slide 13–14 cập nhật revision Render, Supabase giữ tệp qua redeploy, private 401/403, admin mở lại ảnh và điện thoại theo xác nhận người dùng. Ghi nhận giao diện tải ảnh mới và giới hạn kiểm. Đã xem contact sheet đủ 62 trang/14 slide; không thấy cắt chữ, kiểm khung slide 0 overflow. Bằng chứng tasks/artifacts-refresh-20261220.json; bản render chỉ lưu .local. Demo tài chính online và kiểm trực quan UI mới vẫn mở.
+
 ## Cải thiện thao tác tải ảnh và xác nhận điện thoại — 20/12/2026
 
 Người dùng báo đã thử điện thoại ổn sau hướng dẫn kiểm mạng khác. Ghi là xác nhận người dùng, không tự suy thiết bị/trình duyệt hay độ trễ; tasks/week9-phone-user-confirmation.json.
