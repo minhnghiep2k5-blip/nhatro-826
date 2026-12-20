@@ -107,3 +107,9 @@ Người dùng báo đã thử điện thoại ổn sau hướng dẫn kiểm m�
 Cải thiện UI tải ảnh theo vướng mắc thực tế: component ImageUpload dùng nút rõ nhãn Tải ảnh mặt trước/mặt sau/phòng, vùng bấm tối thiểu 44px, focus bàn phím, trạng thái đang tải, chặn thao tác lặp khi chờ, báo lỗi MIME/dung lượng >5MB trước khi gửi; cho chọn lại cùng tệp. Khung hướng dẫn ghi ảnh tự lưu sau khi chọn, hồ sơ chỉ quản trị; gallery phòng có số ảnh và alt theo mã phòng. Giữ tông emerald của website, responsive hai cột/ một cột. Backend vẫn kiểm MIME/dung lượng/quyền. Không thêm chức năng ngoài H01.
 
 Frontend build và lint ba file đạt. Chưa kiểm trực quan bản mới sau deploy. Đợt này cải thiện khu vực tải ảnh, chưa phải thiết kế lại toàn hệ thống. Demo tài chính online và xuất lại Word/slide còn mở; không ghi hoàn tất tuần 9/10.
+
+## Kiểm trực quan UI upload đã deploy — 20/12/2026
+
+Đã mở frontend công khai trên Chrome headless ở 1280x900 và 360x900. Mọi API được intercept bằng fixture mô phỏng, không đăng nhập thật và không ghi server. Modal ảnh có nút tải trước/sau, hướng dẫn riêng tư, không tràn ngang, không pageerror; mobile cuộn xuống thao tác mặt sau được. Đã xem đủ ba ảnh desktop/mobile đầu/mobile cuối. tasks/week9-upload-ui-visual.json, report/images/week9-upload-ui, script report/scripts/check-upload-ui-visual.cjs. Đây là kiểm UI đã deploy với API giả, không thay demo tài chính online.
+
+Demo online chờ ADMIN_EMAIL/ADMIN_PASSWORD trong .local/hosting-admin-check.env (Git bỏ qua); không yêu cầu mật khẩu qua chat. Chỉ dùng tài khoản quản trị hiện có; không cấp quyền bằng SQL hoặc tạo token giả. Sau đăng nhập sẽ tạo bộ bản ghi riêng có nhãn mô phỏng, phòng ẩn nếu API hỗ trợ, tính hóa đơn từ chi tiết rồi thu mô phỏng hai lần; không sửa 20 hóa đơn cũ hoặc ghi tiền vào hợp đồng khách hiện có. Chưa tạo dữ liệu tài chính trong lượt này. Word/slide hiện là bản trước kiểm UI này.

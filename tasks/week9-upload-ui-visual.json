@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-20T10:35:00.680Z",
+  "source": "Hosted frontend; all API calls intercepted with synthetic fixtures, no server writes or real authentication",
+  "screens": [
+    {
+      "width": 1280,
+      "uploadButtonsVisible": true,
+      "noPageOverflow": true
+    },
+    {
+      "width": 360,
+      "uploadButtonsVisible": true,
+      "noPageOverflow": true
+    }
+  ],
+  "errors": [],
+  "status": "passed"
+}

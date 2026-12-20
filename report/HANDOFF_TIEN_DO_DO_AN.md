@@ -1,3 +1,9 @@
+## Kiểm trực quan UI upload đã deploy — 20/12/2026
+
+Đã mở frontend công khai trên Chrome headless ở 1280x900 và 360x900. Mọi API được intercept bằng fixture mô phỏng, không đăng nhập thật và không ghi server. Modal ảnh có nút tải trước/sau, hướng dẫn riêng tư, không tràn ngang, không pageerror; mobile cuộn xuống thao tác mặt sau được. Đã xem đủ ba ảnh desktop/mobile đầu/mobile cuối. tasks/week9-upload-ui-visual.json, report/images/week9-upload-ui, script report/scripts/check-upload-ui-visual.cjs. Đây là kiểm UI đã deploy với API giả, không thay demo tài chính online.
+
+Demo online chờ ADMIN_EMAIL/ADMIN_PASSWORD trong .local/hosting-admin-check.env (Git bỏ qua); không yêu cầu mật khẩu qua chat. Chỉ dùng tài khoản quản trị hiện có; không cấp quyền bằng SQL hoặc tạo token giả. Sau đăng nhập sẽ tạo bộ bản ghi riêng có nhãn mô phỏng, phòng ẩn nếu API hỗ trợ, tính hóa đơn từ chi tiết rồi thu mô phỏng hai lần; không sửa 20 hóa đơn cũ hoặc ghi tiền vào hợp đồng khách hiện có. Chưa tạo dữ liệu tài chính trong lượt này. Word/slide hiện là bản trước kiểm UI này.
+
 ## Đồng bộ Word và slide — 20/12/2026
 
 Đã xuất lại báo cáo tổng hợp 62 trang và PPTX 14 slide. Chương 4 và slide 13–14 cập nhật revision Render, Supabase giữ tệp qua redeploy, private 401/403, admin mở lại ảnh và điện thoại theo xác nhận người dùng. Ghi nhận giao diện tải ảnh mới và giới hạn kiểm. Đã xem contact sheet đủ 62 trang/14 slide; không thấy cắt chữ, kiểm khung slide 0 overflow. Bằng chứng tasks/artifacts-refresh-20261220.json; bản render chỉ lưu .local. Demo tài chính online và kiểm trực quan UI mới vẫn mở.
