@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-20T10:25:08.698Z",
+  "loginStatus": 200,
+  "targetTenantId": 21,
+  "customerRoleVerified": true,
+  "customerForbiddenVerified": true,
+  "downloadStatus": 403
+}

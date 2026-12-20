@@ -91,3 +91,11 @@ Bằng chứng tasks/week9-supabase-after-deploy.json. W9-05 phần public objec
 GET /admin/tenants/1/id-card/front và /admin/payments/1/proof trên API hosting trả 401 khi không có token. Chỉ chứng minh chặn anonymous, không chứng minh tệp tồn tại hoặc admin/customer đúng quyền. tasks/week9-private-hosting-anonymous.json.
 
 Đã tạo ảnh kiểm thử report/images/week9-private/anh-thu-rieng-tu.png có nhãn TEST ONLY, không phải giấy tờ định danh. Chờ người dùng tạo hồ sơ riêng tên MO PHONG W9 - KIEM ANH, số giấy tờ TEST-W9-PRIVATE, điện thoại mô phỏng 0900000000 và tải ảnh mẫu vào mặt trước để kiểm luồng thật. Không ghi lên hồ sơ khách hiện có. Công cụ browser/native không kết nối phiên đăng nhập; token trước hết hạn. Không tự cấp token hoặc đổi mật khẩu để vượt bước đăng nhập. Demo nghiệp vụ online vẫn chờ dữ liệu thử được xác định, không sửa 20 hóa đơn cũ để tạo kết quả đẹp.
+
+## Đạt kiểm chặn khách trên ảnh private hosting — 20/12/2026
+
+Đăng nhập tài khoản khách do người dùng cung cấp trong file riêng trả 200; response xác nhận role customer. GET /admin/tenants/21/id-card/front bằng access token khách trả 403. Một lần đăng nhập, không đổi mật khẩu, không ghi email/mật khẩu/token vào bằng chứng. tasks/week9-private-hosting-customer.json.
+
+Tổng hợp phạm vi ảnh hosting: bucket private, đường public bị chặn, anonymous API 401, customer API 403; quản trị upload và mở lại ảnh được theo xác nhận người dùng. Tệp ảnh phòng công khai Supabase đã qua kiểm byte sau redeploy; người dùng chủ động xóa liên kết phòng. Đã đủ bằng chứng các ca cụ thể này, không suy thành toàn bộ dữ liệu riêng đều được kiểm hoặc đã hoàn tất mọi mục tuần 9.
+
+Còn W9-04 điện thoại thật trên mạng khác và W9-03 demo nghiệp vụ online/dữ liệu hóa đơn thiếu chi tiết. Word/slide chưa xuất lại theo đợt kiểm ảnh này. Không cần redeploy cho thay đổi tài liệu.

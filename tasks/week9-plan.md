@@ -6,9 +6,11 @@ Bắt đầu sớm 19/12/2026. Lịch chính 07–13/01/2027.
 - [x] W9-02 Kiểm đếm hosting đủ 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn; không seed lại.
 - [ ] W9-03 Đã kiểm trên bản phục hồi: 20 hóa đơn thiếu invoice_items, payments/room_amenities rỗng. Chưa sửa dữ liệu online hoặc nghiệm thu demo toàn vòng.
 - [ ] W9-04 Điện thoại thật trên mạng khác: web, đăng nhập, hóa đơn, chatbot.
-- [ ] W9-05 Đã phục hồi 30 bảng vào schema mới, thử backup/restore upload cục bộ và sửa CA (77 unit đạt, CA sai bị từ chối). Đã kiểm quyền tải ảnh sau phục hồi tệp cục bộ: admin 200, customer 403, anonymous 401, public 404. Đã xác minh revision Render 782b747 ngày 20/12; đã upload P204 qua hosting vào Supabase và đọc ảnh 200; đã xác minh tệp Supabase còn nguyên sau redeploy (người dùng chủ động xóa liên kết khỏi phòng); còn quyền private online.
+- [ ] W9-05 Đã phục hồi 30 bảng vào schema mới, thử backup/restore upload cục bộ và sửa CA (77 unit đạt, CA sai bị từ chối). Đã kiểm quyền tải ảnh sau phục hồi tệp cục bộ: admin 200, customer 403, anonymous 401, public 404. Đã xác minh revision Render 782b747 ngày 20/12; đã upload P204 qua hosting vào Supabase và đọc ảnh 200; đã xác minh tệp Supabase còn nguyên sau redeploy (người dùng chủ động xóa liên kết khỏi phòng); đã kiểm private online: anonymous 401, customer 403, bucket chặn public; admin mở lại theo xác nhận người dùng.
 - [x] W9-06 Đã đo đọc hosting có giới hạn: 20 lượt tuần tự, 10 lượt đồng thời 2, lưu p95/lỗi; chưa kiểm sức tải tối đa hoặc AI.
 
 Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-readonly-check.json. Bắt đầu tuần 9 không đóng các mục chưa xong của tuần 7–8.
 
 - [x] W9-03a Demo cục bộ qua UI với checkpoint, thu hai lần, kiểm công nợ và chatbot fallback; sửa W9-B01. Không thay thế W9-03 hosting. Xem tasks/week9-demo-browser.json và deploy/LOCAL_DEMO.md.
+
+- [x] W9-05a Ảnh Supabase: public giữ byte qua redeploy; private chặn public/anonymous/customer; admin mở lại theo xác nhận người dùng. Chưa đại diện toàn bộ phục hồi hệ thống.

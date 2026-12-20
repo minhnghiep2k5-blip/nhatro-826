@@ -1,3 +1,11 @@
+## Đạt kiểm chặn khách trên ảnh private hosting — 20/12/2026
+
+Đăng nhập tài khoản khách do người dùng cung cấp trong file riêng trả 200; response xác nhận role customer. GET /admin/tenants/21/id-card/front bằng access token khách trả 403. Một lần đăng nhập, không đổi mật khẩu, không ghi email/mật khẩu/token vào bằng chứng. tasks/week9-private-hosting-customer.json.
+
+Tổng hợp phạm vi ảnh hosting: bucket private, đường public bị chặn, anonymous API 401, customer API 403; quản trị upload và mở lại ảnh được theo xác nhận người dùng. Tệp ảnh phòng công khai Supabase đã qua kiểm byte sau redeploy; người dùng chủ động xóa liên kết phòng. Đã đủ bằng chứng các ca cụ thể này, không suy thành toàn bộ dữ liệu riêng đều được kiểm hoặc đã hoàn tất mọi mục tuần 9.
+
+Còn W9-04 điện thoại thật trên mạng khác và W9-03 demo nghiệp vụ online/dữ liệu hóa đơn thiếu chi tiết. Word/slide chưa xuất lại theo đợt kiểm ảnh này. Không cần redeploy cho thay đổi tài liệu.
+
 ## Xác nhận người dùng và chuẩn bị kiểm khách — 20/12/2026
 
 Người dùng xác nhận ảnh mẫu đã tải và quản trị mở lại thấy ảnh. Ghi riêng là xác nhận người dùng, không phải quan sát trình duyệt của agent; byte không khớp fixture không đủ phủ nhận nguồn ảnh người dùng. Đã cập nhật tasks/week9-private-hosting-upload.json.
