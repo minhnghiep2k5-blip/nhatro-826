@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-12-20T05:27:51.723Z",
+  "httpStatus": 200,
+  "expectedRevision": "782b747fe64f2c4aad4c7d2227bfc3b5e8f76135",
+  "actualRevision": "782b747fe64f2c4aad4c7d2227bfc3b5e8f76135",
+  "revisionMatches": true,
+  "storageConfigurationConfirmed": false,
+  "onlineUploadTested": false,
+  "restartRetentionTested": false,
+  "reason": "Prior authenticated session expired; awaiting user upload through website"
+}

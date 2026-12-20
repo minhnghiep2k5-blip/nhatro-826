@@ -1,3 +1,7 @@
+## Xác minh revision Supabase trên hosting — 20/12/2026
+
+GET /api/v1/health trả 200, revision 782b747fe64f2c4aad4c7d2227bfc3b5e8f76135 khớp commit tích hợp Supabase. Đã xác minh backend nhận mã mới, bao gồm cấu hình CA và sửa tải ảnh. Không suy revision thành bằng chứng STORAGE_PROVIDER đã bật hoặc ảnh sống qua restart. Phiên quản trị cũ hết hạn, không lấy mật khẩu người dùng; chờ upload ảnh thử qua website để kiểm URL Supabase. Bằng chứng tasks/week9-supabase-hosting-revision.json. Còn kiểm upload online, quyền tệp private online và giữ cùng tệp sau restart, điện thoại mạng khác và dữ liệu demo hóa đơn.
+
 ## Supabase Storage — 19/12/2026
 
 Đã kiểm hai bucket từ cấu hình riêng: public=true và private=false. Tích hợp STORAGE_PROVIDER=supabase cho ảnh phòng/avatar và ảnh hồ sơ/minh chứng thanh toán. Ảnh private lưu tham chiếu supabase: và tải qua API sau kiểm role hiện có, không phát URL công khai. Trước upload private kiểm bucket không public. Lỗi remote không tự fallback xuống disk Render. Dữ liệu ảnh local cũ vẫn đọc theo đường dẫn cũ; chưa tự di chuyển ảnh hosting.

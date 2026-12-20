@@ -69,3 +69,7 @@ Web hosting và GET /api/v1/health trả 200. Chưa xác minh revision Render. K
 Đã xác định EADDRINUSE do tiến trình demo cũ giữ cổng 3009. Khi kiểm ảnh thật qua HTTP, Express sendFile từ chối đường dẫn tuyệt đối chứa .local, trả lỗi 500. Sửa controller dùng basename và root là thư mục tệp đã qua kiểm quyền/resolve; không mở static cho dữ liệu riêng.
 
 Kiểm trên ảnh màu mô phỏng tenant 20 trong schema tuần 9: upload, sao lưu tệp, chép phục hồi, admin tải 200 và byte khớp; anonymous 401, customer 403, public static 404. Backend build đạt. Bằng chứng tasks/week9-private-http-check.json, script deploy/check-private-upload-http.cjs. Đây là phục hồi tệp cục bộ tại chỗ, không chứng minh disk Render bền hoặc phục hồi toàn hệ thống. W9-05 còn revision backend và lưu bền hosting. Word/slide chưa xuất lại theo lượt sửa này.
+
+## Xác minh revision Supabase trên hosting — 20/12/2026
+
+GET /api/v1/health trả 200, revision 782b747fe64f2c4aad4c7d2227bfc3b5e8f76135 khớp commit tích hợp Supabase. Đã xác minh backend nhận mã mới, bao gồm cấu hình CA và sửa tải ảnh. Không suy revision thành bằng chứng STORAGE_PROVIDER đã bật hoặc ảnh sống qua restart. Phiên quản trị cũ hết hạn, không lấy mật khẩu người dùng; chờ upload ảnh thử qua website để kiểm URL Supabase. Bằng chứng tasks/week9-supabase-hosting-revision.json. Còn kiểm upload online, quyền tệp private online và giữ cùng tệp sau restart, điện thoại mạng khác và dữ liệu demo hóa đơn.
