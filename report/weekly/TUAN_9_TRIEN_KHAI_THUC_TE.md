@@ -85,3 +85,9 @@ Backend đổi từ 782b747 sang aaaaa0a, health/API phòng trả 200. Tệp ả
 Liên kết room_images id 31 không còn; người dùng xác nhận đã tự xóa ảnh thử trong giao diện. Đây không phải bằng chứng deploy xóa bản ghi. Không khôi phục trái ý người dùng, không đánh dấu giữ nguyên liên kết phòng xuyên suốt vì đã bị xóa chủ động. Tệp cloud vẫn còn sau xóa liên kết: chức năng hiện tại chưa thu gom đối tượng không còn dùng; cần xem xét dọn có kiểm tra tham chiếu ở đợt vận hành sau. Không xóa đối tượng dùng làm bằng chứng trong lượt này.
 
 Bằng chứng tasks/week9-supabase-after-deploy.json. W9-05 phần public object đã đạt; còn quyền private online. W9-04 điện thoại mạng khác và W9-03 dữ liệu/demo hosting vẫn mở. Word/slide chưa xuất lại theo lượt kiểm mới này.
+
+## Kiểm private hosting bước chưa đăng nhập — 20/12/2026
+
+GET /admin/tenants/1/id-card/front và /admin/payments/1/proof trên API hosting trả 401 khi không có token. Chỉ chứng minh chặn anonymous, không chứng minh tệp tồn tại hoặc admin/customer đúng quyền. tasks/week9-private-hosting-anonymous.json.
+
+Đã tạo ảnh kiểm thử report/images/week9-private/anh-thu-rieng-tu.png có nhãn TEST ONLY, không phải giấy tờ định danh. Chờ người dùng tạo hồ sơ riêng tên MO PHONG W9 - KIEM ANH, số giấy tờ TEST-W9-PRIVATE, điện thoại mô phỏng 0900000000 và tải ảnh mẫu vào mặt trước để kiểm luồng thật. Không ghi lên hồ sơ khách hiện có. Công cụ browser/native không kết nối phiên đăng nhập; token trước hết hạn. Không tự cấp token hoặc đổi mật khẩu để vượt bước đăng nhập. Demo nghiệp vụ online vẫn chờ dữ liệu thử được xác định, không sửa 20 hóa đơn cũ để tạo kết quả đẹp.

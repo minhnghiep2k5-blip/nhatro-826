@@ -1,3 +1,9 @@
+## Kiểm private hosting bước chưa đăng nhập — 20/12/2026
+
+GET /admin/tenants/1/id-card/front và /admin/payments/1/proof trên API hosting trả 401 khi không có token. Chỉ chứng minh chặn anonymous, không chứng minh tệp tồn tại hoặc admin/customer đúng quyền. tasks/week9-private-hosting-anonymous.json.
+
+Đã tạo ảnh kiểm thử report/images/week9-private/anh-thu-rieng-tu.png có nhãn TEST ONLY, không phải giấy tờ định danh. Chờ người dùng tạo hồ sơ riêng tên MO PHONG W9 - KIEM ANH, số giấy tờ TEST-W9-PRIVATE, điện thoại mô phỏng 0900000000 và tải ảnh mẫu vào mặt trước để kiểm luồng thật. Không ghi lên hồ sơ khách hiện có. Công cụ browser/native không kết nối phiên đăng nhập; token trước hết hạn. Không tự cấp token hoặc đổi mật khẩu để vượt bước đăng nhập. Demo nghiệp vụ online vẫn chờ dữ liệu thử được xác định, không sửa 20 hóa đơn cũ để tạo kết quả đẹp.
+
 ## Kiểm ảnh sau redeploy — 20/12/2026
 
 Backend đổi từ 782b747 sang aaaaa0a, health/API phòng trả 200. Tệp ảnh thử P204 trên Supabase vẫn trả 200, 1.015.376 byte, SHA-256 khớp trước deploy. Đạt lưu bền đối tượng ảnh công khai qua redeploy.

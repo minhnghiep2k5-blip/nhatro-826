@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-20T10:04:59.140Z",
+  "checks": [
+    {
+      "route": "/admin/tenants/1/id-card/front",
+      "status": 401
+    },
+    {
+      "route": "/admin/payments/1/proof",
+      "status": 401
+    }
+  ],
+  "scope": "Anonymous access only; no proof that a file exists, no authenticated role test",
+  "adminTested": false,
+  "customerTested": false
+}
