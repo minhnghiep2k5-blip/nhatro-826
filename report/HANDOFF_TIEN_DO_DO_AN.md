@@ -1,3 +1,11 @@
+## Diễn tập liên tục và truy nguồn 20 hóa đơn cũ — 21/12/2026
+
+Đã dựng schema cục bộ mới nhatro826_w9_1797866260309 (30 bảng), đủ 10 phòng/20 khách/20 hợp đồng/20 hóa đơn, 100 dòng chi tiết và 8 khoản thu trước demo. Chrome chạy một lượt mới không checkpoint, không lỗi pageerror: khách gửi yêu cầu P103 → duyệt → hợp đồng mô phỏng → điện 40 kWh → phát hành 1.655.000 → thu 1.500.000 và 155.000 → nợ 0 → khách xem ở 360px. Script hoàn thành 27 giây; đây là tự động hóa, không phải diễn thuyết 8 phút. Chatbot fallback chạy tiếp sau luồng, loại P103 đã thuê. Sau demo có 21 hóa đơn, 103 dòng, 10 khoản thu; 0 lệch tổng/thu, 0 hóa đơn thiếu chi tiết, 0 phòng thiếu tiện ích. Bằng chứng tasks/week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json. Các bằng chứng này thay lượt cục bộ có checkpoint trước đây; lịch sử Git giữ lượt cũ.
+
+Đã truy nguồn trên hosting bằng SELECT trong transaction READ ONLY: 21 hóa đơn, 20 thiếu chi tiết. Cả 20 khớp kỳ/tổng/đã thu/trạng thái của seed cũ ở commits 055234b và 563beca. Mã cũ chỉ INSERT invoices, không INSERT invoice_items/payments. Bộ seed hiện tại tuy trùng mã nhưng không khớp đủ dữ liệu của bất kỳ hóa đơn cũ nào. Không có dòng gốc để phục hồi; tuyệt đối không suy 2.350.000 thành các khoản phí mới. tasks/legacy-invoice-source-audit.json và deploy/audit-legacy-invoices.cjs. Bộ demo riêng là dữ liệu thay thế để trình diễn, không phải sửa 20 hóa đơn hosting. Không thay đổi CSDL hosting trong lượt này.
+
+Đạt diễn tập chuỗi nghiệp vụ cục bộ liên tục. Chưa đạt toàn vòng ghi qua UI trên hosting, chưa diễn thuyết có bấm giờ 8 phút. Word/slide vẫn là bản 6f556ac trước lượt kiểm này; nhật ký/Markdown cập nhật trước, không tuyên bố đã xuất lại.
+
 ## Đồng bộ hồ sơ bảo vệ và chuẩn bị tuần 10 — 21/12/2026
 
 Đã xuất lại Word 63 trang và PowerPoint 14 slide theo demo tài chính online và kiểm giao diện đăng nhập. Đã xem bản render bìa, Chương 4 (trang 55–63) và toàn bộ 14 slide; không thấy cắt chữ, kiểm khung slide 0 overflow. Các trang 2–54 không thay đổi nội dung, đã kiểm ở lượt trước. Bằng chứng tasks/artifacts-refresh-20261221.json. Các ghi chú “chưa xuất Word/slide” trong nhật ký cũ bên dưới đã được thay thế bởi kết quả này.

@@ -1,7 +1,13 @@
 {
-  "checkedAt": "2026-12-19T13:24:45.708Z",
-  "database": "nhatro826_w9_1797686508943",
+  "checkedAt": "2026-12-21T15:21:08.391Z",
+  "database": "nhatro826_w9_1797866260309",
   "invoiceAmountMismatches": 0,
+  "invoicesWithoutItems": 0,
   "roomsWithoutAmenities": 0,
+  "counts": {
+    "invoices": 21,
+    "invoice_items": 103,
+    "payments": 10
+  },
   "hostedDataChanged": false
 }

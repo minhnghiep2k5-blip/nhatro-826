@@ -16,3 +16,5 @@ Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-read
 - [x] W9-05a Ảnh Supabase: public giữ byte qua redeploy; private chặn public/anonymous/customer; admin mở lại theo xác nhận người dùng. Chưa đại diện toàn bộ phục hồi hệ thống.
 
 - [x] W9-03b Demo tài chính online trên bản ghi mô phỏng riêng: API tạo/thu hai lần và UI đăng nhập thật đọc lại nợ 0. Không sửa 20 hóa đơn cũ thiếu chi tiết.
+
+- [x] W9-03c Ngày 21/12: diễn tập cục bộ mới liên tục không checkpoint, khách đến thanh toán đủ; đối soát 21 hóa đơn/103 dòng/10 khoản thu không lệch. Truy nguồn 20 hóa đơn hosting khớp seed cũ chỉ tạo tổng, không có dòng gốc để phục hồi. Giữ dữ liệu cũ, không giả tạo dòng bù; phần UI toàn vòng hosting vẫn mở.

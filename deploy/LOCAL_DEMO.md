@@ -36,10 +36,12 @@ Playwright dùng công cụ có sẵn trong thư mục .tmp-h01-tools của work
 - Khách xem hóa đơn đã thanh toán ở viewport 360 px, không tràn trang. Đây không phải điện thoại thật trên mạng khác.
 - Sau cho thuê, chat qua UI chỉ gợi ý P201/P204, không còn P103. Đây là fallback, không phải lượt Gemini thật.
 - Đối soát sau demo: không có hóa đơn lệch tổng và không có phòng thiếu tiện ích. Số đếm có thể tăng sau chạy demo (hợp đồng, hóa đơn và khoản thu mới).
-- Một lượt Chrome bị đóng giữa chừng; kết quả cuối tiếp tục cùng fixture qua checkpoint. Chưa nghiệm thu diễn tập một lượt không gián đoạn hoặc toàn vòng trên hosting.
+- Lượt mới ngày 21/12 hoàn tất liên tục trên schema mới, không checkpoint; 27 giây tự động hóa, không phải thời gian thuyết trình. Lượt ngày 19/12 có gián đoạn được giữ trong lịch sử Git. Chưa nghiệm thu toàn vòng UI hosting.
 
 ## Lỗi giao diện W9-B01 đã sửa
 
 Trước sửa, nút lưu điện gửi mọi phòng trong kỳ, gồm phòng đã có hóa đơn dù không chỉnh. API trả MTR_002, chặn lưu phòng mới. Sau sửa chỉ gửi các dòng đã chỉnh. Ca hồi quy kiểm payload đúng một phòng, chặn nhập trống/số lẻ/nhỏ hơn số cũ, lưu thành công và lập được hóa đơn. Không nới khóa hóa đơn tại backend.
 
 Bằng chứng: tasks/week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json; ảnh ở report/images/week9-demo/. Frontend build và lint file sửa đạt.
+
+Để buộc kiểm một lượt mới, đặt `REQUIRE_FRESH_REHEARSAL=true` trước script browser. Script từ chối nếu schema đã có checkpoint. Đối soát sau demo: `node deploy/check-local-demo-consistency.cjs`. Không chạy lại thu tiền thủ công trên hóa đơn đã trả đủ.

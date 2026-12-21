@@ -1,0 +1,371 @@
+{
+  "checkedAt": "2026-12-21T15:21:05.986Z",
+  "mode": "SELECT only; read-only source transaction",
+  "onlineInvoiceCount": 21,
+  "missingItemCount": 20,
+  "referenceDatabase": "nhatro826_w9_1797866260309",
+  "referenceInvoiceCount": 21,
+  "comparisons": [
+    {
+      "invoiceId": 1,
+      "code": "HDN-2026-001",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 2,
+      "code": "HDN-2026-002",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 3,
+      "code": "HDN-2026-003",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 4,
+      "code": "HDN-2026-004",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 5,
+      "code": "HDN-2026-005",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 6,
+      "code": "HDN-2026-006",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 7,
+      "code": "HDN-2026-007",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 8,
+      "code": "HDN-2026-008",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 9,
+      "code": "HDN-2026-009",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "subtotal",
+        "total_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 10,
+      "code": "HDN-2026-010",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 11,
+      "code": "HDN-2026-011",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 12,
+      "code": "HDN-2026-012",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 13,
+      "code": "HDN-2026-013",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 14,
+      "code": "HDN-2026-014",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 15,
+      "code": "HDN-2026-015",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 16,
+      "code": "HDN-2026-016",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 17,
+      "code": "HDN-2026-017",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 18,
+      "code": "HDN-2026-018",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 19,
+      "code": "HDN-2026-019",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    },
+    {
+      "invoiceId": 20,
+      "code": "HDN-2026-020",
+      "itemCount": 0,
+      "paymentCount": 0,
+      "candidateFound": true,
+      "mismatchedFields": [
+        "period",
+        "subtotal",
+        "total_amount",
+        "paid_amount",
+        "status",
+        "rent",
+        "electric_old",
+        "electric_new"
+      ],
+      "canRestoreAutomatically": false
+    }
+  ],
+  "legacySeed": {
+    "commits": [
+      "055234b",
+      "563beca"
+    ],
+    "path": "backend/src/core/database/seeds/demo-pi42.seed.ts",
+    "finding": "Old seed inserted invoice headers only; no invoice_items or payments inserts",
+    "matchingLegacyHeaders": 20
+  },
+  "productionWrites": false,
+  "decision": "No source-proven historical line snapshots; preserve originals. Fresh isolated seed is a replacement demonstration dataset, not a restoration of hosting invoices."
+}

@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-19T13:24:07.371Z",
+  "checkedAt": "2026-12-21T15:19:22.959Z",
   "environment": "Local isolated synthetic demo",
-  "database": "nhatro826_w9_1797686508943",
-  "resumedFromCheckpoint": true,
+  "database": "nhatro826_w9_1797866260309",
+  "resumedFromCheckpoint": false,
   "steps": [
     "Customer submitted rental request through UI",
     "Admin approved and reserved room through UI",
@@ -14,5 +14,7 @@
     "Customer sees own new invoice after reload, mobile viewport has no page overflow"
   ],
   "errors": [],
-  "status": "passed"
+  "status": "passed",
+  "continuousRun": true,
+  "durationSeconds": 27
 }

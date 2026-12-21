@@ -17,4 +17,12 @@ Số lượng 10 phòng/20 khách/20 hợp đồng/20 hóa đơn vẫn đúng, n
 
 ## Trạng thái
 
-Đã hoàn thành kiểm và giữ bản sao; chưa sửa dữ liệu tài chính production hoặc tạo môi trường hosting mới. Phương án này không yêu cầu xoá dữ liệu hiện hành. Còn xác định môi trường demo online trước thao tác ghi.
+Đã xác minh nguyên nhân từ seed cũ và hoàn thành bộ thay thế cục bộ. Hosting có bộ demo tài chính riêng đã kiểm API + đọc lại UI; chưa sửa 20 hóa đơn cũ. Không cần xóa dữ liệu hiện hành để diễn tập.
+
+## Kết luận truy nguồn 21/12/2026
+
+Cả 20 hóa đơn thiếu chi tiết khớp công thức seed cũ (commits 055234b, 563beca): tổng cố định 2.350.000, kỳ lặp tháng 1–12, trạng thái/đã thu theo vòng. Mã cũ chưa từng tạo invoice_items hoặc payments; đây là dữ liệu mô phỏng thiếu cấu trúc từ lúc tạo, không phải bằng chứng mất dòng khi chuyển hosting. Bộ seed hiện tại đã sửa nhưng không thể dùng để khôi phục hóa đơn cũ vì kỳ/tổng/chỉ số không khớp. Bằng chứng SELECT: tasks/legacy-invoice-source-audit.json.
+
+**Quyết định:** giữ 20 hóa đơn cũ làm dấu vết dữ liệu thử, không dùng làm minh chứng hóa đơn/thu tiền đã đối soát. Không thêm dòng bù tổng hay phiếu thu giả để làm sạch số liệu. Dùng bộ mới trên schema riêng để diễn tập; hồ sơ online MP-W9-DEC20 tiếp tục là ví dụ online đã đối soát. Dữ liệu hệ thống trên dashboard hosting còn chứa số mô phỏng cũ, không dùng để kết luận doanh thu thực.
+
+Lượt cục bộ mới không checkpoint hoàn tất 27 giây, đủ luồng yêu cầu → hợp đồng → hóa đơn → thu hai lần → khách xem nợ 0; chatbot fallback kiểm riêng ngay sau. 21 hóa đơn/103 dòng/10 khoản thu sau demo, mọi tổng khớp. Chưa phải diễn tập toàn vòng ghi bằng UI trên hosting hoặc buổi thuyết trình 8 phút.

@@ -7,3 +7,6 @@ Chuẩn bị sớm ngày 21/12/2026; lịch H01 14–20/01/2027. Không đóng m
 - [ ] Diễn tập đủ kịch bản theo thời gian thực, ghi lỗi và thời lượng.
 - [ ] Rà dữ liệu demo toàn hệ thống; 20 hóa đơn cũ thiếu chi tiết chưa được sửa.
 - [ ] Đối chiếu hình minh chứng và bản cuối với góp ý GVHD trước nộp.
+
+- [x] Kiểm tự động liên tục chuỗi nghiệp vụ cục bộ ngày 21/12, 27 giây, không checkpoint; không thay thế buổi diễn thuyết 8 phút.
+- [x] Xác định nguồn 20 hóa đơn cũ: seed lịch sử không tạo dòng; chọn bộ demo mới riêng làm nguồn minh chứng, không suy diễn khôi phục.
