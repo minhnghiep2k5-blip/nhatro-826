@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-21T15:06:22.425Z",
+  "target": "https://nhatro-826.vercel.app/login",
+  "tests": [
+    {
+      "name": "Slow login hint after 8 seconds",
+      "passed": true
+    },
+    {
+      "name": "Persistent actionable network error",
+      "passed": true
+    }
+  ],
+  "scope": "Deployed frontend with intercepted auth requests; no real login or server changes",
+  "noPageOverflow": true,
+  "requestCount": 2,
+  "noAutomaticRetries": true,
+  "status": "passed"
+}

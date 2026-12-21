@@ -1,3 +1,7 @@
+## Xác minh giao diện login đã deploy — 21/12/2026
+
+Đã mở https://nhatro-826.vercel.app/login bằng Chrome headless và intercept riêng auth refresh/login để mô phỏng mạng chậm/lỗi, không gửi đăng nhập thử tới server. Sau 8 giây có status hướng dẫn chờ; abort kết nối có thông báo inline mới; bấm thử lại gửi đúng một request mới, tổng 2 request, không tự retry. Kiểm 1280/360px và xem hai ảnh, không tràn ngang trang. Script report/scripts/check-login-deploy.cjs, bằng chứng tasks/login-deploy-verification-20261221.json, ảnh report/images/login-deploy-20261221. Đã xác minh nội dung UI mới có trên hosting. Chưa mô phỏng chờ hết timeout 60 giây trong lượt này. Lượt đăng nhập thật thành công trước đó giữ riêng tại tasks/login-hosting-check-20261221.json.
+
 ## Kiểm sự cố đăng nhập — 21/12/2026
 
 Người dùng gặp toast không kết nối máy chủ. Probe health 200 sau 26,87 giây, GET rooms kế tiếp 200 sau 227 ms; OPTIONS login 204 với đúng origin Vercel và credentials=true. Chưa xác định chắc nguyên nhân ban đầu; có dấu hiệu dịch vụ phản hồi chậm lúc hoạt động lại. Kiểm Chrome headless đăng nhập thật qua frontend: login 200, mở /admin, không requestfailed. tasks/login-hosting-check-20261221.json. Không đổi mật khẩu hoặc cấu hình CORS.
