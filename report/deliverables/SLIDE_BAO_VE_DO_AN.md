@@ -83,12 +83,12 @@ Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ ngh
 Ảnh Supabase còn nguyên nội dung sau redeploy.
 Ảnh riêng tư: chưa đăng nhập 401, tài khoản khách 403.
 Người dùng xác nhận mở lại ảnh và thử điện thoại ổn.
-Còn hoàn thiện dữ liệu và demo nghiệp vụ online.
+Demo tài chính online đạt trên bộ hồ sơ mô phỏng riêng.
 Ghi chú: Nguồn: tasks/week9-supabase-after-deploy.json, week9-private-hosting-customer.json và week9-phone-user-confirmation.json. Quản trị mở ảnh và điện thoại là xác nhận người dùng; không phải quan sát độc lập của agent. Tệp P204 vẫn nguyên sau redeploy, liên kết phòng do người dùng xóa chủ động. CSDL phục hồi đủ số dòng nhưng 20 hóa đơn cũ thiếu chi tiết; không tự tạo chứng từ thu để làm khớp. Chưa nghiệm thu toàn bộ H01.
 
 ## 14. Demo và kết luận hiện trạng
-Demo cục bộ: yêu cầu → hợp đồng → hóa đơn → thu hai lần.
-Hóa đơn 1.655.000 đồng; thu đủ, công nợ về 0.
-Bot dự phòng không gợi ý phòng vừa cho thuê.
-Còn demo tài chính hosting và kiểm trực quan giao diện mới.
-Ghi chú: Dữ liệu mô phỏng trên schema riêng, không sửa hosting. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000; không đăng ký wifi/rác nên khác ví dụ 1.795.000 ở slide 8. Trình duyệt bị gián đoạn và tiếp tục từ checkpoint; không phải lượt liên tục. Chat dùng fallback, không tính thêm kết quả Gemini. W9-B01 sửa lưu điện chỉ gửi phòng đã sửa. Hướng dẫn deploy/LOCAL_DEMO.md; bằng chứng tasks/week9-demo-browser.json và week9-demo-chat-browser.json.
+Hosting: phòng ẩn MP-W9-DEC20, hóa đơn 1.655.000 đồng.
+Thu mô phỏng hai lần: 1.500.000 + 155.000; công nợ 0.
+API tạo/thu, giao diện quản trị kiểm lại kết quả.
+Còn chất lượng 20 hóa đơn cũ và diễn tập toàn vòng bằng UI.
+Ghi chú: Kịch bản trình diễn tại report/weekly/KICH_BAN_BAO_VE_8_PHUT.md. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000, không wifi/rác; khác ví dụ slide 8 có dịch vụ. Không coi khoản thu là doanh thu thực. Tổng quan Xem mẫu vận hành chỉ là bộ số minh họa frontend, không đối chiếu với hóa đơn này. Nguồn tasks/week9-online-finance-result.json và week9-online-finance-browser.json. Không đánh dấu hoàn tất toàn bộ H01.

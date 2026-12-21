@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-21",
+  "word": {
+    "path": "report/deliverables/Bao_Cao_DATN_Nha_Tro_826.docx",
+    "pages": 63,
+    "render": "Word COM PDF",
+    "visuallyReviewedPages": [
+      1,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "otherPages": "Pages 2–54 unchanged; reviewed in previous export"
+  },
+  "slides": {
+    "path": "report/deliverables/Slide_Bao_Ve_DATN_Nha_Tro_826.pptx",
+    "count": 14,
+    "visuallyReviewedSlides": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "textOverflowCount": 0
+  },
+  "visualResult": "No clipping observed in reviewed contact sheets",
+  "scope": "Documentation refresh; no application or hosting data changes",
+  "limitations": [
+    "20 older online invoices still lack details",
+    "Full browser workflow rehearsal and timed 8-minute rehearsal pending",
+    "Final supervisor review pending"
+  ]
+}

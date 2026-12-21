@@ -1,6 +1,6 @@
 # CHƯƠNG 4. TRIỂN KHAI
 
-> Tổng hợp ngày 20/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
+> Tổng hợp ngày 21/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
 
 ## 4.1. Cài đặt hệ thống và cơ sở dữ liệu
 
@@ -129,7 +129,17 @@ Với ảnh riêng tư, bucket không công khai, đường public bị chặn, 
 
 Người dùng báo đã kiểm điện thoại và hoạt động ổn sau hướng dẫn thử bằng 4G/5G. Ghi nhận nghiệm thu người dùng, chưa có thông tin thiết bị/trình duyệt hoặc phép đo mạng độc lập; không coi là kiểm tương thích mọi điện thoại. Nguồn: tasks/week9-phone-user-confirmation.json.
 
-Giao diện tải ảnh được cải thiện bằng nút rõ nhãn, vùng bấm lớn, trạng thái đang tải, hướng dẫn tự lưu và kiểm định dạng/dung lượng trước khi gửi. Build frontend và lint phần sửa đạt; chưa kiểm trực quan bản mới sau deploy. Các thay đổi vẫn thuộc quản lý phòng và hồ sơ khách thuê theo H01. Mã backend Supabase đã qua build, lint và 77 unit test; giữ phân biệt các phép thử API trực tiếp, thử cục bộ và xác nhận người dùng.
+Giao diện tải ảnh được cải thiện bằng nút rõ nhãn, vùng bấm lớn, trạng thái đang tải, hướng dẫn tự lưu và kiểm định dạng/dung lượng trước khi gửi. Build frontend và lint phần sửa đạt. Đã kiểm giao diện được phục vụ trên hosting ở 1280/360px với API giả lập, nút tải ảnh hiển thị và không tràn ngang trang; đây không phải phép thử ghi API thật. Các thay đổi vẫn thuộc quản lý phòng và hồ sơ khách thuê theo H01. Mã backend Supabase đã qua build, lint và 77 unit test; giữ phân biệt các phép thử API trực tiếp, thử cục bộ và xác nhận người dùng.
+
+### 4.5.6. Demo tài chính online và xử lý kết nối ngày 20–21/12
+
+Đã tạo bộ hồ sơ mô phỏng riêng trên hosting: phòng ẩn MP-W9-DEC20, khách 23, hợp đồng 22 và hóa đơn 21. Kỳ tháng 12 giả lập gồm phòng 1.500.000, điện 40 kWh x 3.500 = 140.000, nước 15.000, tổng 1.655.000 đồng. Sau phát hành, ghi thu mô phỏng 1.500.000 còn 155.000; thu tiếp 155.000 thì công nợ 0 và trạng thái đã thanh toán. Khoản thu có ghi chú mô phỏng, không phải tiền nhận thực tế. Các số này vẫn xuất hiện trong báo cáo quản trị nên phải nêu rõ phạm vi khi trình bày.
+
+Sinh hóa đơn giới hạn contractIds=[22], không sinh hàng loạt cho khách khác. Đối chiếu tổng tiền, đã thu và trạng thái của 20 hóa đơn cũ không đổi. Tạo/thu qua API; sau đó đăng nhập trình duyệt thật kiểm lại hóa đơn ở 1280/360px. Đây chưa phải thao tác toàn vòng qua giao diện. Lượt thử tháng 11 bị từ chối INV_006 vì nước hiệu lực từ 11/12; giữ hồ sơ mô phỏng ca từ chối, không sửa giá hồi tố. Nguồn: tasks/week9-online-finance-result.json, week9-online-finance-browser.json, week9-online-finance-rejected-period.json.
+
+Tổng quan có chế độ Xem mẫu vận hành với số liệu minh họa riêng: 10 phòng, 8 đang thuê, 1 giữ chỗ, 1 trống; lập 20,25 triệu, thu 16,2 triệu, nợ 4,05 triệu. Chế độ này không ghi CSDL và không phải dữ liệu demo API ở trên. Mặc định vẫn là Dữ liệu hệ thống. Không dùng số minh họa để chứng minh doanh thu hoặc tính đúng của nghiệp vụ.
+
+Ngày 21/12 người dùng gặp lỗi kết nối khi đăng nhập. Probe đầu mất 26,87 giây rồi trả 200, lượt đọc phòng tiếp theo 227 ms; CORS đúng và đăng nhập Chrome thật thành công. Chưa đủ bằng chứng kết luận chắc nguyên nhân lỗi ban đầu. Giao diện mới hiện hướng dẫn sau 8 giây, giữ lỗi trên biểu mẫu và giới hạn chờ đăng nhập 60 giây, không tự gửi lại POST. Đã xác minh trạng thái chờ/lỗi trên frontend hosting bằng intercept mạng; không mô phỏng hết 60 giây trong ca này. Nguồn: tasks/login-hosting-check-20261221.json và login-deploy-verification-20261221.json.
 
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 

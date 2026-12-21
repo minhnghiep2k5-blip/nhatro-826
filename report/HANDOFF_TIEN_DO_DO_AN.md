@@ -1,3 +1,9 @@
+## Đồng bộ hồ sơ bảo vệ và chuẩn bị tuần 10 — 21/12/2026
+
+Đã xuất lại Word 63 trang và PowerPoint 14 slide theo demo tài chính online và kiểm giao diện đăng nhập. Đã xem bản render bìa, Chương 4 (trang 55–63) và toàn bộ 14 slide; không thấy cắt chữ, kiểm khung slide 0 overflow. Các trang 2–54 không thay đổi nội dung, đã kiểm ở lượt trước. Bằng chứng tasks/artifacts-refresh-20261221.json. Các ghi chú “chưa xuất Word/slide” trong nhật ký cũ bên dưới đã được thay thế bởi kết quả này.
+
+Chuẩn bị sớm tuần 10 bằng report/weekly/KICH_BAN_BAO_VE_8_PHUT.md và tasks/week10-plan.md. Đây là kịch bản, chưa phải kết quả diễn tập đủ 8 phút. Còn dữ liệu 20 hóa đơn cũ thiếu chi tiết, diễn tập toàn vòng bằng giao diện và rà bản cuối với GVHD; không đánh dấu nghiệm thu toàn bộ tuần 9/10. Không thay đổi mã ứng dụng hoặc dữ liệu hosting trong lượt đồng bộ tài liệu này.
+
 ## Xác minh giao diện login đã deploy — 21/12/2026
 
 Đã mở https://nhatro-826.vercel.app/login bằng Chrome headless và intercept riêng auth refresh/login để mô phỏng mạng chậm/lỗi, không gửi đăng nhập thử tới server. Sau 8 giây có status hướng dẫn chờ; abort kết nối có thông báo inline mới; bấm thử lại gửi đúng một request mới, tổng 2 request, không tự retry. Kiểm 1280/360px và xem hai ảnh, không tràn ngang trang. Script report/scripts/check-login-deploy.cjs, bằng chứng tasks/login-deploy-verification-20261221.json, ảnh report/images/login-deploy-20261221. Đã xác minh nội dung UI mới có trên hosting. Chưa mô phỏng chờ hết timeout 60 giây trong lượt này. Lượt đăng nhập thật thành công trước đó giữ riêng tại tasks/login-hosting-check-20261221.json.
