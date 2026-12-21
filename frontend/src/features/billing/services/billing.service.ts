@@ -142,7 +142,7 @@ export const billingService = {
     }>;
   }) => axiosClient.put("/admin/meter-readings/bulk", payload),
 
-  generateInvoices: (period: string) =>
+  generateInvoices: (period: string, contractIds?: number[]) =>
     axiosClient.post<
       ApiResponse<{
         generated: Array<{ id: number; code: string }>;
@@ -152,7 +152,7 @@ export const billingService = {
           reason: string;
         }>;
       }>
-    >("/admin/invoices/generate", { period }),
+    >("/admin/invoices/generate", { period, ...(contractIds ? { contractIds } : {}) }),
 
   getAdminInvoices: (params?: {
     period?: string;

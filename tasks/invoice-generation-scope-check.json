@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-21T15:31:26.161Z",
+  "scope": "Local UI with real isolated auth/contract list; generation request mocked, no invoice writes",
+  "payloads": [
+    {
+      "period": "2026-12",
+      "contractIds": [
+        21
+      ]
+    },
+    {
+      "period": "2026-12"
+    }
+  ],
+  "noOverflow": true,
+  "status": "passed"
+}

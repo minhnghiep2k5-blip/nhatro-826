@@ -1,5 +1,6 @@
 import { PaymentHistoryModal } from "../components/PaymentHistoryModal";
 import { RoomMonthPanel } from "../components/RoomMonthPanel";
+import { InvoiceGenerationScope } from "../components/InvoiceGenerationScope";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,6 +40,7 @@ export const AdminInvoicesPage = () => {
   const [genPeriod, setGenPeriod] = useState(() =>
     new Date().toISOString().slice(0, 7),
   );
+  const [generationContractIds, setGenerationContractIds] = useState<number[] | undefined>();
   const [historyTarget, setHistoryTarget] = useState<InvoiceSummary | null>(
     null,
   );
@@ -76,7 +78,10 @@ export const AdminInvoicesPage = () => {
   };
 
   const generateMutation = useMutation({
-    mutationFn: () => billingService.generateInvoices(genPeriod),
+    mutationFn: () => {
+      if (generationContractIds?.length === 0) throw new Error("Chọn hợp đồng trước khi sinh hóa đơn");
+      return billingService.generateInvoices(genPeriod, generationContractIds);
+    },
     onMutate: () => setGenerationIssues([]),
     onSuccess: (res) => {
       invalidate();
@@ -147,6 +152,7 @@ export const AdminInvoicesPage = () => {
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
+          <InvoiceGenerationScope value={generationContractIds} onChange={setGenerationContractIds} disabled={generateMutation.isPending} />
           <Input
             label="Kỳ sinh HĐ"
             type="month"
@@ -154,6 +160,7 @@ export const AdminInvoicesPage = () => {
             onChange={(e) => setGenPeriod(e.target.value)}
           />
           <Button
+            disabled={!genPeriod || generationContractIds?.length === 0}
             isLoading={generateMutation.isPending}
             onClick={() => generateMutation.mutate()}
           >
