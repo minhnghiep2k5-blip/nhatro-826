@@ -1,3 +1,13 @@
+## Kiểm toàn chuỗi trên hosting và đồng bộ hồ sơ — 21/12/2026
+
+Bổ sung UI sinh hóa đơn theo một hợp đồng đang thuê, dùng contractIds sẵn có; chặn chưa chọn, giữ chế độ tất cả. Build/lint đạt; kiểm payload local và 360px không tràn. Đã push e2594da và xác minh giao diện mới trên Vercel trước demo.
+
+Chrome thao tác thật trên Vercel/Render, không giả phản hồi: tạo phòng MP-UI-DEC21 → khách gửi yêu cầu → chủ trọ duyệt → tạo/liên kết khách mô phỏng → hợp đồng → điện 40 kWh → sinh riêng một hóa đơn → phát hành → thu mô phỏng 1.500.000 và 155.000 → khách xem đã thanh toán ở 360px. Một lượt mới không checkpoint, không pageerror. Phòng id14 đã ẩn; hợp đồng23, hóa đơn22 tổng1.655.000, nước15.000/phòng/tháng, nợ0. Đối chiếu SELECT: 21 hóa đơn có trước không đổi tổng/đã thu/trạng thái; 3 dòng và 2 khoản thu mới khớp. Khoản thu mang tham chiếu MO-PHONG-UI-DEC21 và có tính vào dashboard; không coi là doanh thu thật. tasks/hosted-ui-cycle-dec21.json, hosted-ui-cycle-consistency.json, ảnh report/images/hosted-ui-cycle-dec21.
+
+Widget chat online kiểm riêng tiếp theo: HTTP201/SSE done, nước đúng15.000/phòng/tháng; bản ghi có responseSource=llm, providerAttempted=true, providerFailed=false, có token. tasks/hosted-ui-chat-dec21.json. Lượt đầu công cụ kiểm kỳ vọng sai HTTP200 nên báo fail dù API dùng201; đã sửa phép kiểm chấp nhận2xx, chạy lại và kiểm nội dung/nguồn. Không coi lỗi công cụ là lỗi ứng dụng.
+
+Đã đồng bộ Chương4, slide14 và kịch bản8phút theo hồ sơ mới. Word/slide được xuất lại và kiểm render ở lượt này (xem tasks/artifacts-hosted-cycle-20261221.json). Đạt một chuỗi nghiệp vụ UI online và một câu chat; không suy nghiệm thu mọi nhánh gia hạn/thanh lý/hoàn tác, tải tối đa hoặc thuyết trình8phút. 20 hóa đơn seed cũ vẫn giữ nguyên, không có chi tiết gốc để phục hồi.
+
 ## Diễn tập liên tục và truy nguồn 20 hóa đơn cũ — 21/12/2026
 
 Đã dựng schema cục bộ mới nhatro826_w9_1797866260309 (30 bảng), đủ 10 phòng/20 khách/20 hợp đồng/20 hóa đơn, 100 dòng chi tiết và 8 khoản thu trước demo. Chrome chạy một lượt mới không checkpoint, không lỗi pageerror: khách gửi yêu cầu P103 → duyệt → hợp đồng mô phỏng → điện 40 kWh → phát hành 1.655.000 → thu 1.500.000 và 155.000 → nợ 0 → khách xem ở 360px. Script hoàn thành 27 giây; đây là tự động hóa, không phải diễn thuyết 8 phút. Chatbot fallback chạy tiếp sau luồng, loại P103 đã thuê. Sau demo có 21 hóa đơn, 103 dòng, 10 khoản thu; 0 lệch tổng/thu, 0 hóa đơn thiếu chi tiết, 0 phòng thiếu tiện ích. Bằng chứng tasks/week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json. Các bằng chứng này thay lượt cục bộ có checkpoint trước đây; lịch sử Git giữ lượt cũ.

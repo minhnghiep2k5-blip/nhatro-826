@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-12-21",
+  "wordPages": 64,
+  "slides": 14,
+  "reviewedWordPages": [
+    1,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "unchangedWordPages": "2–54; reviewed in prior export",
+  "reviewedSlideNumbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "slideOverflowCount": 0,
+  "renderers": [
+    "Word COM to PDF",
+    "PowerPoint COM to PNG/PDF"
+  ],
+  "visualResult": "Reviewed changed-page contact sheet, final page at larger scale, all slides; no clipping observed",
+  "content": "Hosted UI cycle, source audit of legacy invoice gaps, real chat widget result",
+  "limitations": [
+    "One online scenario, not all business branches",
+    "Legacy seed invoices retained without invented details",
+    "8-minute spoken rehearsal pending"
+  ]
+}

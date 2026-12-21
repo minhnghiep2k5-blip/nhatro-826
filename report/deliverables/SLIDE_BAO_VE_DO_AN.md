@@ -87,8 +87,8 @@ Demo tài chính online đạt trên bộ hồ sơ mô phỏng riêng.
 Ghi chú: Nguồn: tasks/week9-supabase-after-deploy.json, week9-private-hosting-customer.json và week9-phone-user-confirmation.json. Quản trị mở ảnh và điện thoại là xác nhận người dùng; không phải quan sát độc lập của agent. Tệp P204 vẫn nguyên sau redeploy, liên kết phòng do người dùng xóa chủ động. CSDL phục hồi đủ số dòng nhưng 20 hóa đơn cũ thiếu chi tiết; không tự tạo chứng từ thu để làm khớp. Chưa nghiệm thu toàn bộ H01.
 
 ## 14. Demo và kết luận hiện trạng
-Hosting: phòng ẩn MP-W9-DEC20, hóa đơn 1.655.000 đồng.
+Hosting: phòng mô phỏng MP-UI-DEC21, hóa đơn 1.655.000 đồng.
 Thu mô phỏng hai lần: 1.500.000 + 155.000; công nợ 0.
-API tạo/thu, giao diện quản trị kiểm lại kết quả.
-Còn chất lượng 20 hóa đơn cũ và diễn tập toàn vòng bằng UI.
-Ghi chú: Kịch bản trình diễn tại report/weekly/KICH_BAN_BAO_VE_8_PHUT.md. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000, không wifi/rác; khác ví dụ slide 8 có dịch vụ. Không coi khoản thu là doanh thu thực. Tổng quan Xem mẫu vận hành chỉ là bộ số minh họa frontend, không đối chiếu với hóa đơn này. Nguồn tasks/week9-online-finance-result.json và week9-online-finance-browser.json. Không đánh dấu hoàn tất toàn bộ H01.
+Toàn chuỗi qua giao diện: yêu cầu → hợp đồng → thu đủ.
+Khách xem hóa đơn trên mobile; 21 hóa đơn trước giữ nguyên.
+Ghi chú: Kịch bản trình diễn tại report/weekly/KICH_BAN_BAO_VE_8_PHUT.md. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000, không wifi/rác; khác ví dụ slide 8 có dịch vụ. Không coi khoản thu là doanh thu thực. Tổng quan Xem mẫu vận hành chỉ là bộ số minh họa frontend, không đối chiếu với hóa đơn này. Nguồn tasks/hosted-ui-cycle-dec21.json và hosted-ui-cycle-consistency.json. Chat widget online trả đúng giá nước, xác minh nguồn llm và token tại tasks/hosted-ui-chat-dec21.json. Lượt mới không checkpoint; vẫn còn 20 hóa đơn seed cũ chưa từng có chi tiết và diễn thuyết 8 phút. Không đánh dấu hoàn tất toàn bộ H01.

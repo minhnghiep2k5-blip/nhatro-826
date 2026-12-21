@@ -10,3 +10,5 @@ Chuẩn bị sớm ngày 21/12/2026; lịch H01 14–20/01/2027. Không đóng m
 
 - [x] Kiểm tự động liên tục chuỗi nghiệp vụ cục bộ ngày 21/12, 27 giây, không checkpoint; không thay thế buổi diễn thuyết 8 phút.
 - [x] Xác định nguồn 20 hóa đơn cũ: seed lịch sử không tạo dòng; chọn bộ demo mới riêng làm nguồn minh chứng, không suy diễn khôi phục.
+
+- [x] Kiểm chuỗi qua UI hosting ngày21/12 và đồng bộ Word/slide theo bằng chứng mới. Buổi diễn thuyết8phút có bấm giờ vẫn cần thực hiện.

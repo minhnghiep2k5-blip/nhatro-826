@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-21T15:38:58.946Z",
+  "via": "Public hosted browser widget; real HTTP/SSE",
+  "httpStatus": 201,
+  "answer": "Tiền nước tính theo phòng (per_room) là **15.000 VNĐ** một tháng (áp dụng cho cả phòng, độc lập số người).",
+  "responseSource": "llm",
+  "providerAttempted": true,
+  "providerFailed": false,
+  "promptTokens": 1896,
+  "completionTokens": 46,
+  "status": "passed"
+}

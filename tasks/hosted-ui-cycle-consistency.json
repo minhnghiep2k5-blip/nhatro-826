@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-21T15:36:15.012Z",
+  "status": "passed",
+  "invoiceId": 22,
+  "total": 1655000,
+  "water": 15000,
+  "receiptAmounts": [
+    1500000,
+    155000
+  ],
+  "remaining": 0,
+  "existingInvoicesUnchanged": 21,
+  "roomHidden": true,
+  "syntheticReceiptsAffectDashboard": true,
+  "items": [
+    {
+      "item_type": "rent",
+      "quantity": "1.00",
+      "unit_price": "1500000",
+      "amount": "1500000"
+    },
+    {
+      "item_type": "electric",
+      "quantity": "40.00",
+      "unit_price": "3500",
+      "amount": "140000"
+    },
+    {
+      "item_type": "water",
+      "quantity": "1.00",
+      "unit_price": "15000",
+      "amount": "15000"
+    }
+  ]
+}

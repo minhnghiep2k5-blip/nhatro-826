@@ -141,6 +141,22 @@ Tổng quan có chế độ Xem mẫu vận hành với số liệu minh họa r
 
 Ngày 21/12 người dùng gặp lỗi kết nối khi đăng nhập. Probe đầu mất 26,87 giây rồi trả 200, lượt đọc phòng tiếp theo 227 ms; CORS đúng và đăng nhập Chrome thật thành công. Chưa đủ bằng chứng kết luận chắc nguyên nhân lỗi ban đầu. Giao diện mới hiện hướng dẫn sau 8 giây, giữ lỗi trên biểu mẫu và giới hạn chờ đăng nhập 60 giây, không tự gửi lại POST. Đã xác minh trạng thái chờ/lỗi trên frontend hosting bằng intercept mạng; không mô phỏng hết 60 giây trong ca này. Nguồn: tasks/login-hosting-check-20261221.json và login-deploy-verification-20261221.json.
 
+### 4.5.7. Diễn tập liên tục và truy nguồn dữ liệu cũ ngày 21/12
+
+Tạo lại schema mô phỏng độc lập, chạy toàn chuỗi qua trình duyệt trong một lượt không checkpoint: khách gửi yêu cầu P103, quản trị duyệt và lập hợp đồng, nhập điện 40 kWh, sinh/phát hành hóa đơn 1.655.000 đồng, thu hai lần 1.500.000 và 155.000 đồng, khách xem công nợ 0 tại viewport 360 px. Chạy tự động hoàn tất 27 giây, không phải thời gian thuyết trình 8 phút. Chatbot fallback kiểm ngay sau đó loại P103 đã thuê. Sau demo có 21 hóa đơn, 103 dòng và 10 khoản thu; không lệch tổng chi tiết hoặc tổng thu. Nguồn: tasks/week9-demo-browser.json, week9-demo-chat-browser.json, week9-demo-consistency.json.
+
+Truy nguồn trên Aiven bằng SELECT xác định cả 20 hóa đơn thiếu chi tiết khớp kỳ, tổng, đã thu và trạng thái của seed lịch sử ở commits 055234b và 563beca. Seed cũ chỉ tạo phần tổng hóa đơn, không tạo invoice_items hoặc payments. Vì vậy không có dòng chi tiết gốc để phục hồi. Seed hiện tại đã có đủ dòng nhưng khác dữ liệu cũ; không chép chi tiết hoặc tạo phiếu thu suy đoán. Giữ các hồ sơ cũ làm dữ liệu thử lịch sử, dùng bộ riêng đã đối soát làm minh chứng. Nguồn: tasks/legacy-invoice-source-audit.json. Không coi số tổng cũ trên dashboard là doanh thu thực tế.
+
+### 4.5.8. Diễn tập toàn chuỗi qua giao diện hosting ngày 21/12
+
+Bổ sung lựa chọn phạm vi sinh hóa đơn: tất cả hợp đồng đủ điều kiện hoặc một hợp đồng đang thuê, tìm theo mã phòng/hợp đồng. Chế độ một hợp đồng bắt buộc chọn trước khi gửi; API nhận đúng contractIds. Build/lint đạt và kiểm payload cục bộ có phản hồi sinh hóa đơn giả lập. Sau triển khai e2594da, kiểm thật toàn chuỗi bằng Chrome trên Vercel/Render, không thay phản hồi API: tạo phòng mô phỏng MP-UI-DEC21, khách gửi yêu cầu, quản trị duyệt, lập/liên kết hồ sơ khách, lập hợp đồng tháng 12, nhập điện 40 kWh, sinh đúng một hóa đơn, phát hành, thu 1.500.000 và 155.000 đồng. Khách mở hóa đơn đã thanh toán ở viewport 360 px không tràn ngang. Lượt chạy không tiếp tục checkpoint và không có pageerror.
+
+Phòng thử id 14 được ẩn khỏi danh sách công khai sau khi duyệt yêu cầu. Hợp đồng id 23, hóa đơn id 22: tiền phòng 1.500.000, điện 140.000, nước 15.000, tổng 1.655.000 đồng; hai khoản thu mô phỏng khớp tổng, công nợ 0. Mã tham chiếu thu ghi MO-PHONG-UI-DEC21. Đối chiếu SELECT xác nhận 21 hóa đơn có trước giữ nguyên tổng, đã thu và trạng thái. Không sửa 20 hóa đơn seed cũ. Khoản thu thử vẫn xuất hiện trên dashboard, không coi là doanh thu thực. Ngày hợp đồng 01–31/12 là kịch bản mô phỏng, không phải hợp đồng ký thực tế hoặc lời xác nhận của chủ trọ.
+
+Kiểm tiếp widget chatbot công khai qua trình duyệt: HTTP 201/SSE hoàn tất, trả đúng nước 15.000 đồng/phòng/tháng. Đối chiếu bản ghi có responseSource=llm, providerAttempted=true, providerFailed=false và token sử dụng; đây là một câu kiểm tích hợp, không phải đánh giá độ chính xác chung. Nguồn: tasks/hosted-ui-chat-dec21.json.
+
+Nguồn: tasks/hosted-ui-cycle-dec21.json, hosted-ui-cycle-consistency.json; ảnh report/images/hosted-ui-cycle-dec21. Kết quả chứng minh chuỗi yêu cầu–hợp đồng–hóa đơn–thu tiền trên hosting trong một tình huống; không thay thế kiểm mọi nhánh gia hạn, thanh lý, hoàn tác, sự cố hoặc buổi thuyết trình có bấm giờ.
+
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 
 PI 3.1–3.4 có mã nguồn và kiểm thử theo chức năng. PI 4.1 có hosting và bằng chứng từng phần. PI 4.2 có bộ dữ liệu 10/20/20/20 trong môi trường thử và 10 câu AI có đáp án. Chưa đủ căn cứ kết luận hoàn thành toàn bộ H01.
