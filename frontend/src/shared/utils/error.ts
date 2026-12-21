@@ -10,7 +10,7 @@ export function extractApiError(error: unknown): ApiErrorBody {
     if (!error.response) {
       return {
         code: 'NETWORK_ERROR',
-        message: 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra mạng.',
+        message: 'Kết nối tới máy chủ đang gián đoạn hoặc phản hồi chậm. Vui lòng đợi khoảng một phút rồi thử lại.',
       };
     }
   }

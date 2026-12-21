@@ -17,7 +17,7 @@ export const authService = {
     axiosClient.post<ApiResponse<Partial<AuthUser>>>('/auth/register', payload),
 
   login: (payload: LoginPayload) =>
-    axiosClient.post<ApiResponse<AuthTokenResponse>>('/auth/login', payload),
+    axiosClient.post<ApiResponse<AuthTokenResponse>>('/auth/login', payload, { timeout: 60000 }),
 
   refresh: () =>
     axiosClient.post<ApiResponse<AuthTokenResponse>>('/auth/refresh'),

@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { getErrorMessage } from '@/shared/utils';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,6 +19,12 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const loginMutation = useLogin();
+  const [slowLogin, setSlowLogin] = useState(false);
+  useEffect(() => {
+    if (!loginMutation.isPending) return;
+    const timer = window.setTimeout(() => setSlowLogin(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [loginMutation.isPending]);
 
   const from =
     (location.state as { from?: string } | null)?.from ?? ROUTES.HOME;
@@ -30,6 +38,7 @@ export const LoginPage = () => {
   });
 
   const onSubmit = (values: LoginFormValues) => {
+    setSlowLogin(false);
     loginMutation.mutate(values, {
       onSuccess: (res) => {
         const role = res.data.data.user.role;
@@ -49,6 +58,16 @@ export const LoginPage = () => {
         </p>
       </div>
 
+      {loginMutation.isPending && slowLogin && (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
+          Máy chủ đang phản hồi chậm, có thể đang khởi động lại. Bạn giữ trang này mở và đợi thêm một chút, chưa cần bấm đăng nhập lần nữa.
+        </p>
+      )}
+      {loginMutation.isError && !loginMutation.isPending && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-800">
+          {getErrorMessage(loginMutation.error)}
+        </p>
+      )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           label="Email"

@@ -1,3 +1,9 @@
+## Kiểm sự cố đăng nhập — 21/12/2026
+
+Người dùng gặp toast không kết nối máy chủ. Probe health 200 sau 26,87 giây, GET rooms kế tiếp 200 sau 227 ms; OPTIONS login 204 với đúng origin Vercel và credentials=true. Chưa xác định chắc nguyên nhân ban đầu; có dấu hiệu dịch vụ phản hồi chậm lúc hoạt động lại. Kiểm Chrome headless đăng nhập thật qua frontend: login 200, mở /admin, không requestfailed. tasks/login-hosting-check-20261221.json. Không đổi mật khẩu hoặc cấu hình CORS.
+
+Sửa UX login: sau 8 giây chờ hiện thông báo máy chủ có thể phản hồi chậm/khởi động; lỗi giữ trên trang, thông báo mạng không mặc định đổ lỗi người dùng; timeout riêng login 60 giây, không tự retry POST đăng nhập. Build frontend và lint phần sửa đạt. Chưa kiểm bản UX mới sau deploy; hosting cũ đã đăng nhập thành công ở lượt xác minh.
+
 ## Tổng quan mẫu vận hành — 20/12/2026
 
 Theo yêu cầu demo sát thực tế hơn, thêm chuyển đổi Dữ liệu hệ thống / Xem mẫu vận hành. Mặc định vẫn dữ liệu hệ thống; mẫu có nhãn minh họa rõ ràng, không ghi DB, không tạo giao dịch. Kịch bản 10 phòng (8 thuê, 1 giữ, 1 trống), lập 20,25 triệu, thu 16,2 triệu, nợ 4,05 triệu từ 2 dòng; 3 yêu cầu + 2 hợp đồng cần rà soát = 5 việc. Biểu đồ lịch sử cũng ghi là giả lập. Mẫu không cho bấm hóa đơn giả sang hóa đơn thật, ẩn thao tác ghi khi đang xem mẫu.
