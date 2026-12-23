@@ -167,7 +167,19 @@ Phát hiện bộ kiểm đầu vào cũ chấp nhận 1,5 đồng, không phù 
 
 Bản sửa 6e583ed đã được xác minh trên hosting: API chặn tiền lẻ và số vượt giới hạn; biểu mẫu khóa xác nhận khi nhập tiền lẻ, không phát sinh khoản thu thử trong lượt kiểm. Nguồn: tasks/payment-input-hosting-dec23.json và payment-input-browser-dec23.json.
 
-Ca đồng thời chỉ kiểm hai yêu cầu thu toàn bộ số nợ, không chứng minh chống ghi lặp khoản thu một phần. Luồng thu thường hiện chưa có khóa idempotency riêng như sổ cọc/hoàn tác; không tự gửi lại POST khi chưa biết kết quả. Đây là giới hạn cần xử lý tiếp, không đánh dấu mọi tình huống tài chính đã đạt.
+Ca đồng thời chỉ kiểm hai yêu cầu thu toàn bộ số nợ, không chứng minh chống ghi lặp khoản thu một phần. Giới hạn này được xử lý tiếp ở mục 4.5.10; không suy kết quả của ca thu toàn bộ nợ thành bảo đảm cho mọi giao dịch.
+
+
+### 4.5.10. Chống ghi trùng khi gửi lại khoản thu từng phần
+
+Bổ sung mã yêu cầu UUID cho thu thường, khóa hóa đơn trong transaction và unique theo hóa đơn/mã. Gửi lại cùng nội dung trả phiếu cũ, không cộng tiền hay phát thông báo lần nữa; khác nội dung trả 409. Khi phiếu đã hoàn tác hoặc hóa đơn đã hủy, gửi lại mã cũ chỉ trả lịch sử, không thu lại. Trình duyệt lưu mã trước khi gửi, giữ nguyên nội dung sau lỗi mạng và cho xác nhận lại sau khi tải lại trong cùng tab.
+
+Chín E2E MySQL, bảy kiểm lưu mã yêu cầu và 15 hồi quy tài chính đạt. Trong kiểm trình duyệt cục bộ, API thật ghi 100.000 đồng nhưng công cụ chủ động bỏ phản hồi. Sau reload, giao diện xác nhận lại cùng mã và trả đúng phiếu cũ. Ba yêu cầu đồng thời cho khoản 200.000 chỉ tạo thêm một phiếu. Hoàn tác hai khoản và hủy hóa đơn kết thúc kiểm, thu hợp lệ bằng 0. Không phải chuyển tiền ngân hàng.
+
+Migration chỉ thêm cột nullable và unique index; đã sao lưu, phục hồi đủ số dòng 30 bảng, giữ nguyên 24 hóa đơn và 5 khoản thu trên hosting khi nâng schema. Client cũ không gửi mã chưa có bảo đảm chống gửi lặp; hai mã khác nhau là hai lần thu. Chưa có bảo đảm giữ mã sau đóng tab hoặc chuyển thiết bị. Nguồn: tasks/payment-idempotency-e2e.json, payment-intent-check.json, payment-idempotency-local-browser.json, payment-idempotency-migration.json.
+
+
+Xác minh hosting cùng ngày: backend revision 6e146fe; Chrome trên Vercel/Render ghi 100.000, chủ động bỏ phản hồi sau commit, tải lại trang và xác nhận lại cùng mã trả đúng phiếu cũ. Ba POST đồng thời 200.000 tạo một phiếu; đổi nội dung cùng mã trả 409. Đã hoàn tác cả hai khoản, hủy hóa đơn 25 và kiểm replay không thu lại. Phòng 16 ẩn, hợp đồng 25 mô phỏng, thu hợp lệ 0; 24 hóa đơn có trước giữ nguyên tổng/đã thu/trạng thái. Nguồn tasks/payment-idempotency-hosting-browser.json; không dùng số mô phỏng làm doanh thu thực.
 
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 

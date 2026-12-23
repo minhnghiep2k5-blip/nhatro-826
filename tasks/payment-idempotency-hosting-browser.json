@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-23T15:38:16.246Z",
+  "scope": "hosting",
+  "checks": [
+    "Real server committed; response deliberately dropped; no automatic retry",
+    "Reload and explicit UI retry uses original key and returns same receipt",
+    "Three concurrent partial requests create one additional receipt",
+    "Changed payload under same key rejected",
+    "Replay after reversal and cancellation never charges again",
+    "Existing invoice amounts and statuses unchanged"
+  ],
+  "revision": "6e146fee5ddf19c9a6487e77f34ddb18fd1675a6",
+  "fixture": {
+    "roomId": 16,
+    "contractId": 25,
+    "invoiceId": 25,
+    "receipts": 2,
+    "netPaid": 0,
+    "cancelled": true
+  },
+  "oldInvoicesUnchanged": 24,
+  "status": "passed"
+}

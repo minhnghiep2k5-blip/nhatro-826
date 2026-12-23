@@ -14,4 +14,6 @@ Chuẩn bị sớm ngày 21/12/2026; lịch H01 14–20/01/2027. Không đóng m
 - [x] Kiểm chuỗi qua UI hosting ngày21/12 và đồng bộ Word/slide theo bằng chứng mới. Buổi diễn thuyết8phút có bấm giờ vẫn cần thực hiện.
 
 - [x] Ngày 23/12: 15/15 hồi quy tài chính trên schema riêng, 13 kiểm ngoại lệ hosting, sửa tiền lẻ với 7 ca validation và xác minh deploy 6e583ed.
-- [ ] Bổ sung mã chống gửi lặp cho thu tiền từng phần: retry cùng mã trả lại phiếu cũ; cùng mã khác nội dung bị chặn; hai mã khác nhau vẫn cho thu nhiều lần trong giới hạn nợ. Cần kiểm transaction/concurrency và nâng CSDL trước deploy nếu thêm cột.
+- [x] Bổ sung mã chống gửi lặp cho thu tiền từng phần: retry cùng mã trả lại phiếu cũ; cùng mã khác nội dung bị chặn; hai mã khác nhau vẫn cho thu nhiều lần trong giới hạn nợ. Cần kiểm transaction/concurrency và nâng CSDL trước deploy nếu thêm cột.
+
+Ngày 23/12: đã nâng schema hosting sau backup/restore; 9 E2E, 7 kiểm lưu intent, 15 hồi quy đạt. Browser hosting revision 6e146fe xác minh mất phản hồi/reload/replay; thu mô phỏng đã hoàn tác, 24 hóa đơn cũ không đổi. tasks/payment-idempotency-hosting-browser.json.

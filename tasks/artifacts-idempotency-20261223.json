@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-23T15:40:43.7030842Z",
+  "wordPages": 66,
+  "slides": 14,
+  "wordReviewedPages": [
+    62,
+    63,
+    64,
+    65,
+    66
+  ],
+  "unchangedPagesPreviouslyReviewed": "1–61",
+  "slideOverflowCount": 0,
+  "reviewedSlides": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "renderers": [
+    "Word COM PDF",
+    "PowerPoint COM PNG/PDF"
+  ],
+  "scope": "Payment retry identity; local and hosted lost-response browser checks",
+  "limitations": [
+    "Same key and same browser tab; legacy keyless clients not protected",
+    "Not a full H01 acceptance"
+  ]
+}

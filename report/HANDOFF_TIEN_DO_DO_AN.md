@@ -1,6 +1,6 @@
 ## Thu tiền chống gửi lặp — cập nhật 23/12/2026
 
-Đã triển khai mã yêu cầu backend/frontend, 9 E2E + 7 kiểm lưu intent + 15 hồi quy đạt. Browser cục bộ xác minh mất phản hồi sau commit → reload → replay không thêm phiếu. Backup phục hồi và migration hosting đã đạt, giữ nguyên 24 hóa đơn/5 khoản thu. Chờ push và kiểm live; Word/slide chưa cập nhật tính năng này. Chi tiết report/weekly/BO_SUNG_KIEM_THU_GUI_LAP_20261223.md và tasks/payment-idempotency-*.json. Thông tin chưa có idempotency bên dưới là lịch sử trước thay đổi.
+Đã triển khai mã yêu cầu backend/frontend, 9 E2E + 7 kiểm lưu intent + 15 hồi quy đạt. Browser cục bộ xác minh mất phản hồi sau commit → reload → replay không thêm phiếu. Backup phục hồi và migration hosting đã đạt, giữ nguyên 24 hóa đơn/5 khoản thu. Đã push 6e146fe và kiểm live Chrome: mất phản hồi → reload → cùng phiếu, đồng thời không thu lặp, hoàn tác/hủy và replay không thu lại. Phòng 16/hợp đồng 25/hóa đơn 25 mô phỏng, tiền hợp lệ 0; 24 hóa đơn cũ không đổi. Word 66 trang/slide 14 trang đã xuất và kiểm render; 0 ô chữ tràn slide. tasks/artifacts-idempotency-20261223.json. Chi tiết report/weekly/BO_SUNG_KIEM_THU_GUI_LAP_20261223.md và tasks/payment-idempotency-*.json. Thông tin chưa có idempotency bên dưới là lịch sử trước thay đổi.
 
 ## Mở rộng kiểm tài chính và sửa tiền lẻ — 23/12/2026
 

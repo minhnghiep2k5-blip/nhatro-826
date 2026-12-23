@@ -72,9 +72,9 @@ Ghi chú: SSE chia câu trả lời đã hoàn tất, chưa truyền token trự
 Ghi chú: Không gọi đây là độ chính xác tổng quát 100%. Nguồn: tasks/week8-live-ai-result.json và week8-live-ai-before-clarification.json.
 
 ## 12. Kiểm thử nghiệp vụ và giao diện
-7/7 ca kiểm số tiền mới; 13/13 ca chatbot tích hợp đã kiểm.
+9/9 ca chống gửi lặp; 7/7 ca kiểm số tiền.
 15/15 ca tài chính hồi quy ngày 23/12 trên CSDL thử.
-Màn hình điều chỉnh đã kiểm ở 360 và 1280 px.
+Mất phản hồi → tải lại → xác nhận cùng phiếu thu.
 p95 đọc phòng cục bộ: 10,24 ms, 25 mẫu tuần tự.
 Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ nghiệm thu chung. p95 này không đại diện hosting, AI hoặc tải đồng thời. Nguồn: tasks/week9-ca-unit-result.json, week8-chatbot-api-result.json, week7-handover-correction-result.json, week8-read-performance.json.
 
@@ -91,4 +91,4 @@ Hosting: phòng mô phỏng MP-UI-DEC21, hóa đơn 1.655.000 đồng.
 Thu mô phỏng hai lần: 1.500.000 + 155.000; công nợ 0.
 Toàn chuỗi qua giao diện: yêu cầu → hợp đồng → thu đủ.
 13 phép kiểm ngoại lệ online đạt; phiếu thu thử đã hoàn tác.
-Ghi chú: Kịch bản trình diễn tại report/weekly/KICH_BAN_BAO_VE_8_PHUT.md. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000, không wifi/rác; khác ví dụ slide 8 có dịch vụ. Không coi khoản thu là doanh thu thực. Tổng quan Xem mẫu vận hành chỉ là bộ số minh họa frontend, không đối chiếu với hóa đơn này. Nguồn tasks/hosted-ui-cycle-dec21.json và hosted-ui-cycle-consistency.json. Chat widget online trả đúng giá nước, xác minh nguồn llm và token tại tasks/hosted-ui-chat-dec21.json. Lượt mới không checkpoint; vẫn còn 20 hóa đơn seed cũ chưa từng có chi tiết và diễn thuyết 8 phút. Ngày 23/12: tasks/hosted-edge-dec23.json và hosted-edge-consistency-dec23.json; kiểm API và đọc lại UI, không chứng minh idempotency của khoản thu một phần. Không đánh dấu hoàn tất toàn bộ H01.
+Ghi chú: Kịch bản trình diễn tại report/weekly/KICH_BAN_BAO_VE_8_PHUT.md. Tiền phòng 1.500.000 + điện 140.000 + nước 15.000, không wifi/rác; khác ví dụ slide 8 có dịch vụ. Không coi khoản thu là doanh thu thực. Tổng quan Xem mẫu vận hành chỉ là bộ số minh họa frontend, không đối chiếu với hóa đơn này. Nguồn tasks/hosted-ui-cycle-dec21.json và hosted-ui-cycle-consistency.json. Chat widget online trả đúng giá nước, xác minh nguồn llm và token tại tasks/hosted-ui-chat-dec21.json. Lượt mới không checkpoint; vẫn còn 20 hóa đơn seed cũ chưa từng có chi tiết và diễn thuyết 8 phút. Ngày 23/12: tasks/hosted-edge-dec23.json và hosted-edge-consistency-dec23.json; kiểm API và đọc lại UI, phép kiểm idempotency riêng: tasks/payment-idempotency-hosting-browser.json, 9 E2E MySQL. Hosting 6e146fe: mất phản hồi → reload → replay cùng phiếu; 3 POST đồng thời tạo 1 khoản thu, đã hoàn tác, 24 hóa đơn cũ không đổi. Giữ mã trong cùng tab, client cũ thiếu mã chưa được bảo vệ. Không đánh dấu hoàn tất toàn bộ H01.
