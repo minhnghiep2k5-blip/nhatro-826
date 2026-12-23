@@ -431,6 +431,10 @@ export const AdminInvoicesPage = () => {
             <Input
               label="Số tiền thu (VNĐ)"
               type="number"
+              min={1}
+              step={1}
+              max={Math.min(Number(payTarget.remainingAmount), 999999999999)}
+              error={payAmount && !Number.isInteger(Number(payAmount)) ? "Nhập số tiền nguyên đồng, không dùng phần thập phân" : undefined}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
             />
@@ -463,8 +467,9 @@ export const AdminInvoicesPage = () => {
               <Button
                 isLoading={paymentMutation.isPending}
                 disabled={
-                  !Number.isFinite(Number(payAmount)) ||
+                  !Number.isInteger(Number(payAmount)) ||
                   Number(payAmount) <= 0 ||
+                  Number(payAmount) > 999999999999 ||
                   Number(payAmount) > Number(payTarget.remainingAmount)
                 }
                 onClick={() => paymentMutation.mutate()}
