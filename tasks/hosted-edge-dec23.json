@@ -1,0 +1,90 @@
+{
+  "checkedAt": "2026-12-23T14:48:28.122Z",
+  "scope": "Real hosted API, separate hidden synthetic fixture; no browser claim",
+  "checks": [
+    {
+      "name": "Anonymous cannot record payment",
+      "status": 401,
+      "code": "AUTH_003",
+      "passed": true
+    },
+    {
+      "name": "Customer cannot record payment",
+      "status": 403,
+      "code": "AUTH_004",
+      "passed": true
+    },
+    {
+      "name": "Draft invoice rejects payment",
+      "status": 400,
+      "code": "PAY_002",
+      "passed": true
+    },
+    {
+      "name": "Duplicate generation skipped",
+      "passed": true
+    },
+    {
+      "name": "Zero amount rejected",
+      "status": 400,
+      "code": "SYS_002",
+      "passed": true
+    },
+    {
+      "name": "Negative amount rejected",
+      "status": 400,
+      "code": "SYS_002",
+      "passed": true
+    },
+    {
+      "name": "Overpayment rejected",
+      "status": 400,
+      "code": "PAY_001",
+      "passed": true
+    },
+    {
+      "name": "Concurrent full-debt receipts accepted once",
+      "statuses": [
+        201,
+        400
+      ],
+      "passed": true,
+      "limitation": "Does not prove idempotency for repeated partial payments"
+    },
+    {
+      "name": "Paid invoice cannot be cancelled",
+      "status": 400,
+      "code": "INV_005",
+      "passed": true
+    },
+    {
+      "name": "Payment reversal retry returns successfully",
+      "passed": true
+    },
+    {
+      "name": "Second reversal with different key rejected",
+      "status": 409,
+      "code": "CON_008",
+      "passed": true
+    },
+    {
+      "name": "Regeneration links cancelled predecessor and preserves amount",
+      "passed": true
+    },
+    {
+      "name": "Prior invoice headers unchanged; synthetic invoices cancelled with zero paid",
+      "passed": true
+    }
+  ],
+  "resumed": false,
+  "existingInvoiceCount": 22,
+  "ids": {
+    "room": 15,
+    "contract": 24,
+    "invoice": 23,
+    "replacement": 24,
+    "payment": 5
+  },
+  "status": "passed",
+  "syntheticNetReceipt": 0
+}

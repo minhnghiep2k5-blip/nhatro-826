@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-23T15:01:36.191Z",
+  "status": "passed",
+  "revision": "6e583edf40b9a939f4c54b598c0aeb9044eaa294",
+  "invoiceId": 23,
+  "scope": "Validation probes on cancelled synthetic invoice, no payment writes",
+  "checks": [
+    {
+      "amount": 1.5,
+      "status": 400,
+      "code": "SYS_002"
+    },
+    {
+      "amount": "1.5",
+      "status": 400,
+      "code": "SYS_002"
+    },
+    {
+      "amount": 1000000000000,
+      "status": 400,
+      "code": "SYS_002"
+    },
+    {
+      "amount": 1,
+      "status": 400,
+      "code": "PAY_002"
+    }
+  ]
+}

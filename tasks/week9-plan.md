@@ -20,3 +20,5 @@ Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-read
 - [x] W9-03c Ngày 21/12: diễn tập cục bộ mới liên tục không checkpoint, khách đến thanh toán đủ; đối soát 21 hóa đơn/103 dòng/10 khoản thu không lệch. Truy nguồn 20 hóa đơn hosting khớp seed cũ chỉ tạo tổng, không có dòng gốc để phục hồi. Giữ dữ liệu cũ, không giả tạo dòng bù; phần UI toàn vòng hosting vẫn mở.
 
 - [x] W9-03d Ngày 21/12: toàn chuỗi UC1–UC4 qua UI hosting trên MP-UI-DEC21, không checkpoint; sinh một hợp đồng, thu hai lần, khách xem ở360px. Đối soát giữ nguyên21 hóa đơn trước. UC5 kiểm riêng widget thật trả giá nước, xác minh nguồn llm. Xem tasks/hosted-ui-cycle-dec21.json, hosted-ui-cycle-consistency.json và hosted-ui-chat-dec21.json. Đây là một tình huống, không đóng chất lượng20 hóa đơn seed cũ hoặc toàn bộ kiểm sâu.
+
+- [x] W9-03e Ngày 23/12: 13 phép kiểm API ngoại lệ tài chính online; đọc lại lịch sử trên UI desktop/mobile, hoàn tác thu thử và hủy hóa đơn thử, giữ nguyên 22 hóa đơn trước. Không chứng minh idempotency cho thu từng phần.

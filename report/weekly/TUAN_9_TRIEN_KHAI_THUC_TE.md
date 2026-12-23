@@ -139,3 +139,15 @@ Chrome thao tác thật trên Vercel/Render, không giả phản hồi: tạo ph
 Widget chat online kiểm riêng tiếp theo: HTTP201/SSE done, nước đúng15.000/phòng/tháng; bản ghi có responseSource=llm, providerAttempted=true, providerFailed=false, có token. tasks/hosted-ui-chat-dec21.json. Lượt đầu công cụ kiểm kỳ vọng sai HTTP200 nên báo fail dù API dùng201; đã sửa phép kiểm chấp nhận2xx, chạy lại và kiểm nội dung/nguồn. Không coi lỗi công cụ là lỗi ứng dụng.
 
 Đã đồng bộ Chương4, slide14 và kịch bản8phút theo hồ sơ mới. Word/slide được xuất lại và kiểm render ở lượt này (xem tasks/artifacts-hosted-cycle-20261221.json). Đạt một chuỗi nghiệp vụ UI online và một câu chat; không suy nghiệm thu mọi nhánh gia hạn/thanh lý/hoàn tác, tải tối đa hoặc thuyết trình8phút. 20 hóa đơn seed cũ vẫn giữ nguyên, không có chi tiết gốc để phục hồi.
+
+## Mở rộng kiểm tài chính và sửa tiền lẻ — 23/12/2026
+
+Đạt 13 phép kiểm API hosting trên phòng ẩn MP-EDGE-DEC23: quyền ghi, nháp, số tiền 0/âm/vượt nợ, sinh trùng kỳ, cạnh tranh hai lần thu toàn bộ nợ, chặn hủy đã thu, hoàn tác có replay, chặn đảo lần hai, lập lại có liên kết và giữ nguyên 22 hóa đơn có trước. Hợp đồng 24, hóa đơn 23–24 đều đã hủy, phiếu thu 5 giữ dấu hoàn tác; SELECT xác nhận một phiếu thu và một sự kiện đảo, tiền thu hợp lệ bằng 0. Không xóa lịch sử, không hoàn tiền ngân hàng. tasks/hosted-edge-dec23.json và hosted-edge-consistency-dec23.json.
+
+Giao diện thật đọc lại lịch sử: thấy Đã hoàn tác, chuyển sang bản thay thế rồi quay về bản cũ; ảnh desktop/mobile, 360px không tràn ngang. tasks/hosted-edge-browser-dec23.json. Các thao tác ghi ngoại lệ ở đợt này qua API, không suy tất cả là UI.
+
+Phát hiện validator cũ nhận 1,5 đồng. Sửa RecordPaymentDto yêu cầu số nguyên, 1–999.999.999.999; giao diện khóa xác nhận và báo lỗi tiền lẻ. Bảy ca qua AppValidationPipe đạt; build/lint backend/frontend đạt. Commit 6e583ed đã live, health xác minh đúng revision; probe số lẻ/vượt giới hạn trả SYS_002, số nguyên trên hóa đơn đã hủy đi qua validation rồi trả PAY_002, không ghi tiền. Browser nhập tiền lẻ khóa nút, số nguyên mở nút; không bấm xác nhận. tasks/payment-input-unit-dec23.json, payment-input-hosting-dec23.json, payment-input-browser-dec23.json. Lần probe health đầu fetch failed, GET lại 200 rồi mới kiểm tiếp; không tự retry giao dịch tiền.
+
+CSDL thử riêng nhatro826_w7_1798037233208: hồi quy 15/15 ca gia hạn, cọc, bàn giao, phân bổ nước. Lần đầu 14/15 vì một ca vượt timeout 5 giây, giữ week10-finance-regression-first-run.json; chạy lại 60 giây/test đạt, không đổi assertions. Không tác động Aiven bằng bộ hồi quy này.
+
+Giới hạn mới cần xử lý: thu thường chưa có idempotency riêng, nên kết quả cạnh tranh thu toàn bộ nợ không chứng minh gửi lại một khoản thu từng phần an toàn. Không tự retry POST khoản thu. Đã ghi việc tiếp theo vào kế hoạch tuần 10. Báo cáo Word 65 trang và slide 14 trang đồng bộ; kiểm render phần thay đổi và toàn bộ slide, bằng chứng tasks/artifacts-edge-20261223.json. Chưa coi mọi nhánh H01 đã nghiệm thu.

@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-23T15:00:55.875Z",
+  "status": "passed",
+  "fractionalBlocked": true,
+  "integerEnabled": true,
+  "noMobilePageOverflow": true,
+  "paymentWrites": 0,
+  "scope": "Deployed UI validation only; confirmation never clicked"
+}

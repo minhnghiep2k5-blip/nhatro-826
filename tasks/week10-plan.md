@@ -12,3 +12,6 @@ Chuẩn bị sớm ngày 21/12/2026; lịch H01 14–20/01/2027. Không đóng m
 - [x] Xác định nguồn 20 hóa đơn cũ: seed lịch sử không tạo dòng; chọn bộ demo mới riêng làm nguồn minh chứng, không suy diễn khôi phục.
 
 - [x] Kiểm chuỗi qua UI hosting ngày21/12 và đồng bộ Word/slide theo bằng chứng mới. Buổi diễn thuyết8phút có bấm giờ vẫn cần thực hiện.
+
+- [x] Ngày 23/12: 15/15 hồi quy tài chính trên schema riêng, 13 kiểm ngoại lệ hosting, sửa tiền lẻ với 7 ca validation và xác minh deploy 6e583ed.
+- [ ] Bổ sung mã chống gửi lặp cho thu tiền từng phần: retry cùng mã trả lại phiếu cũ; cùng mã khác nội dung bị chặn; hai mã khác nhau vẫn cho thu nhiều lần trong giới hạn nợ. Cần kiểm transaction/concurrency và nâng CSDL trước deploy nếu thêm cột.

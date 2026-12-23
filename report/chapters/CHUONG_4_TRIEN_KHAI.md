@@ -1,6 +1,6 @@
 # CHƯƠNG 4. TRIỂN KHAI
 
-> Tổng hợp ngày 21/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
+> Tổng hợp ngày 23/12/2026 theo Mục 7–9 H01, bao phủ PI 3.1–3.4 và PI 4.1–4.2. Đây là nghiệm thu nội bộ từng phần, chưa phải xác nhận của chủ trọ hoặc giảng viên. Nhật ký các lần triển khai lưu trong báo cáo tuần và tasks/.
 
 ## 4.1. Cài đặt hệ thống và cơ sở dữ liệu
 
@@ -156,6 +156,18 @@ Phòng thử id 14 được ẩn khỏi danh sách công khai sau khi duyệt y�
 Kiểm tiếp widget chatbot công khai qua trình duyệt: HTTP 201/SSE hoàn tất, trả đúng nước 15.000 đồng/phòng/tháng. Đối chiếu bản ghi có responseSource=llm, providerAttempted=true, providerFailed=false và token sử dụng; đây là một câu kiểm tích hợp, không phải đánh giá độ chính xác chung. Nguồn: tasks/hosted-ui-chat-dec21.json.
 
 Nguồn: tasks/hosted-ui-cycle-dec21.json, hosted-ui-cycle-consistency.json; ảnh report/images/hosted-ui-cycle-dec21. Kết quả chứng minh chuỗi yêu cầu–hợp đồng–hóa đơn–thu tiền trên hosting trong một tình huống; không thay thế kiểm mọi nhánh gia hạn, thanh lý, hoàn tác, sự cố hoặc buổi thuyết trình có bấm giờ.
+
+### 4.5.9. Kiểm ngoại lệ tài chính và số tiền ngày 23/12
+
+Trên hosting, tạo riêng phòng ẩn MP-EDGE-DEC23 và hợp đồng mô phỏng, không tác động 22 hóa đơn có trước. Bộ kiểm API đạt 13 phép kiểm: quyền ghi khoản thu, chặn trả hóa đơn nháp, không sinh trùng kỳ, từ chối số tiền 0/âm/vượt nợ, hai yêu cầu thu toàn bộ nợ đồng thời chỉ nhận một, chặn hủy hóa đơn đã thu, hoàn tác có mã chống lặp, chặn hoàn tác lần hai bằng mã khác, lập lại liên kết bản cũ và đối chiếu dữ liệu trước/sau. Hai hóa đơn thử 23–24 đã hủy; phiếu thu 5 được giữ với dấu hoàn tác, chỉ một sự kiện đảo thu; tổng thu hợp lệ bằng 0. Phòng thử vẫn ẩn. Không thực hiện hoàn tiền ngân hàng.
+
+Đăng nhập giao diện hosting đọc lại lịch sử, thấy Đã hoàn tác, chuyển được sang hóa đơn thay thế và quay về bản cũ; kiểm ở 1280 và 360 px, không tràn ngang trang. Đây là API ghi và trình duyệt đọc lại, không phải mọi ca ngoại lệ đều được thao tác qua UI. Nguồn: tasks/hosted-edge-dec23.json, hosted-edge-consistency-dec23.json, hosted-edge-browser-dec23.json.
+
+Phát hiện bộ kiểm đầu vào cũ chấp nhận 1,5 đồng, không phù hợp trường DECIMAL(12,0). Đã yêu cầu số nguyên dương không vượt 999.999.999.999 tại DTO khoản thu; giao diện báo lỗi tiền lẻ và khóa xác nhận. Bảy ca qua AppValidationPipe đạt, gồm số lẻ dạng JSON/form, 0, âm, vượt dung lượng và số nguyên hợp lệ; build/lint backend/frontend đạt. Bộ hồi quy gia hạn, cọc, bàn giao và phân bổ nước trên schema riêng đạt 15/15 ca. Lần đầu một ca dài vượt timeout 5 giây (14/15); giữ bằng chứng và chạy lại với timeout 60 giây, không thay điều kiện nghiệm thu. Nguồn: tasks/payment-input-unit-dec23.json, week10-finance-regression.json và week10-finance-regression-first-run.json.
+
+Bản sửa 6e583ed đã được xác minh trên hosting: API chặn tiền lẻ và số vượt giới hạn; biểu mẫu khóa xác nhận khi nhập tiền lẻ, không phát sinh khoản thu thử trong lượt kiểm. Nguồn: tasks/payment-input-hosting-dec23.json và payment-input-browser-dec23.json.
+
+Ca đồng thời chỉ kiểm hai yêu cầu thu toàn bộ số nợ, không chứng minh chống ghi lặp khoản thu một phần. Luồng thu thường hiện chưa có khóa idempotency riêng như sổ cọc/hoàn tác; không tự gửi lại POST khi chưa biết kết quả. Đây là giới hạn cần xử lý tiếp, không đánh dấu mọi tình huống tài chính đã đạt.
 
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 

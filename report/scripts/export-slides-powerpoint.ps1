@@ -1,6 +1,6 @@
 ﻿param([string]$RepositoryRoot = (Resolve-Path "$PSScriptRoot/../..").Path)
 $ErrorActionPreference = 'Stop'
-$qaPath = Join-Path $RepositoryRoot '.local/slides-refresh-20261221'
+$qaPath = Join-Path $RepositoryRoot '.local/slides-refresh-20261223'
 $sourcePath = Join-Path $qaPath 'previous.pptx'
 $targetPath = Join-Path $RepositoryRoot 'report/deliverables/Slide_Bao_Ve_DATN_Nha_Tro_826.pptx'
 New-Item -ItemType Directory -Force $qaPath | Out-Null
@@ -49,7 +49,7 @@ try {
     $null=AddText $slide 'NHÀ TRỌ 826' 72 112 820 70 44 $white $true
     $null=AddText $slide $entry.body[0] 72 200 810 115 28 $white
     $null=AddText $slide (($entry.body | Select-Object -Skip 1) -join "`r") 72 350 810 90 20 $white
-    $null=AddText $slide 'Bằng chứng cập nhật ngày 21/12/2026' 72 480 800 26 14 (Color 160 195 219)
+    $null=AddText $slide 'Bằng chứng cập nhật ngày 23/12/2026' 72 480 800 26 14 (Color 160 195 219)
    } elseif($i -eq 14) {
     $null=AddText $slide $entry.title 72 62 820 70 34 $white $true
     $null=AddText $slide ($entry.body -join "`r") 72 163 810 280 23 $white
@@ -73,7 +73,7 @@ try {
     if($i -eq 9){$null=AddText $slide 'Chưa hỗ trợ điều chỉnh tổng quát kỳ đã thu hoặc quyết toán.' 60 455 840 40 18 $teal}
     if($i -eq 10){$null=AddText $slide 'SSE chia câu trả lời đã hoàn tất. Chưa truyền token trực tiếp.' 60 455 840 40 18 $teal}
     if($i -eq 12){$null=AddText $slide 'Kết quả cục bộ theo phạm vi đã thử, chưa đại diện tải hosting.' 60 455 840 40 18 $teal}
-    $null=AddText $slide 'NHÀ TRỌ 826   /   H01   /   21.12.2026' 43 510 820 23 12 $muted
+    $null=AddText $slide 'NHÀ TRỌ 826   /   H01   /   23.12.2026' 43 510 820 23 12 $muted
     $null=AddText $slide "$i / 14" 875 510 60 23 12 $muted
    }
    $noteSet=$false

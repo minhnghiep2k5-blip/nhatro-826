@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-23T14:52:02.655Z",
+  "status": "passed",
+  "invoices": [
+    {
+      "id": 23,
+      "status": "cancelled",
+      "total": 1655000,
+      "paid": 0,
+      "replacesInvoiceId": null
+    },
+    {
+      "id": 24,
+      "status": "cancelled",
+      "total": 1655000,
+      "paid": 0,
+      "replacesInvoiceId": 23
+    }
+  ],
+  "paymentCount": 1,
+  "reversedPaymentCount": 1,
+  "reversalEventCount": 1,
+  "roomHidden": true,
+  "netReceipt": 0
+}

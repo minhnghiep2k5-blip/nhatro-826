@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-12-23T14:54:48.196Z",
+  "status": "passed",
+  "scope": "Readback UI of real hosted API edge tests; no UI mutations",
+  "reversedPaymentVisible": true,
+  "replacementLinkVisible": true,
+  "noMobilePageOverflow": true
+}
