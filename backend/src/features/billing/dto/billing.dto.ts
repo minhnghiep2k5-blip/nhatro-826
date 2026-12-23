@@ -222,6 +222,10 @@ export class QueryInvoicesDto {
 }
 
 export class RecordPaymentDto {
+  @IsOptional()
+  @IsUUID()
+  idempotencyKey?: string;
+
   @IsInt({ message: 'Số tiền thanh toán phải là số nguyên đồng' })
   @Min(1, { message: 'Số tiền thanh toán phải lớn hơn 0' })
   @Max(999999999999, { message: 'Số tiền thanh toán vượt giới hạn lưu trữ' })

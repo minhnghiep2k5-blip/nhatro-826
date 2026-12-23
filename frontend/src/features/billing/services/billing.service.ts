@@ -177,6 +177,7 @@ export const billingService = {
     invoiceId: number,
     payload: {
       amount: number;
+      idempotencyKey?: string;
       method: PaymentMethod;
       referenceCode?: string;
       note?: string;

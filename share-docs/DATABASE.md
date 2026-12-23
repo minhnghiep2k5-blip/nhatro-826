@@ -743,3 +743,7 @@ DepositReversal1797152000000 thêm financial_events.reverses_event_id BIGINT NUL
 Loại deposit_receipt_reversed trừ cọc nhận hợp lệ; deposit_application_reversed trừ bù nợ hợp lệ và cộng cọc còn giữ. balance_before/after của hai loại là số dư cọc trước/sau. Sự kiện đảo bù dùng invoice_id, reverses_event_id tới sự kiện gốc; payment_id để NULL vì Payment gốc đã liên kết UNIQUE với deposit_applied. Payment gốc được đánh dấu reversed_at/reversal_reason, không xóa. contracts.deposit_received bằng nhận hợp lệ sau đảo. Khóa phòng/hợp đồng/hóa đơn/phiếu và idempotency bảo vệ cập nhật đồng thời.
 
 Bổ sung 18/12/2026: financial_events.event_kind nhận room_month_corrected để lưu nhật ký điều chỉnh điện bàn giao trong room_month_allocations. amount=0, balance_before=balance_after; response_json lưu chargeId, boundaryDate, before/after và version mới. Không phải giao dịch cọc. Không thêm bảng/migration. Các snapshot invoice_items cũ giữ nguyên.
+
+## Bổ sung schema thu tiền chống gửi lặp — 23/12/2026
+
+Migration PaymentIdempotency1798040000000 thêm payments.idempotency_key VARCHAR(36) NULL và request_hash CHAR(64) NULL; unique uq_payments_invoice_idempotency(invoice_id,idempotency_key). Dữ liệu cũ giữ NULL, không sửa tiền và không backfill. Hash chỉ đối chiếu nội dung yêu cầu, không chứa thông tin đăng nhập. Nâng schema trước backend. Down từ chối khi đã có phiếu có khóa để giữ lịch sử chống gửi lặp. Nếu quay lại backend cũ, không xóa hai cột; backend cũ không bảo vệ retry nên phải dừng thao tác ghi thu trong lúc xử lý.

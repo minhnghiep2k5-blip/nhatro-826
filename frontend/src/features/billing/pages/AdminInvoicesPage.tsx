@@ -1,3 +1,12 @@
+import { isAxiosError } from "axios";
+import { useAuthStore } from "@/features/auth/stores/auth.store";
+import {
+  clearPaymentIntent,
+  getOrCreatePaymentIntent,
+  hasPaymentIntent,
+  readPaymentIntent,
+  type PaymentIntent,
+} from "../services/payment-intent";
 import { PaymentHistoryModal } from "../components/PaymentHistoryModal";
 import { RoomMonthPanel } from "../components/RoomMonthPanel";
 import { InvoiceGenerationScope } from "../components/InvoiceGenerationScope";
@@ -40,11 +49,17 @@ export const AdminInvoicesPage = () => {
   const [genPeriod, setGenPeriod] = useState(() =>
     new Date().toISOString().slice(0, 7),
   );
-  const [generationContractIds, setGenerationContractIds] = useState<number[] | undefined>();
+  const [generationContractIds, setGenerationContractIds] = useState<
+    number[] | undefined
+  >();
   const [historyTarget, setHistoryTarget] = useState<InvoiceSummary | null>(
     null,
   );
   const [payTarget, setPayTarget] = useState<InvoiceSummary | null>(null);
+  const ownerId = useAuthStore((state) => state.user?.id);
+  const [pendingPayment, setPendingPayment] = useState<PaymentIntent | null>(
+    null,
+  );
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState<PaymentMethod>("bank_transfer");
   const [payRef, setPayRef] = useState("");
@@ -79,7 +94,8 @@ export const AdminInvoicesPage = () => {
 
   const generateMutation = useMutation({
     mutationFn: () => {
-      if (generationContractIds?.length === 0) throw new Error("Chọn hợp đồng trước khi sinh hóa đơn");
+      if (generationContractIds?.length === 0)
+        throw new Error("Chọn hợp đồng trước khi sinh hóa đơn");
       return billingService.generateInvoices(genPeriod, generationContractIds);
     },
     onMutate: () => setGenerationIssues([]),
@@ -116,19 +132,73 @@ export const AdminInvoicesPage = () => {
   });
 
   const paymentMutation = useMutation({
-    mutationFn: () =>
-      billingService.recordPayment(payTarget!.id, {
-        amount: Number(payAmount),
-        method: payMethod,
-        referenceCode: payRef || undefined,
-      }),
-    onSuccess: () => {
+    mutationFn: ({
+      invoiceId,
+      intent,
+    }: {
+      ownerId: number;
+      invoiceId: number;
+      intent: PaymentIntent;
+    }) => billingService.recordPayment(invoiceId, intent),
+    onSuccess: (res, attempt) => {
+      clearPaymentIntent(attempt.ownerId, attempt.invoiceId);
+      setPendingPayment(null);
       invalidate();
       setPayTarget(null);
-      toast.success("Đã ghi nhận thanh toán");
+      const result = res.data.data;
+      if (result.payment.reversedAt)
+        toast.info("Phiếu thu cũ đã hoàn tác; không tạo khoản thu mới");
+      else
+        toast.success(
+          result.replayed
+            ? "Khoản thu đã được ghi nhận trước đó; không thu thêm"
+            : "Đã ghi nhận thanh toán",
+        );
     },
-    onError: (e) => toast.error(getErrorMessage(e)),
+    onError: (e, attempt) => {
+      // Only a definitive pre-commit rejection can release the saved intent.
+      // Auth failures may follow an earlier committed request; retain the key.
+      // Network errors, 5xx and conflicting keys also keep it for replay.
+      if (isAxiosError(e) && [400, 422].includes(e.response?.status ?? 0)) {
+        clearPaymentIntent(attempt.ownerId, attempt.invoiceId);
+        setPendingPayment(null);
+      }
+      toast.error(getErrorMessage(e));
+    },
   });
+
+  const openPayment = (invoice: InvoiceSummary) => {
+    if (!ownerId) return;
+    try {
+      const saved = readPaymentIntent(ownerId, Number(invoice.id));
+      setPendingPayment(saved);
+      setPayTarget(invoice);
+      setPayAmount(String(saved?.amount ?? invoice.remainingAmount));
+      setPayMethod(saved?.method ?? "bank_transfer");
+      setPayRef(saved?.referenceCode ?? "");
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    }
+  };
+
+  const submitPayment = () => {
+    if (!ownerId || !payTarget) return;
+    try {
+      const intent = getOrCreatePaymentIntent(ownerId, Number(payTarget.id), {
+        amount: Number(payAmount),
+        method: payMethod === "cash" ? "cash" : "bank_transfer",
+        referenceCode: payRef || undefined,
+      });
+      setPendingPayment(intent);
+      paymentMutation.mutate({
+        ownerId,
+        invoiceId: Number(payTarget.id),
+        intent,
+      });
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+    }
+  };
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -152,7 +222,11 @@ export const AdminInvoicesPage = () => {
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <InvoiceGenerationScope value={generationContractIds} onChange={setGenerationContractIds} disabled={generateMutation.isPending} />
+          <InvoiceGenerationScope
+            value={generationContractIds}
+            onChange={setGenerationContractIds}
+            disabled={generateMutation.isPending}
+          />
           <Input
             label="Kỳ sinh HĐ"
             type="month"
@@ -315,18 +389,19 @@ export const AdminInvoicesPage = () => {
                             Phát hành
                           </Button>
                         )}
-                        {canPay && (
+                        {(canPay ||
+                          (ownerId &&
+                            hasPaymentIntent(ownerId, Number(inv.id)))) && (
                           <Button
                             size="sm"
                             variant="secondary"
-                            onClick={() => {
-                              setPayTarget(inv);
-                              setPayAmount(String(inv.remainingAmount));
-                              setPayRef("");
-                            }}
+                            onClick={() => openPayment(inv)}
                           >
                             <CreditCard className="h-3.5 w-3.5" />
-                            Thu tiền
+                            {ownerId &&
+                            hasPaymentIntent(ownerId, Number(inv.id))
+                              ? "Kiểm tra khoản thu"
+                              : "Thu tiền"}
                           </Button>
                         )}
                         {(inv.status === "draft" || inv.status === "unpaid") &&
@@ -417,7 +492,9 @@ export const AdminInvoicesPage = () => {
 
       <Modal
         isOpen={Boolean(payTarget)}
-        onClose={() => setPayTarget(null)}
+        onClose={() => {
+          if (!paymentMutation.isPending) setPayTarget(null);
+        }}
         title={`Ghi nhận thanh toán — ${payTarget?.code ?? ""}`}
       >
         {payTarget && (
@@ -428,13 +505,27 @@ export const AdminInvoicesPage = () => {
                 {formatVnd(payTarget.remainingAmount)}
               </strong>
             </p>
+            {pendingPayment && (
+              <p
+                role="status"
+                className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
+              >
+                Khoản thu đang chờ xác nhận. Giữ nguyên thông tin và xác nhận
+                lại để kiểm tra kết quả, không tạo thêm phiếu thu.
+              </p>
+            )}
             <Input
+              disabled={Boolean(pendingPayment) || paymentMutation.isPending}
               label="Số tiền thu (VNĐ)"
               type="number"
               min={1}
               step={1}
               max={Math.min(Number(payTarget.remainingAmount), 999999999999)}
-              error={payAmount && !Number.isInteger(Number(payAmount)) ? "Nhập số tiền nguyên đồng, không dùng phần thập phân" : undefined}
+              error={
+                payAmount && !Number.isInteger(Number(payAmount))
+                  ? "Nhập số tiền nguyên đồng, không dùng phần thập phân"
+                  : undefined
+              }
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
             />
@@ -447,6 +538,7 @@ export const AdminInvoicesPage = () => {
               </label>
               <select
                 id="payment-method"
+                disabled={Boolean(pendingPayment) || paymentMutation.isPending}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
@@ -457,24 +549,32 @@ export const AdminInvoicesPage = () => {
             </div>
             <Input
               label="Mã giao dịch (tùy chọn)"
+              disabled={Boolean(pendingPayment) || paymentMutation.isPending}
               value={payRef}
               onChange={(e) => setPayRef(e.target.value)}
             />
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setPayTarget(null)}>
+              <Button
+                variant="outline"
+                disabled={paymentMutation.isPending}
+                onClick={() => setPayTarget(null)}
+              >
                 Hủy
               </Button>
               <Button
                 isLoading={paymentMutation.isPending}
                 disabled={
-                  !Number.isInteger(Number(payAmount)) ||
-                  Number(payAmount) <= 0 ||
-                  Number(payAmount) > 999999999999 ||
-                  Number(payAmount) > Number(payTarget.remainingAmount)
+                  !pendingPayment &&
+                  (!Number.isInteger(Number(payAmount)) ||
+                    Number(payAmount) <= 0 ||
+                    Number(payAmount) > 999999999999 ||
+                    Number(payAmount) > Number(payTarget.remainingAmount))
                 }
-                onClick={() => paymentMutation.mutate()}
+                onClick={submitPayment}
               >
-                Xác nhận thu tiền
+                {pendingPayment
+                  ? "Xác nhận lại khoản thu"
+                  : "Xác nhận thu tiền"}
               </Button>
             </div>
           </div>

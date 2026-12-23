@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -11,12 +12,26 @@ import { decimalTransformer } from '../../../shared/transformers/decimal.transfo
 import { InvoiceEntity } from './invoice.entity';
 
 @Entity('payments')
+@Index('uq_payments_invoice_idempotency', ['invoiceId', 'idempotencyKey'], {
+  unique: true,
+})
 export class PaymentEntity {
   @PrimaryGeneratedColumn('increment', { type: 'bigint' })
   id: number;
 
   @Column({ name: 'invoice_id', type: 'bigint' })
   invoiceId: number;
+
+  @Column({
+    name: 'idempotency_key',
+    type: 'varchar',
+    length: 36,
+    nullable: true,
+  })
+  idempotencyKey: string | null;
+
+  @Column({ name: 'request_hash', type: 'char', length: 64, nullable: true })
+  requestHash: string | null;
 
   @ManyToOne(() => InvoiceEntity, (inv) => inv.payments)
   @JoinColumn({ name: 'invoice_id' })

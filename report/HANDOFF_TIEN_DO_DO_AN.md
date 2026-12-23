@@ -1,3 +1,7 @@
+## Thu tiền chống gửi lặp — cập nhật 23/12/2026
+
+Đã triển khai mã yêu cầu backend/frontend, 9 E2E + 7 kiểm lưu intent + 15 hồi quy đạt. Browser cục bộ xác minh mất phản hồi sau commit → reload → replay không thêm phiếu. Backup phục hồi và migration hosting đã đạt, giữ nguyên 24 hóa đơn/5 khoản thu. Chờ push và kiểm live; Word/slide chưa cập nhật tính năng này. Chi tiết report/weekly/BO_SUNG_KIEM_THU_GUI_LAP_20261223.md và tasks/payment-idempotency-*.json. Thông tin chưa có idempotency bên dưới là lịch sử trước thay đổi.
+
 ## Mở rộng kiểm tài chính và sửa tiền lẻ — 23/12/2026
 
 Đạt 13 phép kiểm API hosting trên phòng ẩn MP-EDGE-DEC23: quyền ghi, nháp, số tiền 0/âm/vượt nợ, sinh trùng kỳ, cạnh tranh hai lần thu toàn bộ nợ, chặn hủy đã thu, hoàn tác có replay, chặn đảo lần hai, lập lại có liên kết và giữ nguyên 22 hóa đơn có trước. Hợp đồng 24, hóa đơn 23–24 đều đã hủy, phiếu thu 5 giữ dấu hoàn tác; SELECT xác nhận một phiếu thu và một sự kiện đảo, tiền thu hợp lệ bằng 0. Không xóa lịch sử, không hoàn tiền ngân hàng. tasks/hosted-edge-dec23.json và hosted-edge-consistency-dec23.json.

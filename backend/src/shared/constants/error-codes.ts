@@ -68,6 +68,7 @@ export const ERROR_CODES = {
   PAY_001: 'PAY_001', // Amount exceeds remaining balance
   PAY_002: 'PAY_002', // Invoice not payable (draft/cancelled/paid)
   PAY_003: 'PAY_003', // Payment not found
+  PAY_004: 'PAY_004', // Idempotency key reused with different payment content
 
   // Chatbot
   CHAT_001: 'CHAT_001', // Chat session not found

@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-23T15:32:59.789Z",
+  "migrations": [
+    "PaymentIdempotency1798040000000"
+  ],
+  "oldInvoicesUnchanged": 24,
+  "oldPaymentsUnchanged": 5,
+  "nullableColumns": true,
+  "uniqueIndex": true,
+  "secondRunNoop": true,
+  "backup": "tasks/payment-idempotency-backup.json"
+}

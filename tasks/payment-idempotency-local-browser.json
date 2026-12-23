@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-23T15:35:44.497Z",
+  "scope": "local",
+  "checks": [
+    "Real server committed; response deliberately dropped; no automatic retry",
+    "Reload and explicit UI retry uses original key and returns same receipt",
+    "Three concurrent partial requests create one additional receipt",
+    "Changed payload under same key rejected",
+    "Replay after reversal and cancellation never charges again",
+    "Existing invoice amounts and statuses unchanged"
+  ],
+  "fixture": {
+    "roomId": 76,
+    "contractId": 85,
+    "invoiceId": 79,
+    "receipts": 2,
+    "netPaid": 0,
+    "cancelled": true
+  },
+  "oldInvoicesUnchanged": 78,
+  "status": "passed"
+}

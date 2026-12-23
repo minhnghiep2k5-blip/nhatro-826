@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-23T15:32:10.143Z",
+  "passed": 7,
+  "checks": [
+    "same key and frozen payload",
+    "reload readback",
+    "owner isolation",
+    "invoice isolation",
+    "new key after confirmed success",
+    "storage failure stops submission",
+    "invalid cache fails closed"
+  ]
+}
