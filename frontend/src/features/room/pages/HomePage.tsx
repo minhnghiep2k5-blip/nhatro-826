@@ -36,12 +36,12 @@ export const HomePage = () => {
               <MapPin size={15} /> Phan Đình Phùng · Thái Nguyên
             </p>
             <h1 className="max-w-xl text-4xl leading-tight font-semibold tracking-tight text-slate-900 sm:text-5xl xl:text-6xl">
-              Tìm một căn phòng.
+              Phòng cho thuê
               <br />
-              <span className="text-blue-700">Bắt đầu cuộc sống mới.</span>
+              <span className="text-blue-700">tại Nhà trọ 826</span>
             </h1>
             <p className="max-w-lg text-base leading-7 text-slate-600">
-              Khám phá phòng trống tại Nhà trọ 826, xem rõ giá thuê và chi phí
+              Chọn số người ở và ngân sách để xem phòng trống, giá thuê và chi phí
               sinh hoạt. Gửi yêu cầu để chủ trọ tư vấn và hẹn xem phòng.
             </p>
             <form
@@ -99,7 +99,7 @@ export const HomePage = () => {
               <ArrowRight size={16} />
             </button>
           </div>
-          {featured ? (
+          {rooms.isLoading ? <div role="status" aria-label="Đang tải ảnh phòng" className="aspect-[5/4] rounded-[2rem] bg-emerald-900/10 motion-safe:animate-pulse" /> : featured ? (
             <Link
               to={ROUTES.ROOM_DETAIL.replace(":slug", featured.slug)}
               className="group relative block overflow-hidden rounded-[2rem] bg-slate-200"
@@ -143,7 +143,7 @@ export const HomePage = () => {
       <section className="site-shell py-12 sm:py-16">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-label mb-2">Không gian của bạn</p>
+            
             <h2 className="text-3xl font-semibold tracking-tight">
               Phòng đang trống
             </h2>

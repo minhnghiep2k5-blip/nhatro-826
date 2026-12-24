@@ -25,16 +25,16 @@ export const RoomCard = ({
     <Link
       to={detailUrl}
       onClick={onSelect}
-      className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg"
     >
       <div
-        className={`w-full overflow-hidden bg-slate-100 ${compact ? "h-28" : "h-56"}`}
+        className={`relative w-full shrink-0 overflow-hidden bg-slate-100 ${compact ? "h-28" : "h-56"}`}
       >
         {imageSrc ? (
           <img
             src={imageSrc}
             alt={room.name}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.025]"
             loading="lazy"
           />
         ) : (
@@ -42,12 +42,13 @@ export const RoomCard = ({
             Phòng {room.code}
           </div>
         )}
+        <span className="absolute left-3 top-3 rounded-full bg-white px-1 py-0.5 shadow-sm"><Badge variant={badge.variant}>{badge.label}</Badge></span>
       </div>
 
-      <div className="space-y-3 p-5">
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <h3 className="min-w-0 font-semibold text-slate-900">{room.name}</h3>
-          <Badge variant={badge.variant}>{badge.label}</Badge>
+
         </div>
 
         <p className="text-xl font-semibold text-blue-600">
@@ -85,7 +86,7 @@ export const RoomCard = ({
           </div>
         )}
         {!compact && (
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+          <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
             <span className="text-slate-500">
               Cọc {formatVnd(room.deposit)}
             </span>

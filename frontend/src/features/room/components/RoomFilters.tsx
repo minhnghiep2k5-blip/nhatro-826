@@ -1,9 +1,15 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { Button, Input } from "@/shared/components/ui";
 import { useAmenities } from "../hooks/useRooms";
 
 export const RoomFilters = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  return <RoomFilterForm key={searchParams.toString()} initial={searchParams} apply={setSearchParams} />;
+};
+
+function RoomFilterForm({ initial, apply }: { initial: URLSearchParams; apply: (params: URLSearchParams) => void }) {
+  const [searchParams, setSearchParams] = useState(() => new URLSearchParams(initial));
   const { data: amenities = [] } = useAmenities();
 
   const selectedAmenityIds = (searchParams.get("amenity_ids") ?? "")
@@ -25,10 +31,11 @@ export const RoomFilters = () => {
     updateParam("amenity_ids", Array.from(set).join(","));
   };
 
-  const clearAll = () => setSearchParams(new URLSearchParams());
+  const clearAll = () => { setSearchParams(new URLSearchParams()); apply(new URLSearchParams()); };
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+    <form className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" onSubmit={event => { event.preventDefault(); apply(searchParams); }}>
+      <h2 className="font-semibold text-slate-900">Tiêu chí tìm phòng</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Input
           label="Tìm kiếm"
@@ -129,11 +136,6 @@ export const RoomFilters = () => {
           </label>
         </div>
       </details>
-      {searchParams.toString() && (
-        <Button variant="ghost" size="sm" onClick={clearAll}>
-          Xóa bộ lọc
-        </Button>
-      )}
       {amenities.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-600">Tiện ích:</span>
@@ -157,6 +159,10 @@ export const RoomFilters = () => {
           })}
         </div>
       )}
-    </div>
+      <div className="flex items-center gap-3 border-t border-slate-100 pt-4">
+        <Button type="submit">Áp dụng bộ lọc</Button>
+        {searchParams.toString() || initial.toString() ? <Button type="button" variant="ghost" onClick={clearAll}>Xóa bộ lọc</Button> : null}
+      </div>
+    </form>
   );
 };

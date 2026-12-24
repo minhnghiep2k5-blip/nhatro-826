@@ -51,7 +51,7 @@ export const RoomListPage = () => {
       <div className="page-intro">
         <p className="section-label">Nhà trọ 826</p>
         <h1 className="text-2xl font-bold text-slate-900">
-          Một căn phòng phù hợp với bạn
+          Danh sách phòng cho thuê
         </h1>
         <p className="text-sm text-slate-500">
           Tìm theo giá thuê, diện tích và tiện ích. Xem chi phí sinh hoạt trong
@@ -70,7 +70,8 @@ export const RoomListPage = () => {
       ) : !data?.data.length ? (
         <EmptyState
           title="Không tìm thấy phòng phù hợp"
-          description="Hãy thử nới lỏng điều kiện lọc giá hoặc tiện ích."
+          description="Bạn có thể tăng ngân sách hoặc chọn ít tiện ích hơn."
+          action={searchParams.size > 0 ? <button className="rounded-lg bg-emerald-800 px-4 py-3 font-semibold text-white" onClick={() => setSearchParams({})}>Xem tất cả phòng trống</button> : undefined}
         />
       ) : (
         <>
