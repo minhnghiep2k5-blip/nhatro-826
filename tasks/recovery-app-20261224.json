@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-24T14:31:26.628Z",
+  "environment": "Isolated local application on restored cloud snapshot",
+  "database": "nhatro826_restore_w9_1798122540357",
+  "checks": [
+    "Restored admin and customer credentials authenticate locally",
+    "Restored invoices 22 and 25 keep amounts, statuses and receipts",
+    "Invoice admin routes retain 401/403 authorization",
+    "All linked restored images served locally with matching bytes; private permissions retained",
+    "Retry identity survives SQL restore; reversed receipt never charged again",
+    "All restored invoice and receipt amounts/statuses unchanged by checks"
+  ],
+  "publicImagesVerified": 30,
+  "privateImagesVerified": 1,
+  "productionWrites": false,
+  "externalProvidersDisabled": true,
+  "status": "passed",
+  "limitations": [
+    "DB-linked files only, not unreferenced bucket objects",
+    "20 historical invoices remain without original detail",
+    "Local recovery rehearsal, not disaster recovery to new cloud providers"
+  ]
+}

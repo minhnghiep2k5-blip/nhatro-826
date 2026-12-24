@@ -20,3 +20,5 @@ Ngày 23/12: đã nâng schema hosting sau backup/restore; 9 E2E, 7 kiểm lưu 
 
 - [x] Ngày 24/12: lập ma trận 12 PI, cập nhật kịch bản đủ 480 giây và 16 câu hỏi ôn bảo vệ; chỉnh các trạng thái lịch sử đã lỗi thời ở tuần 9.
 - [ ] Sinh viên thực hiện diễn thuyết có bấm giờ và điền phiếu; chưa có kết quả thực tế.
+
+- [x] Ngày 24/12: làm trước diễn tập phục hồi ứng dụng từ backup DB và ảnh; W9-05 đạt phạm vi local đã ghi. Luyện thuyết trình tạm hoãn theo yêu cầu người dùng, không đánh dấu hoàn tất.

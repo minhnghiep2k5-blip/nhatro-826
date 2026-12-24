@@ -181,6 +181,15 @@ Migration chỉ thêm cột nullable và unique index; đã sao lưu, phục h�
 
 Xác minh hosting cùng ngày: backend revision 6e146fe; Chrome trên Vercel/Render ghi 100.000, chủ động bỏ phản hồi sau commit, tải lại trang và xác nhận lại cùng mã trả đúng phiếu cũ. Ba POST đồng thời 200.000 tạo một phiếu; đổi nội dung cùng mã trả 409. Đã hoàn tác cả hai khoản, hủy hóa đơn 25 và kiểm replay không thu lại. Phòng 16 ẩn, hợp đồng 25 mô phỏng, thu hợp lệ 0; 24 hóa đơn có trước giữ nguyên tổng/đã thu/trạng thái. Nguồn tasks/payment-idempotency-hosting-browser.json; không dùng số mô phỏng làm doanh thu thực.
 
+
+### 4.5.11. Diễn tập phục hồi DB, tệp và ứng dụng ngày 24/12
+
+Sao lưu Aiven chỉ đọc và phục hồi vào schema MySQL mới trên máy: 30 bảng khớp số dòng, không có hợp đồng mồ côi phòng. Tải 31 tệp được CSDL tham chiếu (30 công khai, 1 riêng tư), lưu bản sao và phục hồi sang thư mục mới; kiểm byte bằng SHA-256. Chỉ đổi đường dẫn ảnh trong DB phục hồi sang tệp local. Hosting không bị cập nhật. 20 hóa đơn seed thiếu chi tiết giữ nguyên như nguồn.
+
+Khởi động API local với AI/email ngoài hệ thống và lịch chạy định kỳ tắt. Admin/customer đăng nhập được; hóa đơn 22 giữ thu đủ 1.655.000, hóa đơn 25 hủy và thu hợp lệ 0. Toàn bộ ảnh công khai đọc được và khớp byte. Ảnh riêng admin 200, khách 403, chưa đăng nhập 401; truy cập public 404. Gửi lại mã khoản 200.000 đã hoàn tác trả đúng phiếu cũ, không ghi thu lại. Đối chiếu toàn bộ số tiền/trạng thái hóa đơn và phiếu thu trước/sau kiểm không đổi. Trình duyệt đọc hai phiếu hóa đơn 22 tại 1280 và 360 px, không lỗi JavaScript hoặc tràn trang di động.
+
+Kết quả chốt W9-05 trong phạm vi DB, tệp tham chiếu, ứng dụng và quyền trên bản phục hồi local; không tuyên bố phục hồi cloud production hoặc object không được DB tham chiếu. Dump DB và tải tệp không phải snapshot phân tán nguyên tử; khi sao lưu vận hành cần cửa sổ dừng ghi hoặc cơ chế phiên bản. Nguồn: tasks/recovery-db-20261224.json, recovery-assets-20261224.json, recovery-app-20261224.json, recovery-browser-20261224.json. Hướng dẫn: deploy/RECOVERY_REHEARSAL.md.
+
 ## 4.6. Đối chiếu H01 và phần tiếp tục
 
 PI 3.1–3.4 có mã nguồn và kiểm thử theo chức năng. PI 4.1 có hosting và bằng chứng từng phần. PI 4.2 có bộ dữ liệu 10/20/20/20 trong môi trường thử và 10 câu AI có đáp án. Chưa đủ căn cứ kết luận hoàn thành toàn bộ H01.

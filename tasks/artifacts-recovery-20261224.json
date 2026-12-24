@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-24T14:35:52.2874083Z",
+  "wordPages": 67,
+  "wordReviewedPages": [
+    63,
+    64,
+    65,
+    66,
+    67
+  ],
+  "unchangedPagesPreviouslyReviewed": "1–62",
+  "slides": 14,
+  "reviewedSlides": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "slideOverflowCount": 0,
+  "renderers": [
+    "Word COM PDF",
+    "PowerPoint COM PNG/PDF"
+  ],
+  "scope": "Recovery rehearsal on local restored cloud snapshot",
+  "limitations": [
+    "No claim of recovery to new cloud providers",
+    "Unreferenced storage objects excluded",
+    "Not full H01 acceptance"
+  ]
+}

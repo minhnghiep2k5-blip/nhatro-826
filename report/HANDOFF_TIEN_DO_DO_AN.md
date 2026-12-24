@@ -1,3 +1,9 @@
+## Làm trước phần phục hồi tuần 9 — 24/12/2026
+
+Người dùng muốn làm phần tiếp theo trước và quay lại luyện bảo vệ sau. H01 có 10 tuần, không tạo tuần 11. Đã hoàn tất diễn tập W9-05 theo phạm vi local: 30 bảng Aiven phục hồi schema mới, 31 ảnh đang được DB tham chiếu sao lưu/phục hồi/kiểm byte; không ghi hosting. API local kiểm đăng nhập, hóa đơn 22/25, ảnh public và private 200/403/401/public404, replay phiếu đã đảo không thu lại; số tiền và trạng thái toàn bộ hóa đơn/phiếu không đổi. Browser 1280/360px đọc hai phiếu thu, không pageerror/tràn trang. Tệp riêng nằm .local; không commit SQL/manifest/ảnh hồ sơ.
+
+Nguồn tasks/recovery-{db,assets,app,browser}-20261224.json; báo cáo report/weekly/DIEN_TAP_PHUC_HOI_20261224.md; hướng dẫn deploy/RECOVERY_REHEARSAL.md. Chốt W9-05 trong phạm vi đã thử, không đại diện khôi phục cloud mới/object mồ côi/snapshot DB+tệp nguyên tử. 20 hóa đơn seed cũ vẫn thiếu chi tiết. Word 67 trang và slide 14 trang đã xuất/kiểm render, không tràn chữ slide; tasks/artifacts-recovery-20261224.json. Phần thuyết trình 8 phút và góp ý GVHD tạm để quay lại theo yêu cầu người dùng.
+
 ## Chuẩn bị bảo vệ và rà trạng thái — 24/12/2026
 
 Đã lập report/weekly/DOI_CHIEU_H01_TRUOC_BAO_VE.md: 12 PI, nguồn minh chứng và giới hạn; kiểm 25 đường dẫn đều tồn tại (không coi tồn tại là nghiệm thu nội dung). Cập nhật KICH_BAN_BAO_VE_8_PHUT.md thành 10 đoạn liên tục tổng 480 giây, thêm phiếu diễn tập chưa điền. CAU_HOI_ON_BAO_VE.md có 16 câu về kiến trúc, tài chính, AI, bảo mật và nguồn dữ liệu. tasks/defense-doc-check-20261224.json.

@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-24T14:30:24.325Z",
+  "database": "nhatro826_restore_w9_1798122540357",
+  "linkedAssets": 31,
+  "publicAssets": 30,
+  "privateAssets": 1,
+  "bytesVerified": true,
+  "referenceChanges": "Only isolated restored DB remapped to local files",
+  "productionWrites": false,
+  "scope": "DB-linked assets only; not unreferenced bucket objects",
+  "status": "passed"
+}

@@ -79,12 +79,12 @@ p95 đọc phòng cục bộ: 10,24 ms, 25 mẫu tuần tự.
 Ghi chú: Các bộ có phạm vi khác nhau, không cộng thành tỷ lệ nghiệm thu chung. p95 này không đại diện hosting, AI hoặc tải đồng thời. Nguồn: tasks/week9-ca-unit-result.json, week8-chatbot-api-result.json, week7-handover-correction-result.json, week8-read-performance.json.
 
 ## 13. Hosting và kiểm lưu ảnh
-Đã xác minh revision backend trên Render ngày 20/12.
+Phục hồi local: 30 bảng và 31 tệp tham chiếu.
 Ảnh Supabase còn nguyên nội dung sau redeploy.
 Ảnh riêng tư: chưa đăng nhập 401, tài khoản khách 403.
 Người dùng xác nhận mở lại ảnh và thử điện thoại ổn.
-Demo tài chính online đạt trên bộ hồ sơ mô phỏng riêng.
-Ghi chú: Nguồn: tasks/week9-supabase-after-deploy.json, week9-private-hosting-customer.json và week9-phone-user-confirmation.json. Quản trị mở ảnh và điện thoại là xác nhận người dùng; không phải quan sát độc lập của agent. Tệp P204 vẫn nguyên sau redeploy, liên kết phòng do người dùng xóa chủ động. CSDL phục hồi đủ số dòng nhưng 20 hóa đơn cũ thiếu chi tiết; không tự tạo chứng từ thu để làm khớp. Chưa nghiệm thu toàn bộ H01.
+Sau phục hồi: đăng nhập, hóa đơn và quyền ảnh đạt.
+Ghi chú: Phục hồi ngày 24/12: tasks/recovery-app-20261224.json và recovery-browser-20261224.json; không ghi hosting, chưa phục hồi cloud mới hoặc object mồ côi. Nguồn: tasks/week9-supabase-after-deploy.json, week9-private-hosting-customer.json và week9-phone-user-confirmation.json. Quản trị mở ảnh và điện thoại là xác nhận người dùng; không phải quan sát độc lập của agent. Tệp P204 vẫn nguyên sau redeploy, liên kết phòng do người dùng xóa chủ động. CSDL phục hồi đủ số dòng nhưng 20 hóa đơn cũ thiếu chi tiết; không tự tạo chứng từ thu để làm khớp. Chưa nghiệm thu toàn bộ H01.
 
 ## 14. Demo và kết luận hiện trạng
 Hosting: phòng mô phỏng MP-UI-DEC21, hóa đơn 1.655.000 đồng.

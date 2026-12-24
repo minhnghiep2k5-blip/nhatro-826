@@ -23,4 +23,6 @@ Bảng chỉ dẫn minh chứng, không phải biên bản nghiệm thu hoặc x
 2. Đối chiếu mẫu trình bày, trích dẫn và yêu cầu nộp với GVHD; chưa có góp ý mới trong hồ sơ.
 3. Khảo sát mô phỏng vẫn phải ghi rõ nguồn; chỉ chuyển thành xác nhận thực địa khi có minh chứng thật.
 4. 20 hóa đơn seed lịch sử không có dòng gốc: giữ nguyên, không dựng chứng từ; dùng hóa đơn 22 đã đối soát để demo. Không lấy tổng dashboard làm doanh thu thật.
-5. Kiểm sâu ngoài phạm vi đã thử (tải tối đa, AI ngoài bộ cố định, phục hồi toàn hệ thống) vẫn chưa được nghiệm thu.
+5. Kiểm sâu ngoài phạm vi đã thử (tải tối đa, AI ngoài bộ cố định, khôi phục sang cloud mới) vẫn chưa được nghiệm thu.
+
+Cập nhật 24/12: đã kiểm ứng dụng trên bản phục hồi DB và 31 tệp tham chiếu ở local; xem DIEN_TAP_PHUC_HOI_20261224.md. Đây là bằng chứng bổ sung PI 4.1, không phải phép thử mất toàn bộ cloud.
