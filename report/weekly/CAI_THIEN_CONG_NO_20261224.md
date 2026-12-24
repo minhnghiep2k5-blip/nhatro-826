@@ -14,4 +14,5 @@ Người dùng phản ánh số nợ 18 triệu làm dashboard thiếu thực t�
 
 Bảy điều kiện trên bảng tạm MySQL cục bộ đạt, gồm hóa đơn nhiều dòng có giảm giá, thiếu dòng, lệch tổng/thu, trạng thái sai, loại nháp/hủy và phiếu đã đảo. Lượt đầu phát hiện alias SQL trùng từ khóa MySQL; sửa trước khi triển khai. Backend/frontend build và lint đạt. Browser local xác nhận 9 hồ sơ chờ/18.150.000, nhóm đủ dữ liệu 0, mở hóa đơn, 360 px không tràn và lỗi tải có thông báo. Minh chứng tasks/dashboard-debt-quality-test.json, dashboard-quality-local.json.
 
-Chưa xác minh hosting tại thời điểm lập ghi chú; không nâng schema hoặc sửa dữ liệu tài chính. Tính đủ dữ liệu không tự xác nhận chứng từ thực địa, ngân hàng hay phân biệt hồ sơ demo.
+Hosting revision 357883f đã xác minh qua Chrome: 9 hồ sơ chờ/18.150.000, đủ dữ liệu 0; xem đủ lý do, mở hóa đơn được, 360 px không tràn và không pageerror. tasks/dashboard-quality-hosting.json; không nâng schema hoặc sửa dữ liệu tài chính. Tính đủ dữ liệu không tự xác nhận chứng từ thực địa, ngân hàng hay phân biệt hồ sơ demo.
+

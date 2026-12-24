@@ -1,3 +1,10 @@
+## Dashboard công nợ — cập nhật 24/12/2026
+
+Đã kiểm API hosting trước sửa: 9 hóa đơn seed cũ, tổng số dư 18.150.000. Người dùng phản ánh con số này gây hiểu nhầm trên tổng quan. Đã thêm phân loại đủ dữ liệu/chờ kiểm tra dựa trên chi tiết, tổng tiền, phiếu thu chưa đảo và số dư; không hardcode ID và không ghi dữ liệu tài chính. Giữ các trường tổng ghi sổ cũ để tương thích API. KPI mới hiển thị phần đủ dữ liệu, luôn có cảnh báo/đường dẫn đến hồ sơ thiếu chứng từ; 0 ở nhóm đủ dữ liệu không có nghĩa hết nợ.
+
+Bảy điều kiện trên MySQL bảng tạm đạt. Backend/frontend build, lint đạt. Browser local 1280/360px kiểm 9 hồ sơ thiếu chi tiết, tổng chờ 18.150.000, nhóm đủ dữ liệu 0, liên kết mở hóa đơn và trạng thái lỗi tải. Đã push và xác minh hosting 357883f bằng Chrome: phân loại khớp, mở hóa đơn, mobile không tràn, không pageerror; tasks/dashboard-quality-hosting.json. Chi tiết report/weekly/CAI_THIEN_CONG_NO_20261224.md; tasks/dashboard-debt-quality-test.json và dashboard-quality-local.json. Chưa xuất lại Word/slide theo thay đổi dashboard này.
+
+
 ## Làm trước phần phục hồi tuần 9 — 24/12/2026
 
 Người dùng muốn làm phần tiếp theo trước và quay lại luyện bảo vệ sau. H01 có 10 tuần, không tạo tuần 11. Đã hoàn tất diễn tập W9-05 theo phạm vi local: 30 bảng Aiven phục hồi schema mới, 31 ảnh đang được DB tham chiếu sao lưu/phục hồi/kiểm byte; không ghi hosting. API local kiểm đăng nhập, hóa đơn 22/25, ảnh public và private 200/403/401/public404, replay phiếu đã đảo không thu lại; số tiền và trạng thái toàn bộ hóa đơn/phiếu không đổi. Browser 1280/360px đọc hai phiếu thu, không pageerror/tràn trang. Tệp riêng nằm .local; không commit SQL/manifest/ảnh hồ sơ.
