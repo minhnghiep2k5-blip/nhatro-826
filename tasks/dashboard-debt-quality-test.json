@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-24T14:43:20.698Z",
+  "scope": "Real MySQL connection-local temporary tables; no production writes",
+  "checks": [
+    "Valid multi-line discounted invoice and non-reversed receipts qualify",
+    "Missing items flagged",
+    "Total mismatch flagged",
+    "Receipt mismatch flagged",
+    "Zero-balance unpaid status flagged",
+    "Draft/cancelled excluded",
+    "Reversed receipt ignored"
+  ],
+  "status": "passed"
+}

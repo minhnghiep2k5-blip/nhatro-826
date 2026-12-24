@@ -1215,3 +1215,9 @@ Sổ financial_events bổ sung room_month_corrected, số tiền 0 và số dư
 POST /admin/invoices/:id/payments bổ sung idempotencyKey UUID tùy chọn để tương thích client cũ. Web mới luôn gửi mã và giữ trong sessionStorage theo tài khoản/hóa đơn trước khi POST. Cùng hóa đơn, mã và nội dung trả phiếu cũ với replayed=true; cùng mã khác số tiền/phương thức/ngày/tham chiếu/ghi chú/người ghi/ảnh trả 409 PAY_004. Khóa invoice trong transaction READ COMMITTED; unique(invoice_id,idempotency_key). Không upload lại ảnh hoặc phát payment.recorded lần nữa khi replay. Kết quả trả trạng thái hóa đơn hiện tại và payment.reversedAt; replay sau hoàn tác/hủy không ghi thu mới. Hai mã khác nhau là hai lần thu, vẫn phải trong giới hạn nợ. Client cũ thiếu mã chưa được bảo vệ khỏi retry từng phần.
 
 Web giữ nguyên nội dung và cho xác nhận lại sau lỗi mạng/tải lại trong cùng tab. Không tự retry POST. Lỗi xác thực không xóa mã vì yêu cầu trước có thể đã ghi thành công. Đóng tab/mở tab khác không có bảo đảm giữ intent; không suy ra chống mọi khoản thu trùng ngoài cùng mã.
+
+## Phân loại công nợ dashboard — 24/12/2026
+
+GET /admin/reports/debts giữ đầy đủ hóa đơn có trạng thái unpaid/partially_paid/overdue; thêm needsReview và reviewReasons. Các lý do: không có dòng chi tiết, tổng dòng không khớp subtotal hoặc tổng sau giảm giá, paidAmount không khớp tổng phiếu chưa hoàn tác, trạng thái chưa thu nhưng số dư không dương. Đây là kiểm dữ liệu nội bộ, không xác nhận giao dịch ngân hàng hoặc phân loại thật/mô phỏng.
+
+GET /admin/dashboard/summary giữ debts.count/totalRemaining/overdueCount theo ghi sổ để tương thích; thêm readyCount/readyAmount và reviewCount/reviewAmount. Hai nhóm phân hoạch toàn bộ danh sách, không xóa hoặc thay trạng thái hóa đơn. Web dùng nhóm đủ dữ liệu ở KPI và luôn chỉ rõ hồ sơ chờ kiểm tra; số dư ghi sổ vẫn xem được. Lỗi tải danh sách không hiển thị như không còn nợ.

@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-12-24T14:45:13.131Z",
+  "scope": "local",
+  "originalRecordedDebt": 18150000,
+  "readyAmount": 0,
+  "reviewAmount": 18150000,
+  "reviewInvoiceCount": 9,
+  "allReviewReasonsVisible": true,
+  "mobile360NoPageOverflow": true,
+  "invoiceLinkWorks": true,
+  "errorStateTested": true,
+  "pageErrors": 0,
+  "businessWrites": false,
+  "status": "passed"
+}

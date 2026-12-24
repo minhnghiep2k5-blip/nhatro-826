@@ -1,5 +1,5 @@
-import { axiosClient } from '@/shared/lib/axios';
-import type { ApiResponse } from '@/shared/types/api.types';
+import { axiosClient } from "@/shared/lib/axios";
+import type { ApiResponse } from "@/shared/types/api.types";
 
 export interface DashboardSummary {
   rooms: {
@@ -19,6 +19,10 @@ export interface DashboardSummary {
     count: number;
     totalRemaining: number;
     overdueCount: number;
+    readyCount?: number;
+    readyAmount?: number;
+    reviewCount?: number;
+    reviewAmount?: number;
   };
   contractsExpiringSoon: number;
   pendingRentalRequests: number;
@@ -42,16 +46,18 @@ export interface DebtItem {
   totalAmount: number;
   paidAmount: number;
   remainingAmount: number;
+  needsReview?: boolean;
+  reviewReasons?: string[];
 }
 
 export const dashboardService = {
   getSummary: () =>
-    axiosClient.get<ApiResponse<DashboardSummary>>('/admin/dashboard/summary'),
+    axiosClient.get<ApiResponse<DashboardSummary>>("/admin/dashboard/summary"),
   getRevenue: (year: number) =>
     axiosClient.get<ApiResponse<RevenueMonthPoint[]>>(
-      '/admin/reports/revenue',
+      "/admin/reports/revenue",
       { params: { year } },
     ),
   getDebts: () =>
-    axiosClient.get<ApiResponse<DebtItem[]>>('/admin/reports/debts'),
+    axiosClient.get<ApiResponse<DebtItem[]>>("/admin/reports/debts"),
 };

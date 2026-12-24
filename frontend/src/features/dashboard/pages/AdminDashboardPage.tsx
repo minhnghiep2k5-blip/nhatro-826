@@ -3,8 +3,10 @@ import { Link } from "react-router";
 import { ROUTES } from "@/routes/routes";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Building2, ClipboardList, Wallet } from "lucide-react";
-import { Badge, Button, EmptyState, Spinner } from "@/shared/components/ui";
-import { formatDate, formatVnd } from "@/shared/utils";
+import { Button, EmptyState, Spinner } from "@/shared/components/ui";
+import { formatVnd } from "@/shared/utils";
+import { DebtWorkspace } from "../components/DebtWorkspace";
+import type { DashboardSummary } from "../services/dashboard.service";
 import { dashboardService } from "../services/dashboard.service";
 
 export const AdminDashboardPage = () => {
@@ -21,12 +23,17 @@ export const AdminDashboardPage = () => {
     queryFn: async () => (await dashboardService.getSummary()).data.data,
   });
 
-  const { data: liveRevenue = [] } = useQuery({
+  const { data: liveRevenue = [], isError: revenueError } = useQuery({
     queryKey: ["admin-dashboard", "revenue", year],
     queryFn: async () => (await dashboardService.getRevenue(year)).data.data,
   });
 
-  const { data: liveDebts = [] } = useQuery({
+  const {
+    data: liveDebts = [],
+    isLoading: debtsLoading,
+    isError: debtsError,
+    refetch: refetchDebts,
+  } = useQuery({
     queryKey: ["admin-dashboard", "debts"],
     queryFn: async () => (await dashboardService.getDebts()).data.data,
   });
@@ -48,23 +55,68 @@ export const AdminDashboardPage = () => {
   }
 
   const period = liveSummary.currentMonth.period;
-  const summary = sampleMode ? {
-    rooms: { total: 10, occupied: 8, available: 1, reserved: 1, maintenance: 0, occupancyRate: 0.8 },
-    currentMonth: { period, revenue: 16200000, invoicedAmount: 20250000 },
-    debts: { count: 2, totalRemaining: 4050000, overdueCount: 1 },
-    contractsExpiringSoon: 2, pendingRentalRequests: 3, flaggedChatMessages: 0,
-  } : liveSummary;
+  const summary: DashboardSummary = sampleMode
+    ? {
+        rooms: {
+          total: 10,
+          occupied: 8,
+          available: 1,
+          reserved: 1,
+          maintenance: 0,
+          occupancyRate: 0.8,
+        },
+        currentMonth: { period, revenue: 16200000, invoicedAmount: 20250000 },
+        debts: { count: 2, totalRemaining: 4050000, overdueCount: 1 },
+        contractsExpiringSoon: 2,
+        pendingRentalRequests: 3,
+        flaggedChatMessages: 0,
+      }
+    : liveSummary;
   const sampleDebtRows = [
-    { id: -1, code: "MẪU-01", roomCode: "P102", roomName: "Phòng 102", period, status: "overdue", dueDate: `${period}-05`, totalAmount: 3600000, paidAmount: 1500000, remainingAmount: 2100000 },
-    { id: -2, code: "MẪU-02", roomCode: "P203", roomName: "Phòng 203", period, status: "unpaid", dueDate: `${period}-28`, totalAmount: 1950000, paidAmount: 0, remainingAmount: 1950000 },
+    {
+      id: -1,
+      code: "MẪU-01",
+      roomCode: "P102",
+      roomName: "Phòng 102",
+      period,
+      status: "overdue",
+      dueDate: `${period}-05`,
+      totalAmount: 3600000,
+      paidAmount: 1500000,
+      remainingAmount: 2100000,
+    },
+    {
+      id: -2,
+      code: "MẪU-02",
+      roomCode: "P203",
+      roomName: "Phòng 203",
+      period,
+      status: "unpaid",
+      dueDate: `${period}-28`,
+      totalAmount: 1950000,
+      paidAmount: 0,
+      remainingAmount: 1950000,
+    },
   ];
   const debts = sampleMode ? sampleDebtRows : liveDebts;
   const month = Number(period.slice(5, 7));
-  const revenue = sampleMode ? Array.from({ length: 12 }, (_, i) => ({
-    month: i + 1, period: `${year}-${String(i + 1).padStart(2, "0")}`,
-    revenue: i + 1 > month ? 0 : i + 1 === month ? 16200000 : [14500000, 15100000, 14800000, 16500000, 17100000, 16800000, 17900000, 18200000, 17600000, 18800000, 19100000][i] ?? 0,
-  })) : liveRevenue;
-  const tasksCount = summary.pendingRentalRequests + summary.contractsExpiringSoon;
+  const revenue = sampleMode
+    ? Array.from({ length: 12 }, (_, i) => ({
+        month: i + 1,
+        period: `${year}-${String(i + 1).padStart(2, "0")}`,
+        revenue:
+          i + 1 > month
+            ? 0
+            : i + 1 === month
+              ? 16200000
+              : ([
+                  14500000, 15100000, 14800000, 16500000, 17100000, 16800000,
+                  17900000, 18200000, 17600000, 18800000, 19100000,
+                ][i] ?? 0),
+      }))
+    : liveRevenue;
+  const tasksCount =
+    summary.pendingRentalRequests + summary.contractsExpiringSoon;
 
   const maxRevenue = Math.max(1, ...revenue.map((r) => r.revenue));
 
@@ -75,34 +127,73 @@ export const AdminDashboardPage = () => {
           Tổng quan Nhà trọ 826
         </h1>
         <p className="text-sm text-slate-500">
-          Theo dõi phòng, tiền đã thu và những việc cần xử lý trong tháng {summary.currentMonth.period}
+          Theo dõi phòng, tiền đã thu và những việc cần xử lý trong tháng{" "}
+          {summary.currentMonth.period}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2" aria-label="Nguồn số liệu">
-        <button type="button" aria-pressed={!sampleMode} onClick={() => setSampleMode(false)} className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${!sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Dữ liệu hệ thống</button>
-        <button type="button" aria-pressed={sampleMode} onClick={() => setSampleMode(true)} className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Xem mẫu vận hành</button>
+      <div
+        className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2"
+        aria-label="Nguồn số liệu"
+      >
+        <button
+          type="button"
+          aria-pressed={!sampleMode}
+          onClick={() => setSampleMode(false)}
+          className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${!sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+        >
+          Dữ liệu hệ thống
+        </button>
+        <button
+          type="button"
+          aria-pressed={sampleMode}
+          onClick={() => setSampleMode(true)}
+          className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${sampleMode ? "bg-emerald-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+        >
+          Xem mẫu vận hành
+        </button>
       </div>
-      {sampleMode ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">
-        <p className="font-semibold">Dữ liệu minh họa · Không phải doanh thu thực</p>
-        <p>Kịch bản 10 phòng: 8 đang thuê, 1 giữ chỗ, 1 còn trống. Đã thu 16,2 triệu trên 20,25 triệu đã lập hóa đơn; còn 4,05 triệu cần thu. Nước 15.000 đồng/phòng/tháng.</p>
-        <p>Mẫu chỉ phục vụ trình bày, không tạo phòng, hóa đơn hoặc khoản thu trong hệ thống. Số các tháng trước cũng là giả lập.</p>
-      </div> : <p className="text-xs text-slate-500">Số liệu từ hồ sơ đang lưu, có thể bao gồm các bản ghi kiểm thử được gắn nhãn mô phỏng.</p>}
-      {!sampleMode && <div className="flex flex-wrap gap-3">
-        {[
-          { to: ROUTES.ADMIN_REQUESTS, label: "Xử lý yêu cầu thuê" },
-          { to: ROUTES.ADMIN_METER_READINGS, label: "Nhập chỉ số điện" },
-          { to: ROUTES.ADMIN_INVOICES, label: "Lập và thu hóa đơn" },
-        ].map((item) => (
-          <Link
-            key={item.to}
-            to={item.to}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-blue-700 hover:border-blue-300"
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>}
+      {sampleMode ? (
+        <div
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
+          role="status"
+        >
+          <p className="font-semibold">
+            Dữ liệu minh họa · Không phải doanh thu thực
+          </p>
+          <p>
+            Kịch bản 10 phòng: 8 đang thuê, 1 giữ chỗ, 1 còn trống. Đã thu 16,2
+            triệu trên 20,25 triệu đã lập hóa đơn; còn 4,05 triệu cần thu. Nước
+            15.000 đồng/phòng/tháng.
+          </p>
+          <p>
+            Mẫu chỉ phục vụ trình bày, không tạo phòng, hóa đơn hoặc khoản thu
+            trong hệ thống. Số các tháng trước cũng là giả lập.
+          </p>
+        </div>
+      ) : (
+        <p className="text-xs text-slate-500">
+          Số liệu từ hồ sơ đang lưu, có thể bao gồm các bản ghi kiểm thử được
+          gắn nhãn mô phỏng.
+        </p>
+      )}
+      {!sampleMode && (
+        <div className="flex flex-wrap gap-3">
+          {[
+            { to: ROUTES.ADMIN_REQUESTS, label: "Xử lý yêu cầu thuê" },
+            { to: ROUTES.ADMIN_METER_READINGS, label: "Nhập chỉ số điện" },
+            { to: ROUTES.ADMIN_INVOICES, label: "Lập và thu hóa đơn" },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-blue-700 hover:border-blue-300"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
@@ -133,16 +224,33 @@ export const AdminDashboardPage = () => {
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between text-slate-500 text-xs">
-            <span>Tiền còn phải thu</span>
-            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <span>
+              {!sampleMode && summary.debts.readyAmount !== undefined
+                ? "Cần thu · đủ dữ liệu"
+                : "Công nợ ghi sổ"}
+            </span>
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-red-600">
-            {formatVnd(summary.debts.totalRemaining)}
+          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
+            {formatVnd(
+              !sampleMode
+                ? (summary.debts.readyAmount ?? summary.debts.totalRemaining)
+                : summary.debts.totalRemaining,
+            )}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {summary.debts.count} hóa đơn chưa đủ ({summary.debts.overdueCount}{" "}
-            quá hạn)
+            {!sampleMode && summary.debts.readyAmount !== undefined
+              ? `${summary.debts.readyCount} hóa đơn đủ chi tiết và khớp phiếu thu`
+              : `${summary.debts.count} hóa đơn chưa thu đủ`}
           </p>
+          {!sampleMode && Boolean(summary.debts.reviewCount) && (
+            <a
+              href="#debt-review"
+              className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-amber-50 px-3 text-xs font-semibold text-amber-900"
+            >
+              {summary.debts.reviewCount} hồ sơ chờ kiểm tra →
+            </a>
+          )}
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -150,11 +258,10 @@ export const AdminDashboardPage = () => {
             <span>Cần xử lý</span>
             <ClipboardList className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {tasksCount}
-          </p>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{tasksCount}</p>
           <p className="mt-1 text-xs text-slate-500">
-            {summary.pendingRentalRequests} yêu cầu thuê • {summary.contractsExpiringSoon} HĐ cần rà soát
+            {summary.pendingRentalRequests} yêu cầu thuê •{" "}
+            {summary.contractsExpiringSoon} HĐ cần rà soát
           </p>
         </div>
       </div>
@@ -163,80 +270,44 @@ export const AdminDashboardPage = () => {
         <h2 className="text-base font-semibold text-slate-900">
           Tiền đã thu theo tháng ({year})
         </h2>
-        <div className="grid grid-cols-12 items-end gap-2 h-44 pt-4">
-          {revenue.map((point) => {
-            const pct = Math.max(
-              0,
-              Math.round((point.revenue / maxRevenue) * 100),
-            );
-            return (
-              <div
-                key={point.month}
-                className="flex flex-col items-center gap-1 h-full justify-end"
-                title={`${point.period}: ${formatVnd(point.revenue)}`}
-              >
-                <div
-                  className="w-full rounded-t bg-blue-600 transition-all"
-                  style={{ height: `${pct}%` }}
-                />
-                <span className="text-[11px] text-slate-500">
-                  T{point.month}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">
-          Danh sách công nợ hiện tại
-        </h2>
-        {debts.length === 0 ? (
-          <p className="text-sm text-slate-500">Không có hóa đơn công nợ.</p>
+        {!sampleMode && revenueError ? (
+          <p role="status" className="text-sm text-amber-800">
+            Chưa tải được biểu đồ thu tiền. Vui lòng tải lại trang.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-slate-50 text-xs text-slate-500">
-                <tr>
-                  <th className="px-3 py-2">Mã HĐ</th>
-                  <th className="px-3 py-2">Phòng</th>
-                  <th className="px-3 py-2">Hạn thanh toán</th>
-                  <th className="px-3 py-2 text-right">Còn nợ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {debts.map((d) => (
-                  <tr key={d.id}>
-                    <td className="px-3 py-2 font-medium">
-                      {sampleMode ? <span>{d.code}</span> : <Link
-                        className="text-blue-700 hover:underline"
-                        to={
-                          ROUTES.ADMIN_INVOICES +
-                          "?keyword=" +
-                          encodeURIComponent(d.code)
-                        }
-                      >
-                        {d.code}
-                      </Link>}
-                    </td>
-                    <td className="px-3 py-2">{d.roomCode}</td>
-                    <td className="px-3 py-2">
-                      {formatDate(d.dueDate)}{" "}
-                      {d.status === "overdue" && (
-                        <Badge variant="danger">Quá hạn</Badge>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-right font-semibold text-red-600">
-                      {formatVnd(d.remainingAmount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid grid-cols-12 items-end gap-2 h-44 pt-4">
+            {revenue.map((point) => {
+              const pct = Math.max(
+                0,
+                Math.round((point.revenue / maxRevenue) * 100),
+              );
+              return (
+                <div
+                  key={point.month}
+                  className="flex flex-col items-center gap-1 h-full justify-end"
+                  title={`${point.period}: ${formatVnd(point.revenue)}`}
+                >
+                  <div
+                    className="w-full rounded-t bg-blue-600 transition-all"
+                    style={{ height: `${pct}%` }}
+                  />
+                  <span className="text-[11px] text-slate-500">
+                    T{point.month}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
+
+      <DebtWorkspace
+        rows={debts}
+        sampleMode={sampleMode}
+        loading={!sampleMode && debtsLoading}
+        failed={!sampleMode && debtsError}
+        retry={() => void refetchDebts()}
+      />
     </div>
   );
 };

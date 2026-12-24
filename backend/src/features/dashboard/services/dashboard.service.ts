@@ -32,18 +32,7 @@ export class DashboardService {
           `,
           [currentPeriod, currentPeriod],
         ),
-        this.queryRows<{
-          count: string | number;
-          totalRemaining: string | number;
-          overdueCount: string | number;
-        }>(`
-          SELECT
-            COUNT(*) AS count,
-            COALESCE(SUM(total_amount - paid_amount), 0) AS totalRemaining,
-            SUM(CASE WHEN status = 'overdue' THEN 1 ELSE 0 END) AS overdueCount
-          FROM invoices
-          WHERE status IN ('unpaid', 'partially_paid', 'overdue')
-        `),
+        this.getDebtReport(),
         this.queryRows<{ cnt: string | number }>(`
           SELECT COUNT(*) AS cnt
           FROM contracts
@@ -94,9 +83,20 @@ export class DashboardService {
         invoicedAmount: Number(revRows[0]?.invoicedAmount ?? 0),
       },
       debts: {
-        count: Number(debtRows[0]?.count ?? 0),
-        totalRemaining: Number(debtRows[0]?.totalRemaining ?? 0),
-        overdueCount: Number(debtRows[0]?.overdueCount ?? 0),
+        count: debtRows.length,
+        totalRemaining: debtRows.reduce(
+          (sum, row) => sum + row.remainingAmount,
+          0,
+        ),
+        overdueCount: debtRows.filter((row) => row.status === 'overdue').length,
+        readyCount: debtRows.filter((row) => !row.needsReview).length,
+        readyAmount: debtRows
+          .filter((row) => !row.needsReview)
+          .reduce((sum, row) => sum + row.remainingAmount, 0),
+        reviewCount: debtRows.filter((row) => row.needsReview).length,
+        reviewAmount: debtRows
+          .filter((row) => row.needsReview)
+          .reduce((sum, row) => sum + row.remainingAmount, 0),
       },
       contractsExpiringSoon: Number(expiringRows[0]?.cnt ?? 0),
       pendingRentalRequests: Number(reqRows[0]?.cnt ?? 0),
@@ -141,29 +141,62 @@ export class DashboardService {
       totalAmount: string | number;
       paidAmount: string | number;
       remainingAmount: string | number;
+      itemCount: string | number;
+      itemTotal: string | number;
+      subtotal: string | number;
+      discountAmount: string | number;
+      receiptTotal: string | number;
     }>(`
       SELECT
         i.id, i.code, i.period, i.status, i.due_date AS dueDate,
         i.total_amount AS totalAmount, i.paid_amount AS paidAmount,
         (i.total_amount - i.paid_amount) AS remainingAmount,
-        r.code AS roomCode, r.name AS roomName
+        r.code AS roomCode, r.name AS roomName,
+        i.subtotal, i.discount_amount AS discountAmount,
+        COALESCE(itemStats.itemCount, 0) AS itemCount,
+        COALESCE(itemStats.itemTotal, 0) AS itemTotal,
+        COALESCE(receipts.receiptTotal, 0) AS receiptTotal
       FROM invoices i
       INNER JOIN rooms r ON r.id = i.room_id
+      LEFT JOIN (
+        SELECT invoice_id, COUNT(*) AS itemCount, SUM(amount) AS itemTotal
+        FROM invoice_items GROUP BY invoice_id
+      ) itemStats ON itemStats.invoice_id = i.id
+      LEFT JOIN (
+        SELECT invoice_id, SUM(amount) AS receiptTotal FROM payments
+        WHERE reversed_at IS NULL GROUP BY invoice_id
+      ) receipts ON receipts.invoice_id = i.id
       WHERE i.status IN ('unpaid', 'partially_paid', 'overdue')
       ORDER BY i.due_date ASC
     `);
 
-    return rows.map((r) => ({
-      id: Number(r.id),
-      code: String(r.code),
-      period: String(r.period),
-      status: String(r.status),
-      dueDate: r.dueDate,
-      roomCode: String(r.roomCode),
-      roomName: String(r.roomName),
-      totalAmount: Number(r.totalAmount),
-      paidAmount: Number(r.paidAmount),
-      remainingAmount: Number(r.remainingAmount),
-    }));
+    return rows.map((r) => {
+      const reviewReasons: string[] = [];
+      if (Number(r.itemCount) === 0)
+        reviewReasons.push('Thiếu chi tiết hóa đơn');
+      else if (
+        Number(r.itemTotal) !== Number(r.subtotal) ||
+        Number(r.itemTotal) - Number(r.discountAmount) !== Number(r.totalAmount)
+      )
+        reviewReasons.push('Tổng tiền không khớp chi tiết');
+      if (Number(r.receiptTotal) !== Number(r.paidAmount))
+        reviewReasons.push('Số đã thu không khớp phiếu thu');
+      if (Number(r.remainingAmount) <= 0)
+        reviewReasons.push('Trạng thái chưa thu không khớp số dư');
+      return {
+        id: Number(r.id),
+        code: String(r.code),
+        period: String(r.period),
+        status: String(r.status),
+        dueDate: r.dueDate,
+        roomCode: String(r.roomCode),
+        roomName: String(r.roomName),
+        totalAmount: Number(r.totalAmount),
+        paidAmount: Number(r.paidAmount),
+        remainingAmount: Number(r.remainingAmount),
+        needsReview: reviewReasons.length > 0,
+        reviewReasons,
+      };
+    });
   }
 }
