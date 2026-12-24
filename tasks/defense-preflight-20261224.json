@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-24T14:22:57.824Z",
+  "scope": "Read-only demo preflight; login only, no business writes",
+  "checks": [
+    "Frontend login page and API health reachable",
+    "Invoice 22: two receipts total 1655000, paid",
+    "Invoice 25: cancelled, both synthetic receipts reversed, net zero"
+  ],
+  "revision": "6e146fee5ddf19c9a6487e77f34ddb18fd1675a6",
+  "invoices": [
+    {
+      "id": 22,
+      "total": 1655000,
+      "paid": 1655000,
+      "status": "paid"
+    },
+    {
+      "id": 25,
+      "paid": 0,
+      "status": "cancelled"
+    }
+  ],
+  "status": "passed"
+}

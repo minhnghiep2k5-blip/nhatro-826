@@ -4,7 +4,7 @@ Bắt đầu sớm 19/12/2026. Lịch chính 07–13/01/2027.
 
 - [x] W9-01 Kiểm chỉ đọc HTTPS, API công khai, CORS và TLS Aiven; lưu bằng chứng.
 - [x] W9-02 Kiểm đếm hosting đủ 10 phòng, 20 khách, 20 hợp đồng, 20 hóa đơn; không seed lại.
-- [ ] W9-03 Đã kiểm trên bản phục hồi: 20 hóa đơn thiếu invoice_items, payments/room_amenities rỗng. Chưa sửa dữ liệu online hoặc nghiệm thu demo toàn vòng.
+- [x] W9-03 Chuỗi UI hosting trên bộ mô phỏng riêng đã đạt ngày 21/12; xem W9-03d. Không áp chất lượng bộ mới cho 20 hóa đơn seed lịch sử. Phần dữ liệu cũ được giữ nguyên và theo dõi riêng.
 - [x] W9-04 Người dùng báo đã thử điện thoại ổn sau hướng dẫn 4G/5G; nguồn xác nhận người dùng, không có phép đo hoặc quan sát độc lập. tasks/week9-phone-user-confirmation.json.
 - [ ] W9-05 Đã phục hồi 30 bảng vào schema mới, thử backup/restore upload cục bộ và sửa CA (77 unit đạt, CA sai bị từ chối). Đã kiểm quyền tải ảnh sau phục hồi tệp cục bộ: admin 200, customer 403, anonymous 401, public 404. Đã xác minh revision Render 782b747 ngày 20/12; đã upload P204 qua hosting vào Supabase và đọc ảnh 200; đã xác minh tệp Supabase còn nguyên sau redeploy (người dùng chủ động xóa liên kết khỏi phòng); đã kiểm private online: anonymous 401, customer 403, bucket chặn public; admin mở lại theo xác nhận người dùng.
 - [x] W9-06 Đã đo đọc hosting có giới hạn: 20 lượt tuần tự, 10 lượt đồng thời 2, lưu p95/lỗi; chưa kiểm sức tải tối đa hoặc AI.
@@ -22,3 +22,7 @@ Nguồn: report/weekly/TUAN_9_TRIEN_KHAI_THUC_TE.md và tasks/week9-hosting-read
 - [x] W9-03d Ngày 21/12: toàn chuỗi UC1–UC4 qua UI hosting trên MP-UI-DEC21, không checkpoint; sinh một hợp đồng, thu hai lần, khách xem ở360px. Đối soát giữ nguyên21 hóa đơn trước. UC5 kiểm riêng widget thật trả giá nước, xác minh nguồn llm. Xem tasks/hosted-ui-cycle-dec21.json, hosted-ui-cycle-consistency.json và hosted-ui-chat-dec21.json. Đây là một tình huống, không đóng chất lượng20 hóa đơn seed cũ hoặc toàn bộ kiểm sâu.
 
 - [x] W9-03e Ngày 23/12: 13 phép kiểm API ngoại lệ tài chính online; đọc lại lịch sử trên UI desktop/mobile, hoàn tác thu thử và hủy hóa đơn thử, giữ nguyên 22 hóa đơn trước. Không chứng minh idempotency cho thu từng phần.
+
+- [x] W9-03f Ngày 23/12: kiểm gửi lặp thu từng phần thật trên hosting, gồm mất phản hồi/reload và 3 POST đồng thời. Cùng mã không tạo thêm phiếu; đã hoàn tác/hủy mẫu, không sửa 24 hóa đơn cũ. tasks/payment-idempotency-hosting-browser.json.
+
+Rà ngày 24/12: W9-05 còn mở phạm vi phục hồi toàn hệ thống; các kiểm số dòng/ảnh/quyền đã đạt không tự suy thành một lượt khôi phục đầu-cuối. 20 hóa đơn lịch sử thiếu dòng là hạn chế dữ liệu đã truy nguồn, không phải yêu cầu dựng chứng từ bù.

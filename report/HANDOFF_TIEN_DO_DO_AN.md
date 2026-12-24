@@ -1,3 +1,11 @@
+## Chuẩn bị bảo vệ và rà trạng thái — 24/12/2026
+
+Đã lập report/weekly/DOI_CHIEU_H01_TRUOC_BAO_VE.md: 12 PI, nguồn minh chứng và giới hạn; kiểm 25 đường dẫn đều tồn tại (không coi tồn tại là nghiệm thu nội dung). Cập nhật KICH_BAN_BAO_VE_8_PHUT.md thành 10 đoạn liên tục tổng 480 giây, thêm phiếu diễn tập chưa điền. CAU_HOI_ON_BAO_VE.md có 16 câu về kiến trúc, tài chính, AI, bảo mật và nguồn dữ liệu. tasks/defense-doc-check-20261224.json.
+
+Preflight hosting chỉ đọc nghiệp vụ: web/API truy cập được, backend 6e146fe; hóa đơn 22 thu đủ 1.655.000 bằng hai phiếu, hóa đơn 25 hủy/hai phiếu đã đảo/thu hợp lệ 0. Không tạo giao dịch tiền mới. tasks/defense-preflight-20261224.json; script deploy/check-defense-preflight.cjs đọc tài khoản riêng từ .local, không ghi thông tin đăng nhập vào kết quả.
+
+Sửa W9-03 đã có chuỗi UI hosting; giữ mở W9-05 phục hồi toàn hệ thống. Tách 20 hóa đơn seed cũ thiếu chi tiết khỏi bộ demo đã đối soát, không yêu cầu dựng chứng từ giả. Chưa có diễn thuyết 8 phút thật, góp ý GVHD mới hoặc khảo sát thực địa được xác nhận. Word 66 trang/slide 14 giữ bản xuất đã kiểm ngày 23/12; lượt này bổ sung tài liệu luyện bảo vệ riêng, không xuất lại hai tệp đó.
+
 ## Thu tiền chống gửi lặp — cập nhật 23/12/2026
 
 Đã triển khai mã yêu cầu backend/frontend, 9 E2E + 7 kiểm lưu intent + 15 hồi quy đạt. Browser cục bộ xác minh mất phản hồi sau commit → reload → replay không thêm phiếu. Backup phục hồi và migration hosting đã đạt, giữ nguyên 24 hóa đơn/5 khoản thu. Đã push 6e146fe và kiểm live Chrome: mất phản hồi → reload → cùng phiếu, đồng thời không thu lặp, hoàn tác/hủy và replay không thu lại. Phòng 16/hợp đồng 25/hóa đơn 25 mô phỏng, tiền hợp lệ 0; 24 hóa đơn cũ không đổi. Word 66 trang/slide 14 trang đã xuất và kiểm render; 0 ô chữ tràn slide. tasks/artifacts-idempotency-20261223.json. Chi tiết report/weekly/BO_SUNG_KIEM_THU_GUI_LAP_20261223.md và tasks/payment-idempotency-*.json. Thông tin chưa có idempotency bên dưới là lịch sử trước thay đổi.
